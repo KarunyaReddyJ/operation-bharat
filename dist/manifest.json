@@ -1,0 +1,10 @@
+{
+  "name": "Operation Bharat",
+  "short_name": "Op Bharat",
+  "description": "3D Tactical Jetpack Arena Shooter set across Hyderabad, Mumbai, Bengaluru, and Delhi.",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0d111a",
+  "theme_color": "#ff9f1c"
+}

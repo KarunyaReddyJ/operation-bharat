@@ -1,0 +1,88 @@
+import * as THREE from 'three/webgpu';
+
+export const WEAPONS = [
+  { id: 'ar',     name: 'INSAS / M4 RIFLE',  dmg: 15, rate: 0.11, mag: 30, reload: 1.6, spread: 0.016, pellets: 1, freq: 230, adsFov: 48, glb: '/models/rifles/ar_m4.glb' },
+  { id: 'sg',     name: 'COMBAT SHOTGUN',    dmg: 11, rate: 0.82, mag: 6,  reload: 2.1, spread: 0.072, pellets: 8, freq: 130, adsFov: 56, glb: '/models/rifles/shotgun.glb' },
+  { id: 'sniper', name: 'BOLT ACTION SNIPER', dmg: 75, rate: 1.25, mag: 5, reload: 2.4, spread: 0.002, pellets: 1, freq: 340, adsFov: 20, scope: true, glb: '/models/rifles/polyhaven/bolt_action_rifle_7_62.gltf' },
+  { id: 'smg',    name: 'TACTICAL SMG',      dmg: 9,  rate: 0.068, mag: 40, reload: 1.35, spread: 0.036, pellets: 1, freq: 290, adsFov: 52, glb: '/models/rifles/smg.glb' },
+  { id: 'rpg',    name: 'CARL GUSTAF RPG',   dmg: 95, rate: 1.15, mag: 3,  reload: 2.7, spread: 0.004, pellets: 1, freq: 85,  adsFov: 50, boom: true, glb: '/models/rifles/rpg.glb' },
+  { id: 'pistol', name: 'SERVICE PISTOL',    dmg: 24, rate: 0.24, mag: 15, reload: 1.15, spread: 0.026, pellets: 1, freq: 185, adsFov: 54 }
+];
+
+const gunMetal = new THREE.MeshPhysicalMaterial({ color: 0x262b33, roughness: 0.32, metalness: 0.85, clearcoat: 0.25 });
+const gunAccent = new THREE.MeshStandardMaterial({ color: 0x4b5145, roughness: 0.65, metalness: 0.25 });
+const scopeGlass = new THREE.MeshPhysicalMaterial({ color: 0x2ec4b6, roughness: 0.1, metalness: 0.9, emissive: 0x0a302d });
+
+export function buildWeaponMesh(weaponIndex, assets) {
+  const g = new THREE.Group();
+
+  const addBox = (w, h, d, x, y, z, mat = gunMetal) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    g.add(m);
+    return m;
+  };
+  const addCyl = (rt, rb, h, x, y, z, mat = gunMetal, rx = Math.PI / 2) => {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, 10), mat);
+    m.position.set(x, y, z);
+    m.rotation.x = rx;
+    m.castShadow = true;
+    g.add(m);
+    return m;
+  };
+
+  if (weaponIndex === 0) {
+    // Assault Rifle
+    addBox(0.08, 0.12, 0.52, 0, 0, 0, gunMetal);
+    addBox(0.07, 0.10, 0.26, 0, -0.02, -0.34, gunAccent);
+    addCyl(0.02, 0.022, 0.42, 0, 0.02, 0.42, gunMetal);
+    addBox(0.055, 0.20, 0.09, 0, -0.14, 0.06, gunAccent).rotation.x = 0.2;
+    addBox(0.05, 0.06, 0.14, 0, 0.09, 0.02, gunMetal);
+  } else if (weaponIndex === 1) {
+    // Combat Shotgun
+    addBox(0.09, 0.11, 0.48, 0, 0, 0, gunMetal);
+    addCyl(0.028, 0.028, 0.48, 0, 0.03, 0.42, gunMetal);
+    addCyl(0.022, 0.022, 0.36, 0, -0.025, 0.36, gunAccent);
+    addBox(0.08, 0.09, 0.28, 0, -0.04, -0.34, gunAccent);
+  } else if (weaponIndex === 2) {
+    // Sniper Rifle
+    addBox(0.08, 0.12, 0.58, 0, 0, 0, gunAccent);
+    addCyl(0.018, 0.022, 0.68, 0, 0.03, 0.58, gunMetal);
+    addCyl(0.036, 0.032, 0.30, 0, 0.12, 0.05, gunMetal);
+    addCyl(0.034, 0.034, 0.02, 0, 0.12, 0.21, scopeGlass);
+    addBox(0.07, 0.11, 0.32, 0, -0.03, -0.42, gunAccent);
+  } else if (weaponIndex === 3) {
+    // SMG
+    addBox(0.075, 0.11, 0.34, 0, 0, 0, gunMetal);
+    addCyl(0.018, 0.018, 0.22, 0, 0.02, 0.24, gunMetal);
+    addBox(0.045, 0.24, 0.06, 0, -0.16, 0.04, gunMetal);
+    addBox(0.06, 0.06, 0.18, 0, -0.01, -0.24, gunAccent);
+  } else if (weaponIndex === 4) {
+    // Rocket Launcher
+    addCyl(0.075, 0.075, 1.15, 0, 0.04, 0.1, gunAccent);
+    addCyl(0.095, 0.075, 0.18, 0, 0.04, -0.52, gunMetal);
+    addCyl(0.088, 0.075, 0.14, 0, 0.04, 0.72, gunMetal);
+    addBox(0.06, 0.14, 0.08, 0, -0.08, 0.15, gunMetal);
+  } else {
+    addBox(0.075, 0.12, 0.22, 0, 0, 0, gunMetal);
+    addBox(0.065, 0.16, 0.09, 0, -0.13, -0.02, gunAccent);
+    addCyl(0.017, 0.017, 0.16, 0, 0.015, 0.18, gunMetal);
+  }
+
+  // Optional .glb override if user drops rifle model in /public/models/rifles/
+  const cfg = WEAPONS[weaponIndex];
+  if (assets && cfg.glb) {
+    assets.tryLoadGLB(cfg.glb, { scale: 1 }).then((loaded) => {
+      if (!loaded) return;
+      g.clear();
+      if (weaponIndex === 2) {
+        loaded.model.rotation.y = -Math.PI / 2;
+        loaded.model.scale.setScalar(0.8);
+      }
+      g.add(loaded.model);
+    });
+  }
+
+  return g;
+}

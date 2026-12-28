@@ -1,0 +1,18 @@
+{
+  "name": "operation-bharat",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "verify:artifacts": "node scripts/verify-artifacts.mjs",
+    "preview": "vite preview --host"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "vite": "^6.3.5"
+  }
+}
