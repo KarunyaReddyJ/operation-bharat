@@ -1,0 +1,37 @@
+# Operation Bharat Realism and Gameplay Reliability Plan
+
+This is the current implementation record and review brief. Read it with `REALISM_STANDARD.md` and the relevant art skill before changing a visible model family.
+
+## User-approved constraints
+
+- Bundle freely redistributable authored assets locally. Accepted licenses are CC0, CC-BY, and MIT.
+- Ground the fictional Indian composite map in real elevation and water data, then tune routes for gameplay.
+- OSM roads may use ODbL with visible attribution and share-alike obligations.
+- Keep game logic, simulation, UI state, collision, and animation selection code-owned. Prefer authored models for visible graphics.
+
+## Implemented
+
+- Corrected Rocketbox to UAL animation retargeting in `src/actors.js`, mapping visible target bone names to the actual source rig bone names.
+- Kept Battle Royale boarding actors inside the aircraft and added a boarding camera tied to the flight transform in `src/main.js`.
+- Wired local authored GLBs for all weapon catalog entries and Battle Royale ground loot through `src/weapons.js` and `src/maps.js`.
+- Added a licensed authored utility 4×4 model and retained the existing rover model. Vehicle behavior and sockets remain code-owned; the utility wheels are static geometry.
+- Added local SRTM elevation crops and OSM major-road/water geometry for Hyderabad, Mumbai, Bengaluru, and Delhi. Terrain sampling blends data relief with gameplay-authored shape; OSM water is included in water queries.
+- Added local Rapier physics for static-world ray queries and gravity-driven RPG projectiles. Dynamic doors and vehicles continue to use code-owned bounds checks.
+- Added asset register and source/license records, including the OSM attribution shown in the game menu.
+- Fixed model fitting for authored weapons and added resilient procedural fallback behavior when an asset fails to load.
+
+## Remaining review items
+
+- Browser runtime review is still required for all mode launch flows, animation posture, camera placement, terrain seams, authored model scale/materials, and weapon attachments. The artifact verifier cannot establish visual quality.
+- Buildings, characters, and much of the foliage still rely on the pre-existing asset families. Review them at gameplay and close range before calling the game hyperrealistic; replace any family that does not meet the target with an authorized authored model.
+- The new utility vehicle's wheels are not separately animated. Replace or rig them if visual review shows this harms motion readability.
+- Check OSM road overlap against hand-authored roads in each city and tune routes to preserve intended gameplay lanes.
+- Rapier is loaded from a local split bundle. Review the resulting chunk cost and configure further code splitting or a worker if it causes unacceptable load time on target devices.
+
+## Change and review rules
+
+- Read existing source, model licenses, and the applicable family skill before editing.
+- Keep gameplay and simulation behavior in code. Do not use visual model assets to encode game rules.
+- Add or replace visible art with authorized authored models when available; inspect actual model orientation, scale, rig, materials, and clips before wiring it.
+- Do not claim hyperrealism or a visual pass from filenames or a successful build. Mark runtime visual claims `UNVERIFIED` when no browser evidence exists.
+- After each fix, cite the source path and explain the behavior that changed. Run only checks needed to verify the requested changes.

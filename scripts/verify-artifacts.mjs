@@ -4,7 +4,9 @@ import { fileURLToPath } from 'node:url';
 import { CITY_PLANS, WORLD_BOUNDS } from '../src/worldPlan.js';
 import { BUILDING_CATALOG } from '../src/buildings.js';
 import { VEHICLE_CATALOG } from '../src/vehicles.js';
-import { terrainHeight, terrainSurfaceHeight, waterAt } from '../src/terrain.js';
+import { loadTerrainElevation, terrainHeight, terrainSurfaceHeight, waterAt } from '../src/terrain.js';
+import { WEAPONS } from '../src/weapons.js';
+import { PhysicsQueries } from '../src/physics.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const failures = [];
@@ -38,10 +40,63 @@ for (const city of ['hyderabad', 'mumbai', 'bengaluru', 'delhi']) {
   for (const site of plan?.vehicles || []) if (!VEHICLE_CATALOG[site.type]) fail(`${city}: unknown vehicle type ${site.type}.`);
 }
 
+try {
+  const osmFile = path.join(root, 'public', 'maps', 'osm-major-roads.json');
+  const osmData = JSON.parse(await readFile(osmFile, 'utf8'));
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const value = String(url);
+    if (value.startsWith('/terrain-dem/')) return new Response(await readFile(path.join(root, 'public', value.slice(1))));
+    if (value === '/maps/osm-major-roads.json') return new Response(JSON.stringify(osmData));
+    return originalFetch(url);
+  };
+  const before = terrainHeight(-3600, 2800, true, 'hyderabad');
+  const loaded = await loadTerrainElevation('hyderabad');
+  const after = terrainHeight(-3600, 2800, true, 'hyderabad');
+  globalThis.fetch = originalFetch;
+  const roads = osmData.cities?.hyderabad || [];
+  const channels = (osmData.waterways || []).filter((item) => item.city === 'hyderabad');
+  if (!loaded || !roads.length || !channels.length || !Number.isFinite(after)) fail('SRTM/OSM terrain and hydrology did not load into the map sampler.');
+  else pass(`SRTM relief loaded (${(after - before).toFixed(1)} m at sample); OSM includes ${roads.length} road corridors and ${channels.length} waterway features for Hyderabad.`);
+  const channel = channels[0], a = channel.points[0], b = channel.points[1];
+  const sampleWater = waterAt((a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5, 'hyderabad');
+  if (!sampleWater?.id?.startsWith('osm-')) fail('OSM waterway does not provide a terrain water surface query.');
+  else pass('OSM waterway geometry is active in the terrain water-surface query.');
+} catch (error) { fail(`SRTM/OSM terrain data check failed: ${error.message}`); }
+
 if (Object.keys(BUILDING_CATALOG).length < 6) fail('Fewer than six building prefabs are catalogued.');
 else pass(`${Object.keys(BUILDING_CATALOG).length} building prefabs are catalogued.`);
-if (!VEHICLE_CATALOG.ratha || !VEHICLE_CATALOG.rover) fail('Ratha and rover vehicle types are required.');
-else pass('Ratha and rover vehicle types are registered.');
+if (!VEHICLE_CATALOG.utility || !VEHICLE_CATALOG.rover) fail('Utility and rover vehicle types are required.');
+else pass('Authored utility and rover vehicle types are registered.');
+
+for (const city of ['hyderabad', 'mumbai', 'bengaluru', 'delhi']) {
+  const file = path.join(root, 'public', 'terrain-dem', `${city}.f32`);
+  try {
+    const bytes = await readFile(file);
+    if (bytes.length !== 257 * 257 * 4) fail(`${city}: invalid SRTM crop dimensions.`);
+    else pass(`${city}: local SRTM crop is 257 × 257 samples.`);
+  } catch { fail(`${city}: local SRTM crop is missing.`); }
+}
+
+for (const weapon of WEAPONS) {
+  if (!weapon.glb) { fail(`${weapon.id}: authored weapon model path is missing.`); continue; }
+  const assetPath = path.join(root, 'public', weapon.glb.replace(/^\//, ''));
+  try { await readFile(assetPath); pass(`${weapon.id}: authored weapon asset is bundled.`); }
+  catch { fail(`${weapon.id}: missing authored weapon asset ${weapon.glb}.`); }
+}
+
+try {
+  const physics = await PhysicsQueries.create([[-1, -1, -1, 1, 1, 1]]);
+  const distance = physics.castRay({ x: -2, y: 0, z: 0 }, { x: 1, y: 0, z: 0 }, 10);
+  const projectile = physics.spawnProjectile({ x: 4, y: 5, z: 0 }, { x: 0, y: 0, z: 0 });
+  physics.step(1 / 30);
+  const projectileY = physics.projectilePosition(projectile, { set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; } }).y;
+  physics.removeProjectile(projectile);
+  physics.dispose();
+  if (Math.abs(distance - 1) > 0.001) fail(`Rapier ray query returned ${distance} instead of the expected 1 m hit.`);
+  else if (!(projectileY < 5)) fail('Rapier projectile did not fall under gravity.');
+  else pass('Rapier WASM initializes locally, hits static colliders, and integrates a ballistic projectile under gravity.');
+} catch (error) { fail(`Rapier physics query failed: ${error.message}`); }
 
 for (const [type, spec] of Object.entries(BUILDING_CATALOG)) {
   const model = path.join(root, 'public', 'models', 'buildings', 'mint-cc0', `${spec.asset}.glb`);
@@ -51,6 +106,11 @@ for (const [type, spec] of Object.entries(BUILDING_CATALOG)) {
   } catch { fail(`${type}: missing model ${path.basename(model)}.`); }
 }
 if (!failures.some((message) => message.includes('building'))) pass('Every catalogued building has a nonempty, length-valid GLB.');
+
+for (const file of ['public/models/rifles/LICENSES.md', 'public/models/vehicles/LICENSES.md', 'public/maps/LICENSES.md', 'public/models/ASSET_REGISTER.md']) {
+  try { await readFile(path.join(root, file)); pass(`Asset source/license record exists: ${file}.`); }
+  catch { fail(`Missing asset source/license record: ${file}.`); }
+}
 
 const modelFiles = [];
 async function collect(directory) {

@@ -61,7 +61,7 @@ Every district needs a reason to exist: approach, height, loot, cover, landmark,
 
 ## Vehicles
 
-The signature playable vehicles are the Indian chariot-inspired ratha and the near-future rover in [`src/vehicles.js`](../../src/vehicles.js), not the covered car. Meet the shared standard with convincing construction, authored materials, realistic scale, layered mechanical detail, and verified LODs. Primitive assemblies are prototypes. Keep silhouettes, materials, seating, wheels or repulsors, suspension, lights, and team use distinct. The operator and gun stay in the sockets, not floating above the hull. State whether a vehicle is a static showcase or actually drivable, and keep entry, exit, camera, collision, and attachment points coherent.
+The playable vehicle set uses the authored Military Utility 4x4 and near-future rover in [`src/vehicles.js`](../../src/vehicles.js), not the covered car. Keep the vehicle model and code-owned simulation separate. The utility has no rigged wheels, so disclose that limitation rather than faking a suspension pass. The rover has authored LODs. The operator and gun stay in the sockets, not floating above the hull. Keep entry, exit, camera, collision, and attachment points coherent.
 
 ## Asset research and rights
 

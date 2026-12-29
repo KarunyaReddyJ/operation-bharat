@@ -1,10 +1,10 @@
 import * as THREE from 'three/webgpu';
 
 export const VEHICLE_CATALOG = Object.freeze({
-  ratha: {
-    id: 'ratha', name: 'Deccan Rath', visual: 'authored procedural chariot',
-    footprint: { length: 4.9, width: 3.0, height: 4.9 }, maxSpeed: 19, driveType: 'spoked-wheel',
-    source: 'Original game asset. No external model or texture used.'
+  utility: {
+    id: 'utility', name: 'Military Utility 4×4', visual: '/models/vehicles/military-utility-4x4.glb',
+    footprint: { length: 4.8, width: 2.2, height: 2.3 }, maxSpeed: 26, driveType: '4x4',
+    source: 'Mint Military Utility 4x4, CC0 1.0.'
   },
   rover: {
     id: 'rover', name: 'Vajra Six-Wheel Rover', visual: '/models/vehicles/planetary-rover-lod0.glb',
@@ -134,6 +134,38 @@ function makeRatha() {
   return { mesh: root, seat, weaponHolster, wheels: root.userData.wheels, steering: [], scale: 1 };
 }
 
+async function makeUtility(assets) {
+  const loaded = await assets.tryLoadGLB('/models/vehicles/military-utility-4x4.glb');
+  if (!loaded) return null;
+  const root = new THREE.Group();
+  root.name = 'MilitaryUtility4x4';
+  const model = loaded.model;
+  model.updateMatrixWorld(true);
+  const bounds = new THREE.Box3().setFromObject(model);
+  const size = bounds.getSize(new THREE.Vector3());
+  const length = Math.max(size.x, size.z);
+  const scale = length > 0 ? 4.8 / length : 1;
+  model.scale.setScalar(scale);
+  model.position.set(
+    -(bounds.min.x + bounds.max.x) * 0.5 * scale,
+    -bounds.min.y * scale,
+    -(bounds.min.z + bounds.max.z) * 0.5 * scale
+  );
+  model.traverse((object) => {
+    if (object.isMesh) { object.castShadow = true; object.receiveShadow = true; }
+  });
+  root.add(model);
+  const seat = new THREE.Group();
+  seat.name = 'driver_seat_socket';
+  seat.position.set(0.05, 1.03, 1.18);
+  root.add(seat);
+  const weaponHolster = new THREE.Group();
+  weaponHolster.name = 'weapon_stow_socket';
+  weaponHolster.position.set(0.62, 0.88, 0.05);
+  root.add(weaponHolster);
+  return { mesh: root, seat, weaponHolster, wheels: [], steering: [], scale };
+}
+
 async function makeRover(assets) {
   const [lod0, lod1, lod2] = await Promise.all([
     assets.tryLoadGLB('/models/vehicles/planetary-rover-lod0.glb', { scale: 1 }),
@@ -167,7 +199,7 @@ async function makeRover(assets) {
 export async function createVehiclePrefab(type, assets) {
   const spec = VEHICLE_CATALOG[type];
   if (!spec) throw new Error(`Unknown vehicle type: ${type}`);
-  const made = type === 'ratha' ? makeRatha() : await makeRover(assets);
+  const made = type === 'utility' ? await makeUtility(assets) : await makeRover(assets);
   if (!made) throw new Error(`Could not load required ${type} model`);
   made.mesh.traverse((object) => {
     if (object.isMesh) { object.castShadow = true; object.receiveShadow = true; }

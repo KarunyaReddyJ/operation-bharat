@@ -1,12 +1,23 @@
 import * as THREE from 'three/webgpu';
-import { terrainHeight, terrainRegionAt, waterAt, getWaterFeatures } from './terrain.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { terrainHeight, terrainRegionAt, terrainSurfaceHeight, waterAt, getWaterFeatures } from './terrain.js';
 import { buildWeaponMesh } from './weapons.js';
 import { getCityPlan, findDistrictAt, WORLD_BOUNDS } from './worldPlan.js';
 import { BUILDING_CATALOG, createBuildingSet, loadBuildingAssetLibrary } from './buildings.js';
 import { createVehiclePrefab } from './vehicles.js';
 
 let battleRoyaleGroundMaterialPromise;
+let osmRoadsPromise;
 const yieldMapFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+
+function loadOsmMajorRoads() {
+  if (!osmRoadsPromise) {
+    osmRoadsPromise = fetch('/maps/osm-major-roads.json')
+      .then((response) => { if (!response.ok) throw new Error(`OSM roads returned ${response.status}`); return response.json(); })
+      .catch((error) => { console.warn('Bundled OSM road geometry unavailable; using authored gameplay routes.', error); return null; });
+  }
+  return osmRoadsPromise;
+}
 
 function getBattleRoyaleGroundMaterial(assets) {
   if (!battleRoyaleGroundMaterialPromise) {
@@ -51,8 +62,8 @@ function makeMedkitMesh() {
   return kit;
 }
 
-function makeGroundWeapon(index) {
-  const weapon = buildWeaponMesh(index, null);
+function makeGroundWeapon(index, assets) {
+  const weapon = buildWeaponMesh(index, assets);
   weapon.scale.setScalar(0.9);
   return weapon;
 }
@@ -453,14 +464,14 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       const a = Math.random() * Math.PI * 2, r = 350 + Math.random() * 3500, x = Math.cos(a) * r, z = Math.sin(a) * r;
       const y = terrainHeight(x, z);
       const weapon = (Math.random() * 6) | 0;
-      const m = makeGroundWeapon(weapon); m.position.set(x, y + 0.22, z); mapGroup.add(m);
+      const m = makeGroundWeapon(weapon, assets); m.position.set(x, y + 0.22, z); mapGroup.add(m);
       const marker = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.12, 0.14), new THREE.MeshStandardMaterial({ color: [0x4d8cff, 0xffaa48, 0xc7e5ff, 0x60d6be, 0xff5d32, 0x75d7ed][weapon], emissive: [0x173166, 0x5a3310, 0x31506e, 0x0c4538, 0x541a0c, 0x104350][weapon], roughness: 0.4 }));
       marker.position.set(x, y + 1.4, z); mapGroup.add(marker);
       pickups.push({ m, marker, y, t: 0, loot: true, weapon });
     }
     for (const [x, z, y] of lootSpots) {
       const weapon = (Math.random() * 6) | 0;
-      const m = makeGroundWeapon(weapon); m.position.set(x, y + 0.22, z); mapGroup.add(m);
+      const m = makeGroundWeapon(weapon, assets); m.position.set(x, y + 0.22, z); mapGroup.add(m);
       pickups.push({ m, y, t: 0, loot: true, weapon });
     }
     for (const [x, z, y] of medkitSpots) {
@@ -752,7 +763,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
 
   // GPU-Instanced Grass/Shrub Tufts
   const tuftCount = quality === 'ultra' ? 750 : quality === 'high' ? 420 : 180;
-  const tuftInst = new THREE.InstancedMesh(new THREE.ConeGeometry(0.28, 0.55, 5), leafMat, tuftCount);
+  const tuftInst = new THREE.InstancedMesh(new THREE.ConeGeometry(0.28, 0.55, 5), leafMats[0], tuftCount);
   for (let i = 0; i < tuftCount; i++) {
     let x, z;
     do {
@@ -783,6 +794,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
 async function buildPlannedBattleRoyale(mapKey, scene, assets, quality, cfg) {
   const plan = getCityPlan(mapKey);
   const hydro = getWaterFeatures(mapKey);
+  const osm = await loadOsmMajorRoads();
   const mapGroup = new THREE.Group();
   mapGroup.name = `open-world:${mapKey}:8km`;
   scene.add(mapGroup);
@@ -878,7 +890,7 @@ async function buildPlannedBattleRoyale(mapKey, scene, assets, quality, cfg) {
   // District routes follow the city plan, with sampled elevation at each segment.
   const roadMat = new THREE.MeshStandardMaterial({ color: 0x383b3b, roughness: 0.9 });
   const laneMat = new THREE.MeshStandardMaterial({ color: 0xc7b68c, roughness: 0.88 });
-  const makeRoadRibbon = (points, width, material, offsetY = 0.24, step = 38) => {
+  const makeRoadRibbon = (points, width, material, offsetY = 0.24, step = 38, heightAt = null) => {
     const vertices = [], indices = [];
     let vertexOffset = 0;
     for (let segment = 0; segment < points.length - 1; segment++) {
@@ -893,7 +905,7 @@ async function buildPlannedBattleRoyale(mapKey, scene, assets, quality, cfg) {
         const tangentZ = j === samples && segment < points.length - 2 ? after[1] - a[1] : dz;
         const tangentLength = Math.hypot(tangentX, tangentZ) || 1;
         const halfX = -tangentZ / tangentLength * width * 0.5, halfZ = tangentX / tangentLength * width * 0.5;
-        const y = terrainHeight(x, z, true, mapKey) + offsetY;
+        const y = heightAt ? heightAt(x, z) : terrainHeight(x, z, true, mapKey) + offsetY;
         vertices.push(x + halfX, y, z + halfZ, x - halfX, y, z - halfZ);
         if (vertexOffset > 0 && !(segment > 0 && j === 1)) {
           const prev = vertexOffset - 2, current = vertexOffset;
@@ -917,6 +929,68 @@ async function buildPlannedBattleRoyale(mapKey, scene, assets, quality, cfg) {
     if (route.kind === 'highway') {
       const stripe = makeRoadRibbon([a, b], 0.22, laneMat, 0.29, 30);
       stripe.name = `lane:${route.id}`; mapGroup.add(stripe);
+    }
+  }
+  const osmGeometryByKind = new Map();
+  for (const route of osm?.cities?.[mapKey] || []) {
+    const width = route.kind === 'motorway' ? 15 : route.kind === 'trunk' ? 12 : 9;
+    const road = makeRoadRibbon(route.points, width, roadMat, 0.31, 45);
+    const geometries = osmGeometryByKind.get(route.kind) || [];
+    geometries.push(road.geometry);
+    osmGeometryByKind.set(route.kind, geometries);
+  }
+  for (const [kind, geometries] of osmGeometryByKind) {
+    const merged = mergeGeometries(geometries, false);
+    geometries.forEach((geometry) => geometry.dispose());
+    if (!merged) continue;
+    const mesh = new THREE.Mesh(merged, roadMat);
+    mesh.name = `osm-major-roads:${mapKey}:${kind}`;
+    mesh.receiveShadow = true;
+    mapGroup.add(mesh);
+  }
+  const osmWaterMaterial = new THREE.MeshPhysicalMaterial({ color: 0x377f91, roughness: 0.22, metalness: 0.06, clearcoat: 0.82, clearcoatRoughness: 0.16, side: THREE.DoubleSide });
+  const waterBodyGeometries = [];
+  for (const body of osm?.waterbodies || []) {
+    if (body.city !== mapKey || body.points.length < 4) continue;
+    const shape = new THREE.Shape();
+    shape.moveTo(body.points[0][0], -body.points[0][1]);
+    for (let i = 1; i < body.points.length; i++) shape.lineTo(body.points[i][0], -body.points[i][1]);
+    shape.closePath();
+    const geometry = new THREE.ShapeGeometry(shape);
+    geometry.rotateX(-Math.PI / 2);
+    const position = geometry.attributes.position;
+    for (let i = 0; i < position.count; i++) {
+      const x = position.getX(i), z = position.getZ(i);
+      position.setY(i, waterAt(x, z, mapKey)?.level ?? terrainHeight(x, z, true, mapKey) + 0.06);
+    }
+    geometry.computeVertexNormals();
+    waterBodyGeometries.push(geometry);
+  }
+  if (waterBodyGeometries.length) {
+    const geometry = mergeGeometries(waterBodyGeometries, false);
+    waterBodyGeometries.forEach((item) => item.dispose());
+    if (geometry) {
+      const water = new THREE.Mesh(geometry, osmWaterMaterial);
+      water.name = `osm-waterbodies:${mapKey}`;
+      water.receiveShadow = true;
+      mapGroup.add(water);
+    }
+  }
+  const osmWaterGeometries = [];
+  for (const channel of osm?.waterways || []) {
+    if (channel.city !== mapKey || channel.points.length < 2) continue;
+    const ribbon = makeRoadRibbon(channel.points, channel.width, osmWaterMaterial, 0.06, 38,
+      (x, z) => waterAt(x, z, mapKey)?.level ?? terrainHeight(x, z, true, mapKey) + 0.06);
+    osmWaterGeometries.push(ribbon.geometry);
+  }
+  if (osmWaterGeometries.length) {
+    const geometry = mergeGeometries(osmWaterGeometries, false);
+    osmWaterGeometries.forEach((item) => item.dispose());
+    if (geometry) {
+      const water = new THREE.Mesh(geometry, osmWaterMaterial);
+      water.name = `osm-waterways:${mapKey}`;
+      water.receiveShadow = true;
+      mapGroup.add(water);
     }
   }
   const bridgeMat = new THREE.MeshStandardMaterial({ color: 0x766d5c, roughness: 0.86 });
@@ -1029,7 +1103,7 @@ async function buildPlannedBattleRoyale(mapKey, scene, assets, quality, cfg) {
   for (const building of buildings) {
     mapGroup.add(building.group); solids.push(...building.solids); doors.push(...building.doors);
     for (const loot of building.lootAnchors) {
-      const weapon = Math.floor(Math.random() * 6), m = makeGroundWeapon(weapon);
+      const weapon = Math.floor(Math.random() * 6), m = makeGroundWeapon(weapon, assets);
       m.position.set(loot.x, loot.y + 0.18, loot.z); mapGroup.add(m); pickups.push({ m, y: loot.y, t: 0, loot: true, weapon, district: building.districtTags[0] });
     }
   }
@@ -1188,7 +1262,7 @@ async function buildPlannedBattleRoyale(mapKey, scene, assets, quality, cfg) {
     const safe = safeLandNear(area.center[0] + (i - 1.5) * 38, area.center[1] + (i % 2 ? 32 : -28), 240);
     if (!safe) continue;
     const [x, z] = safe, y = terrainHeight(x, z, true, mapKey);
-    const weapon = (Math.random() * 6) | 0, m = makeGroundWeapon(weapon); m.position.set(x, y + 0.22, z); mapGroup.add(m);
+    const weapon = (Math.random() * 6) | 0, m = makeGroundWeapon(weapon, assets); m.position.set(x, y + 0.22, z); mapGroup.add(m);
     const marker = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.1, 0.16), new THREE.MeshStandardMaterial({ color: [0x4d8cff, 0xffaa48, 0xc7e5ff, 0x60d6be, 0xff5d32, 0x75d7ed][weapon], emissive: [0x173166, 0x5a3310, 0x31506e, 0x0c4538, 0x541a0c, 0x104350][weapon] }));
     marker.position.set(x, y + 1.2, z); mapGroup.add(marker); pickups.push({ m, marker, y, t: 0, loot: true, weapon, district: area.id });
   }

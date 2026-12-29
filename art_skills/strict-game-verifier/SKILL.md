@@ -4,6 +4,8 @@
 
 Review this project as a skeptical gameplay and rendering QA lead. Protect the user from another visually plausible build that fails in actual play. Do not accept agent claims without direct evidence.
 
+Follow [`../implementation-plan.md`](../implementation-plan.md) for implementation priorities: repair playable flows first, prefer authored licensed models for visible art, and keep gameplay rules and simulation in code.
+
 ## Mandatory visual-quality reference
 
 Read [`../REALISM_STANDARD.md`](../REALISM_STANDARD.md) before reviewing models, and use the character, weapon-skin, world-design, and interface skills for the details of those families. Treat hyperrealistic fidelity as the target for every visible model family, but do not infer that it is achieved from asset presence, a build, or procedural detail. Record `PASS`, `FAIL`, or `UNVERIFIED` per family with in-engine visual evidence, provenance, PBR-channel/material inspection, scale, and geometry/texture/LOD budgets. Explicitly call out low-poly/procedural fallbacks and mixed-quality assets.
@@ -36,7 +38,10 @@ A successful build alone does not prove visual quality, collision correctness, a
 - Asset source and exact license are documented for every new external file.
 
 ### Gameplay
+- Launch City Arena and Clash Squad from their mode cards; verify each mode initializes, becomes playable, and can be relaunched after another mode.
 - Start Battle Royale from the UI, wait for the drop, steer and land, and verify no actor falls through or keeps drowning.
+- During boarding, verify the player anchor and camera remain with the aircraft and the player is not positioned at an external chase-camera offset.
+- Walk and sprint in third person; verify the visible human has a valid locomotion animation and does not slide in bind pose, pop between clips, or detach its weapon.
 - Pick up and equip weapons; reload and fire; verify muzzle/hit direction matches reticle.
 - Enter and exit each vehicle; steer, reverse, stop, collide with terrain/buildings, and ensure the player/weapon/camera attach and detach correctly.
 - Walk through every building family and cross each bridge/water route. No soft-lock, stuck stairs, invisible doorway blockers, or loot below/above accessible floors.
@@ -46,6 +51,7 @@ A successful build alone does not prove visual quality, collision correctness, a
 
 ### WebGL/Three.js reliability and performance
 - `npm run build` passes.
+- Rapier static-world ray queries agree with the AABB fallback at representative buildings, doors, and moving vehicles; the bundled WASM initializes without network requests.
 - No runtime console errors, failed GLB/texture fetches, shader errors, NaNs, or repeated loading.
 - At least one desktop and one low/medium graphics preset remain responsive. Inspect draw calls, triangles, texture memory, and main-thread stalls in the large map.
 - Check browser context loss and asset fallback paths where feasible.

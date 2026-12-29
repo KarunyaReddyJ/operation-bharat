@@ -1,12 +1,12 @@
 import * as THREE from 'three/webgpu';
 
 export const WEAPONS = [
-  { id: 'ar',     name: 'INSAS / M4 RIFLE',  dmg: 15, rate: 0.11, mag: 30, reload: 1.6, spread: 0.016, pellets: 1, freq: 230, adsFov: 48, glb: '/models/rifles/ar_m4.glb' },
-  { id: 'sg',     name: 'COMBAT SHOTGUN',    dmg: 11, rate: 0.82, mag: 6,  reload: 2.1, spread: 0.072, pellets: 8, freq: 130, adsFov: 56, glb: '/models/rifles/shotgun.glb' },
+  { id: 'ar',     name: 'INSAS / M4 RIFLE',  dmg: 15, rate: 0.11, mag: 30, reload: 1.6, spread: 0.016, pellets: 1, freq: 230, adsFov: 48, glb: '/models/rifles/assault-rifle.glb' },
+  { id: 'sg',     name: 'COMBAT SHOTGUN',    dmg: 11, rate: 0.82, mag: 6,  reload: 2.1, spread: 0.072, pellets: 8, freq: 130, adsFov: 56, glb: '/models/rifles/pump-shotgun.glb' },
   { id: 'sniper', name: 'BOLT ACTION SNIPER', dmg: 75, rate: 1.25, mag: 5, reload: 2.4, spread: 0.002, pellets: 1, freq: 340, adsFov: 20, scope: true, glb: '/models/rifles/polyhaven/bolt_action_rifle_7_62.gltf' },
-  { id: 'smg',    name: 'TACTICAL SMG',      dmg: 9,  rate: 0.068, mag: 40, reload: 1.35, spread: 0.036, pellets: 1, freq: 290, adsFov: 52, glb: '/models/rifles/smg.glb' },
-  { id: 'rpg',    name: 'CARL GUSTAF RPG',   dmg: 95, rate: 1.15, mag: 3,  reload: 2.7, spread: 0.004, pellets: 1, freq: 85,  adsFov: 50, boom: true, glb: '/models/rifles/rpg.glb' },
-  { id: 'pistol', name: 'SERVICE PISTOL',    dmg: 24, rate: 0.24, mag: 15, reload: 1.15, spread: 0.026, pellets: 1, freq: 185, adsFov: 54 }
+  { id: 'smg',    name: 'TACTICAL SMG',      dmg: 9,  rate: 0.068, mag: 40, reload: 1.35, spread: 0.036, pellets: 1, freq: 290, adsFov: 52, glb: '/models/rifles/suppressed-smg.glb' },
+  { id: 'rpg',    name: 'SHOULDER ROCKET LAUNCHER', dmg: 95, rate: 1.15, mag: 3, reload: 2.7, spread: 0.004, pellets: 1, freq: 85, adsFov: 50, boom: true, glb: '/models/rifles/shoulder-rocket-launcher.glb' },
+  { id: 'pistol', name: 'SERVICE PISTOL',    dmg: 24, rate: 0.24, mag: 15, reload: 1.15, spread: 0.026, pellets: 1, freq: 185, adsFov: 54, glb: '/models/rifles/service-pistol.glb' }
 ];
 
 const gunMetal = new THREE.MeshPhysicalMaterial({ color: 0x262b33, roughness: 0.32, metalness: 0.85, clearcoat: 0.25 });
@@ -70,16 +70,24 @@ export function buildWeaponMesh(weaponIndex, assets) {
     addCyl(0.017, 0.017, 0.16, 0, 0.015, 0.18, gunMetal);
   }
 
-  // Optional .glb override if user drops rifle model in /public/models/rifles/
+  // The authored model is the visible weapon; primitives remain a load-failure fallback.
   const cfg = WEAPONS[weaponIndex];
   if (assets && cfg.glb) {
     assets.tryLoadGLB(cfg.glb, { scale: 1 }).then((loaded) => {
       if (!loaded) return;
       g.clear();
-      if (weaponIndex === 2) {
-        loaded.model.rotation.y = -Math.PI / 2;
-        loaded.model.scale.setScalar(0.8);
-      }
+      const box = new THREE.Box3().setFromObject(loaded.model);
+      const size = box.getSize(new THREE.Vector3());
+      const targetLength = weaponIndex === 5 ? 0.21 : weaponIndex === 4 ? 1.02 : weaponIndex === 2 ? 1.12 : weaponIndex === 1 ? 1.04 : weaponIndex === 3 ? 0.62 : 0.86;
+      const longAxis = size.z >= size.x ? 'z' : 'x';
+      const currentLength = longAxis === 'z' ? size.z : size.x;
+      if (weaponIndex === 2 && longAxis === 'x') loaded.model.rotation.y = -Math.PI / 2;
+      if (currentLength > 0) loaded.model.scale.multiplyScalar(targetLength / currentLength);
+      loaded.model.updateMatrixWorld(true);
+      const fitted = new THREE.Box3().setFromObject(loaded.model);
+      loaded.model.position.x -= (fitted.min.x + fitted.max.x) * 0.5;
+      loaded.model.position.y -= (fitted.min.y + fitted.max.y) * 0.5;
+      loaded.model.position.z -= (fitted.min.z + fitted.max.z) * 0.5;
       g.add(loaded.model);
     });
   }

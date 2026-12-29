@@ -5,8 +5,9 @@ import { buildCityMap } from './maps.js';
 import { WEAPONS } from './weapons.js';
 import { createActor } from './actors.js';
 import { SoundEngine } from './audio.js';
-import { terrainSurfaceHeight } from './terrain.js';
+import { loadTerrainElevation, terrainSurfaceHeight } from './terrain.js';
 import { getWaterFeatures } from './terrain.js';
+import { PhysicsQueries } from './physics.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game-canvas');
@@ -58,9 +59,12 @@ scene.add(fillLight);
 
 // Game state
 let world = null;
+let physicsQueries = null;
+let physicsMovingSolids = new Set();
 let skyDome = null;
 let actors = [];
 let fx = [];
+let projectiles = [];
 let me = null;
 let running = false;
 let matchTime = 300;
@@ -161,7 +165,12 @@ function slab(o, d, b, maxT) {
 function rayWorld(o, d, maxT = 120) {
   if (!world) return maxT;
   let best = maxT;
-  for (const s of world.solids) best = slab(o, d, s, best);
+  if (physicsQueries) {
+    best = physicsQueries.castRay(o, d, best);
+    for (const solid of world.solids) if (physicsMovingSolids.has(solid)) best = slab(o, d, solid, best);
+  } else {
+    for (const s of world.solids) best = slab(o, d, s, best);
+  }
   return best;
 }
 
@@ -423,6 +432,28 @@ function damage(victim, attacker, amount) {
   }
 }
 
+function removeProjectile(projectile) {
+  physicsQueries?.removeProjectile(projectile.id);
+  scene.remove(projectile.mesh);
+  projectile.mesh.geometry.dispose();
+  projectile.mesh.material.dispose();
+  const index = projectiles.indexOf(projectile);
+  if (index >= 0) projectiles.splice(index, 1);
+}
+
+function detonateProjectile(projectile, position) {
+  spawnBurst(position, 0xff7b1c, 22, 1.9, 0.55);
+  sound.boom(0.32);
+  if (me) shake = Math.max(shake, 3.5 / (6 + position.distanceTo(me.p)));
+  for (const actor of actors) {
+    const distance = position.distanceTo(actor.p.clone().add(new THREE.Vector3(0, 1, 0)));
+    if (actor !== projectile.owner && distance < 4.5) {
+      damage(actor, projectile.owner, WEAPONS[4].dmg * (1 - distance / 5.2));
+    }
+  }
+  removeProjectile(projectile);
+}
+
 function shoot(a, dir) {
   const w = WEAPONS[a.w];
   if (a.cool > 0 || a.rel > 0) return;
@@ -444,6 +475,28 @@ function shoot(a, dir) {
   if (a === me) shake = Math.max(shake, w.rate > 0.5 ? 0.14 : 0.028);
 
   const spread = a === me && adsActive ? w.spread * 0.35 : w.spread;
+
+  if (w.boom && physicsQueries) {
+    const direction = dir.clone().add(new THREE.Vector3(
+      (Math.random() - 0.5) * 2,
+      (Math.random() - 0.5) * 2,
+      (Math.random() - 0.5) * 2
+    ).multiplyScalar(spread)).normalize();
+    const position = origin.clone().addScaledVector(direction, 0.85);
+    const velocity = direction.clone().multiplyScalar(42);
+    const id = physicsQueries.spawnProjectile(position, velocity);
+    const mesh = new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.055, 0.34, 3, 8),
+      new THREE.MeshStandardMaterial({ color: 0x566045, metalness: 0.55, roughness: 0.38, emissive: 0x251008 })
+    );
+    mesh.scale.set(0.72, 0.72, 0.72);
+    mesh.position.copy(position);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction);
+    mesh.castShadow = true;
+    scene.add(mesh);
+    projectiles.push({ id, owner: a, mesh, previous: position.clone(), age: 0 });
+    return;
+  }
 
   for (let i = 0; i < w.pellets; i++) {
     const d = dir.clone().add(new THREE.Vector3((Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2).multiplyScalar(spread)).normalize();
@@ -782,9 +835,18 @@ function endClashRound(winnerTeam) {
 
 async function startMatch() {
   sound.unlock();
+  running = false;
+  firing = false;
+  jetBtn = false;
+  jumpRequested = false;
+  stick = [0, 0];
+  for (const code of Object.keys(keys)) delete keys[code];
   const mapKey = $('sel-map').value;
   currentMapKey = mapKey;
   gameMode = $('sel-mode').value;
+  if (!['arena', 'battle-royale', 'clash-squad'].includes(gameMode)) {
+    throw new Error(`Unsupported game mode: ${gameMode}`);
+  }
   const quality = $('sel-quality').value;
   const atmo = $('sel-atmo').value;
   diff = +$('sel-diff').value;
@@ -797,10 +859,9 @@ async function startMatch() {
   // Shadow map budget
   const smSize = quality === 'ultra' ? 2048 : quality === 'high' ? 1536 : 1024;
   sunLight.shadow.mapSize.set(smSize, smSize);
-  sunLight.shadow.map?.dispose();
-  sunLight.shadow.map = null;
 
   // Clear previous arena
+  for (const projectile of [...projectiles]) removeProjectile(projectile);
   if (world) scene.remove(world.mapGroup);
   if (skyDome) scene.remove(skyDome);
   actors.forEach((a) => scene.remove(a.root));
@@ -808,7 +869,19 @@ async function startMatch() {
   actors = [];
   fx = [];
 
+  if (gameMode === 'battle-royale') await loadTerrainElevation(mapKey);
   world = await buildCityMap(mapKey, scene, assets, quality, gameMode);
+  physicsQueries?.dispose();
+  physicsQueries = null;
+  physicsMovingSolids = new Set([
+    ...(world.vehicles || []).map((vehicle) => vehicle.solid),
+    ...(world.doors || []).map((door) => door.solid)
+  ]);
+  try {
+    physicsQueries = await PhysicsQueries.create(world.solids.filter((solid) => !physicsMovingSolids.has(solid)));
+  } catch (error) {
+    console.error('Rapier collision-query setup failed; using the built-in AABB fallback.', error);
+  }
   const { cfg } = world;
   $('radar-label').textContent = cfg.label;
 
@@ -863,7 +936,7 @@ async function startMatch() {
 
   matchTime = gameMode === 'battle-royale' ? 480 : gameMode === 'clash-squad' ? 100 : 300;
   $('round-shop').classList.add('hidden');
-  dropActive = gameMode === 'battle-royale'; dropTimer = 3.5; dropElapsed = 0; meDropped = false; dropLaneZ = world.aircraft?.position.z || 0; dropAnnounced = false; safeRadius = 5650; zoneClock = 0;
+  dropActive = gameMode === 'battle-royale'; dropTimer = 3.5; dropElapsed = 0; meDropped = false; dropLaneZ = 0; dropAnnounced = false; safeRadius = 5650; zoneClock = 0;
   if (gameMode === 'battle-royale' && world.aircraft) world.aircraft.position.x = -900;
   medkits = 0;
   $('medkit-count').textContent = '0';
@@ -877,12 +950,12 @@ async function startMatch() {
     actors.forEach((a, i) => {
       const across = (i % 6 - 2.5) * 1.45;
       const along = (Math.floor(i / 6) - 1.5) * 2.15;
-      a.boardOffset = rotateFlightOffset(new THREE.Vector3(across, 0, along));
-      a.boardCameraOffset = rotateFlightOffset(new THREE.Vector3(0, 20, -43));
+      const cabinHeight = Math.min(1.25, Math.max(0.55, (world.aircraft.userData.boardingHeight || 2) * 0.18));
+      a.boardOffset = rotateFlightOffset(new THREE.Vector3(across * 0.32, cabinHeight, along * 0.72));
       a.dropIndex = i;
       a.dropLaunched = false;
       a.dropDelay = 3.5 + (i === 0 ? Infinity : 0.35 + i * 0.16);
-      a.p.copy(world.aircraft.position).add(a === me ? a.boardCameraOffset : a.boardOffset);
+      a.p.copy(world.aircraft.position).add(a.boardOffset);
       a.root.visible = false;
       a.setAnimationState('idle');
       a.v.set(0, 0, 0);
@@ -920,6 +993,8 @@ $('btn-deploy').onclick = async () => {
     await startMatch();
   } catch (error) {
     console.error('Match launch failed:', error);
+    running = false;
+    dropActive = false;
     $('menu').classList.remove('hidden');
     $('hud').classList.add('hidden');
     $('menu-msg').textContent = `Match load error: ${error?.message || 'unknown error'}. You can retry from this screen.`;
@@ -1103,6 +1178,39 @@ function stepSim(dt) {
     if (!shouldBlock && blocked) world.solids.splice(world.solids.indexOf(door.solid), 1);
   }
 
+  if (physicsQueries && projectiles.length) {
+    physicsQueries.step(dt);
+    for (const projectile of [...projectiles]) {
+      projectile.age += dt;
+      const current = physicsQueries.projectilePosition(projectile.id, new THREE.Vector3());
+      if (!current) { removeProjectile(projectile); continue; }
+      const travel = current.clone().sub(projectile.previous);
+      const length = travel.length();
+      let impactDistance = length;
+      let victim = null;
+      if (length > 1e-5) {
+        const direction = travel.multiplyScalar(1 / length);
+        impactDistance = rayWorld(projectile.previous, direction, length);
+        for (const actor of actors) {
+          if (actor === projectile.owner || actor.hp <= 0 || (gameMode === 'clash-squad' && actor.team === projectile.owner.team)) continue;
+          const hit = slab(projectile.previous, direction, actorBox(actor), impactDistance);
+          if (hit < impactDistance) { impactDistance = hit; victim = actor; }
+        }
+        const floor = terrainSurfaceHeight(current.x, current.z, gameMode === 'battle-royale', currentMapKey);
+        if (current.y <= floor) impactDistance = Math.min(impactDistance, length);
+        if (impactDistance < length - 1e-4 || current.y <= floor || projectile.age > 8) {
+          const impact = projectile.previous.clone().addScaledVector(direction, Math.min(length, impactDistance));
+          detonateProjectile(projectile, impact);
+          continue;
+        }
+        projectile.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction);
+      }
+      projectile.previous.copy(current);
+      projectile.mesh.position.copy(current);
+      if (projectile.age > 8) detonateProjectile(projectile, current);
+    }
+  }
+
   if (dropActive) {
     dropElapsed += dt;
     if (world.aircraft) {
@@ -1114,7 +1222,7 @@ function stepSim(dt) {
       if (dropTimer <= 0) showBanner('DROP NOW · SPACE TO DIVE');
       actors.forEach((a) => {
         if (a.hp > 0 && !a.dropLaunched) {
-          a.p.copy(world.aircraft.position).add(a === me ? a.boardCameraOffset : a.boardOffset);
+          a.p.copy(world.aircraft.position).add(a.boardOffset);
           a.yaw = world.aircraft.userData.flightHeading;
           a.animateAction(dt, 0, false, false, false);
         }
@@ -1132,7 +1240,8 @@ function stepSim(dt) {
         if (!meDropped) {
           const lateral = (keys.KeyD | 0) - (keys.KeyA | 0) + stick[0];
           dropLaneZ = THREE.MathUtils.clamp(dropLaneZ + lateral * dt * 4, -3850, 3850);
-          a.p.copy(world.aircraft.position).add(a.boardCameraOffset);
+          a.p.copy(world.aircraft.position).add(a.boardOffset);
+          a.p.z += dropLaneZ;
           if (!keys.Space && !jumpRequested) {
             a.animateAction(dt, Math.abs(lateral) * 0.5, false, false, false);
             return;
@@ -1161,7 +1270,7 @@ function stepSim(dt) {
           a.v.set(16 * Math.sin(world.aircraft.userData.flightHeading), -4, 16 * Math.cos(world.aircraft.userData.flightHeading) + row * 0.7);
         }
         if (!a.dropLaunched) {
-          a.p.copy(world.aircraft.position).add(a.boardOffset.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), world.aircraft.userData.flightHeading));
+          a.p.copy(world.aircraft.position).add(a.boardOffset);
           a.yaw = world.aircraft.userData.flightHeading;
           a.animateAction(dt, 0, false, false, false);
           return;
@@ -1348,15 +1457,22 @@ renderer.setAnimationLoop(() => {
 
     const showScope = adsActive && !!wCfg.scope;
     $('scope-overlay').classList.toggle('active', showScope);
-    me.root.visible = !showScope && !firstPerson && (!dropActive || meDropped);
+    const boardingCamera = gameMode === 'battle-royale' && dropActive && !meDropped;
+    me.root.visible = !showScope && (!firstPerson || boardingCamera);
 
     const d = dirOf(me.yaw, me.pitch);
     const head = me.p.clone().add(new THREE.Vector3(0, me.vehicle ? 1.05 : 1.78, 0));
-    if (showScope || firstPerson) {
+    if (boardingCamera && world.aircraft) {
+      // Keep the boarding camera inside the fuselage. The normal shoulder
+      // camera is several metres outside and made the player look detached.
+      const cabinBack = new THREE.Vector3(0, 2.2, -3.2)
+        .applyAxisAngle(new THREE.Vector3(0, 1, 0), world.aircraft.userData.flightHeading);
+      camera.position.copy(me.p).add(cabinBack);
+    } else if (showScope || firstPerson) {
       camera.position.copy(head);
     } else {
       const right = new THREE.Vector3(-Math.cos(me.yaw), 0, Math.sin(me.yaw));
-      const dist = me.vehicle ? 8.5 : adsActive ? 2.1 : 3.6;
+      const dist = me.vehicle ? 8.5 : adsActive ? 2.1 : 5.0;
       const want = head.clone().addScaledVector(right, 0.72).addScaledVector(d, -dist);
       const off = want.sub(head);
       const len = off.length();

@@ -55,6 +55,10 @@ References for craft, not for copying a game's character:
 - Reuse GLB geometry and materials through the asset cache. Clone materials before team recolors. Avoid per-frame allocation in animation updates.
 - Public state names stay: `idle`, `walk`, `run`, `sprint`, `jump`, `fall`, `land`, `crouch`, `crawl`, `aim`, `fire`, `reload`, `jet`, `hit`, `death`, plus weapon id so aim, fire, and reload can pick the right clip.
 
+## Retarget mapping invariant
+
+Three.js `SkeletonUtils.retargetClip` maps **target bone name to source bone name**. Check exact names from each GLB before editing the table; punctuation and spaces are significant. The UAL source rig uses `DEF-hips`, `DEF-spine.001`, `DEF-upper_arm.L`, and related names. Rocketbox target bones use names such as `Bip01 Pelvis`, `Bip01 Spine`, and `Bip01 L UpperArm`. A clip with tracks but no matched target bones is not usable locomotion. Inspect animated bounds and upright orientation, not only action counts.
+
 ## Acceptance evidence
 
 Deliver a model and clip inventory, license evidence, a clip-to-state map that names the weapon class, approximate triangle and texture sizes, and the exact files changed. Run `npm run build`. In a browser, inspect idle, run, sprint, jump, land, crouch, prone, aim, fire, and reload from third person and first person, for at least the rifle and one second weapon class. Confirm the figure is a human at gameplay distance and at close range, with hands on the gun and feet on the ground. A green build does not prove that.

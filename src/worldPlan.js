@@ -36,15 +36,15 @@ export const CITY_PLANS = Object.freeze({
     ],
     vehicles: [
       { type: 'rover', at: 'musi-corridor', x: -420, z: 520, yaw: 0.15 },
-      { type: 'ratha', at: 'old-city', x: -120, z: 760, yaw: -0.2 },
-      { type: 'ratha', at: 'old-city', x: 240, z: -770, yaw: 0.1 },
+      { type: 'utility', at: 'old-city', x: -120, z: 760, yaw: -0.2 },
+      { type: 'utility', at: 'old-city', x: 240, z: -770, yaw: 0.1 },
       { type: 'rover', at: 'hitec-city', x: -1660, z: -180, yaw: -0.4 },
-      { type: 'ratha', at: 'golconda-ridge', x: -2740, z: 940, yaw: -0.3 },
+      { type: 'utility', at: 'golconda-ridge', x: -2740, z: 940, yaw: -0.3 },
       { type: 'rover', at: 'secunderabad-cantonment', x: 1120, z: 1970, yaw: 0.8 },
       { type: 'rover', at: 'shamshabad', x: 1280, z: -3400, yaw: 1.57 },
-      { type: 'ratha', at: 'gandipet', x: -2500, z: -2780, yaw: 2.2 },
+      { type: 'utility', at: 'gandipet', x: -2500, z: -2780, yaw: 2.2 },
       { type: 'rover', at: 'shamirpet', x: 2160, z: 3100, yaw: 0.3 },
-      { type: 'ratha', at: 'musi-corridor', x: 530, z: 460, yaw: -0.1 }
+      { type: 'utility', at: 'musi-corridor', x: 530, z: 460, yaw: -0.1 }
     ]
   },
   mumbai: {
@@ -61,7 +61,7 @@ export const CITY_PLANS = Object.freeze({
     ],
     routes: [{ id: 'harbour-link', label: 'Harbour Link', points: [[-3400, -100], [-2200, -240], [-900, 80], [300, 900], [1500, 650], [2800, 100]], kind: 'arterial' }, { id: 'east-express', label: 'Eastern Expressway', points: [[-900, -3300], [-650, -1800], [-420, -400], [100, 1200], [700, 3100]], kind: 'highway' }],
     bridges: [{ id: 'thane-crossing', label: 'Thane Creek Bridge', center: [2310, 650], yaw: 0.2, length: 150, width: 23 }],
-    vehicles: [{ type: 'rover', at: 'navi-mumbai', x: 2680, z: -1700, yaw: 0.5 }, { type: 'ratha', at: 'south-mumbai', x: -2450, z: -300, yaw: 0.2 }]
+    vehicles: [{ type: 'rover', at: 'navi-mumbai', x: 2680, z: -1700, yaw: 0.5 }, { type: 'utility', at: 'south-mumbai', x: -2450, z: -300, yaw: 0.2 }]
   },
   bengaluru: {
     label: 'BENGALURU · GRANITE PLATEAU',
@@ -77,7 +77,7 @@ export const CITY_PLANS = Object.freeze({
     ],
     routes: [{ id: 'ring-road', label: 'Outer Ring Road', points: [[-3100, 800], [-2700, -900], [-1700, -2350], [100, -3200], [2200, -2650], [3400, -1000], [3000, 1300], [1600, 3000], [-700, 3400], [-2500, 2400], [-3100, 800]], kind: 'highway' }],
     bridges: [{ id: 'hebbal-causeway', label: 'Hebbal Lake Causeway', center: [650, 2650], yaw: 1.5, length: 130, width: 24 }],
-    vehicles: [{ type: 'rover', at: 'whitefield', x: 2180, z: -430, yaw: 1.3 }, { type: 'ratha', at: 'old-bengaluru', x: -980, z: -740, yaw: 0.3 }]
+    vehicles: [{ type: 'rover', at: 'whitefield', x: 2180, z: -430, yaw: 1.3 }, { type: 'utility', at: 'old-bengaluru', x: -980, z: -740, yaw: 0.3 }]
   },
   delhi: {
     label: 'DELHI · YAMUNA PLAIN',
@@ -93,7 +93,7 @@ export const CITY_PLANS = Object.freeze({
     ],
     routes: [{ id: 'yamuna-express', label: 'Yamuna Expressway', points: [[1100, -3600], [1150, -2200], [1120, -600], [1150, 900], [1300, 2600], [1500, 3900]], kind: 'highway' }],
     bridges: [{ id: 'yamuna-crossing', label: 'Yamuna Bridge', center: [1135, 1050], yaw: 0, length: 160, width: 24 }],
-    vehicles: [{ type: 'rover', at: 'noida-yard', x: 2860, z: 580, yaw: 0.2 }, { type: 'ratha', at: 'old-delhi', x: -520, z: 170, yaw: 0.5 }]
+    vehicles: [{ type: 'rover', at: 'noida-yard', x: 2860, z: 580, yaw: 0.2 }, { type: 'utility', at: 'old-delhi', x: -520, z: 170, yaw: 0.5 }]
   }
 });
 

@@ -46,7 +46,7 @@ Useful craft references:
 - Poly Haven model standards: https://docs.polyhaven.com/en/technical-standards/models
 - Khronos glTF: https://www.khronos.org/gltf/
 
-The existing sniper path `/models/rifles/polyhaven/bolt_action_rifle_7_62.gltf` is one real asset. Inspect it in engine before calling it the finished sniper, and still give it the skin sets above or document why a skin cannot be applied without a new material split. Do not copy a distinctive commercial firearm's trade dress.
+The existing sniper path `/models/rifles/polyhaven/bolt_action_rifle_7_62.gltf` is the sniper asset. The rifle, shotgun, pistol, SMG, and launcher use locally bundled authored GLBs listed in `public/models/rifles/LICENSES.md`. Inspect model scale and hand alignment in engine before calling any weapon final. Do not copy a distinctive commercial firearm's trade dress.
 
 ## Implementation boundaries
 
