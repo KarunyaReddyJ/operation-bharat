@@ -8,6 +8,8 @@ Read [`../REALISM_STANDARD.md`](../REALISM_STANDARD.md) before making or approvi
 
 ## The human
 
+Use [`../reference-gap-review.md`](../reference-gap-review.md) for the close-range anatomy, gear, pose, and material gap visible in the user's reference. The current low-baseline character is far from that target; correct rig retargeting alone does not close the art gap.
+
 Target a grounded near-future Indian tactical operator at the existing 1.78 m game scale, Y-up, +Z forward, through the Three.js GLTFLoader path in [`src/actors.js`](../../src/actors.js).
 
 - Head height is about one-seventh to one-eighth of total height. Neck, shoulders, elbows, wrists, hips, knees, and ankles connect. Nothing floats. Feet plant on the terrain sample, including slopes.
@@ -16,6 +18,7 @@ Target a grounded near-future Indian tactical operator at the existing 1.78 m ga
 - Gear is layered and attached: helmet and hardware, plate carrier, pouches, boots, gloves, and the twin-thruster jetpack on the back. Team color tints approved cloth and armor only. Skin, visor glass, rubber, and metal keep their own response. Friendly operators use blue and charcoal on those cloth regions. Opposing operators use red and charcoal. Do not lerp the whole material set toward the team color.
 - Male and female operators are both full humans with distinct silhouettes and gear, not a hue swap of one mesh and not a second capsule.
 - Friendly and enemy readability stays intact at third-person gameplay distance. Close range must still show seams, fasteners, cloth versus plate, and a real grip.
+- Keep the actor capsule and visible rig in one coordinate frame. Verify feet, head, gear, and weapon against terrain, door frames, furniture, vehicle seats, and cabin bounds; the rig must not enter solid visible props or render outside a vehicle it occupies.
 
 The capsule group in `createActor` may stay invisible while a GLB loads. It must not be the character shown in a match, a kill cam, or the menu. If the authored GLB fails to load, show a clearly labeled blockout and report the missing asset. Do not turn the capsule on and call it the operator.
 
@@ -59,6 +62,8 @@ References for craft, not for copying a game's character:
 
 Three.js `SkeletonUtils.retargetClip` maps **target bone name to source bone name**. Check exact names from each GLB before editing the table; punctuation and spaces are significant. The UAL source rig uses `DEF-hips`, `DEF-spine.001`, `DEF-upper_arm.L`, and related names. Rocketbox target bones use names such as `Bip01 Pelvis`, `Bip01 Spine`, and `Bip01 L UpperArm`. A clip with tracks but no matched target bones is not usable locomotion. Inspect animated bounds and upright orientation, not only action counts.
 
+Run `npm run validate:models` after changing a rig, clip bank, or retarget table. It confirms exact source and target node names and that walk, jog, and sprint each animate both thighs, both shins, and both upper arms. At runtime, expose and assert the selected animation mode; a loaded character left in a bind pose is a failure. Assert that the weapon mount is parented to the resolved right-hand bone and measure its world-space offset. Apply recoil relative to a saved mount transform so it cannot move the gun away from the grip. Add browser checks for a sampled locomotion pose with both leg bones changing over time; a rotating foot with static thighs/shins is a failure.
+
 ## Acceptance evidence
 
-Deliver a model and clip inventory, license evidence, a clip-to-state map that names the weapon class, approximate triangle and texture sizes, and the exact files changed. Run `npm run build`. In a browser, inspect idle, run, sprint, jump, land, crouch, prone, aim, fire, and reload from third person and first person, for at least the rifle and one second weapon class. Confirm the figure is a human at gameplay distance and at close range, with hands on the gun and feet on the ground. A green build does not prove that.
+Deliver a model and clip inventory, license evidence, a clip-to-state map that names the weapon class, approximate triangle and texture sizes, and the exact files changed. Run `npm run build`. In a browser, inspect idle, run, sprint, jump, land, crouch, prone, aim, fire, and reload from third person and first person, for at least the rifle and one second weapon class. Confirm the figure is a human at gameplay distance and at close range, with hands on the gun and feet on the ground. Include regression checks for capsule/prop overlap, spawn anchors, and vehicle/aircraft occupancy. A green build does not prove that.

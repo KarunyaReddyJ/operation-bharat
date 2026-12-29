@@ -351,6 +351,12 @@ export function terrainSurfaceHeight(x, z, battleRoyale = true, cityKey = 'hyder
   return water ? water.level : terrainHeight(x, z, battleRoyale, cityKey);
 }
 
+// Simulation supports actors at the water surface; the visible rig sinks into
+// deep water so the character does not read as walking on top of it.
+export function waterActorVisualSink(depth) {
+  return Number.isFinite(depth) && depth > 0.8 ? -Math.min(1.0, 0.55 + depth * 0.08) : 0;
+}
+
 export function terrainRegionAt(x, z, cityKey = 'hyderabad') {
   const city = getCityPlan(cityKey);
   const water = waterAt(x, z, cityKey);

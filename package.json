@@ -7,6 +7,9 @@
     "dev": "vite --host",
     "build": "vite build",
     "verify:artifacts": "node scripts/verify-artifacts.mjs",
+    "validate:models": "node scripts/validate-art-assets.mjs",
+    "test:e2e": "playwright test",
+    "verify": "npm run build && npm run verify:artifacts && npm run validate:models && npm run test:e2e",
     "preview": "vite preview --host"
   },
   "dependencies": {
@@ -14,6 +17,8 @@
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "gltf-validator": "^2.0.0-dev.3.10",
     "vite": "^6.3.5"
   }
 }

@@ -5,25 +5,33 @@ import { buildCityMap } from './maps.js';
 import { WEAPONS } from './weapons.js';
 import { createActor } from './actors.js';
 import { SoundEngine } from './audio.js';
-import { loadTerrainElevation, terrainSurfaceHeight } from './terrain.js';
+import { loadTerrainElevation, terrainHeight, terrainSurfaceHeight, waterAt, waterActorVisualSink } from './terrain.js';
 import { getWaterFeatures } from './terrain.js';
 import { PhysicsQueries } from './physics.js';
+import { actorIntersectsSolid, raySolidDistance } from './collision.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game-canvas');
 const radarCanvas = $('radar');
 const radarCtx = radarCanvas.getContext('2d');
 const isTouch = matchMedia('(pointer: coarse)').matches;
+const isE2ETest = import.meta.env.DEV && new URLSearchParams(window.location.search).has('e2e');
 const sound = new SoundEngine();
 
-// WebGPURenderer with automatic WebGL2 fallback (Three.js r188)
-const renderer = new THREE.WebGPURenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+// WebGPURenderer with automatic WebGL2 fallback (Three.js r188). E2E uses
+// WebGL2 explicitly because software WebGPU is prohibitively slow in CI.
+const renderer = new THREE.WebGPURenderer({
+  canvas,
+  antialias: true,
+  powerPreference: 'high-performance',
+  forceWebGL: isE2ETest
+});
+renderer.setPixelRatio(isE2ETest ? 0.6 : Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.04;
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = !isE2ETest;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 await renderer.init();
@@ -137,7 +145,7 @@ onResize();
 function hitSolid(x, y, z, h = 1.85) {
   if (!world) return null;
   for (const s of world.solids) {
-    if (x + 0.42 > s[0] && x - 0.42 < s[3] && y + h > s[1] && y < s[4] && z + 0.42 > s[2] && z - 0.42 < s[5]) {
+    if (actorIntersectsSolid(x, y, z, h, 0.42, s)) {
       return s;
     }
   }
@@ -148,18 +156,7 @@ function hitSolid(x, y, z, h = 1.85) {
 // Keep the simulation on that same height field so operators cannot fall
 // through the rendered ground after the aircraft drop.
 function slab(o, d, b, maxT) {
-  let tmin = 0, tmax = maxT;
-  const p = [o.x, o.y, o.z], v = [d.x, d.y, d.z];
-  for (let i = 0; i < 3; i++) {
-    const inv = 1 / (v[i] || 1e-9);
-    let t1 = (b[i] - p[i]) * inv;
-    let t2 = (b[i + 3] - p[i]) * inv;
-    if (t1 > t2) [t1, t2] = [t2, t1];
-    tmin = Math.max(tmin, t1);
-    tmax = Math.min(tmax, t2);
-    if (tmin > tmax) return maxT;
-  }
-  return tmin;
+  return raySolidDistance(o, d, b, maxT);
 }
 
 function rayWorld(o, d, maxT = 120) {
@@ -965,6 +962,9 @@ async function startMatch() {
     aimYaw = me.yaw;
     me.pitch = -0.28;
     aimPitch = me.pitch;
+    const aircraftWorldPosition = world.aircraft.getWorldPosition(new THREE.Vector3());
+    camera.position.copy(aircraftWorldPosition).add(new THREE.Vector3(0, 0.45, 0));
+    camera.lookAt(camera.position.clone().add(dirOf(me.yaw, me.pitch)));
     showBanner('ON BOARD · DROP IN 4');
   }
   running = true;
@@ -1391,9 +1391,12 @@ let prevTime = performance.now();
 let acc = 0;
 let fpsFrames = 0;
 let fpsClock = prevTime;
+let e2eFrameTime = 0;
 
 renderer.setAnimationLoop(() => {
   const now = performance.now();
+  if (isE2ETest && now - e2eFrameTime < 500) return;
+  if (isE2ETest) e2eFrameTime = now;
   const dt = Math.min(0.1, (now - prevTime) / 1000);
   prevTime = now;
 
@@ -1438,7 +1441,15 @@ renderer.setAnimationLoop(() => {
     me.yaw += yawDelta * aimEase;
     me.pitch += (aimPitch - me.pitch) * aimEase;
     for (const a of actors) {
-      a.root.position.set(a.p.x, a.p.y + (a.bob || 0), a.p.z);
+      a.waterProbeClock = (a.waterProbeClock || 0) - dt;
+      const movedSinceWaterProbe = !a.waterProbePosition || a.waterProbePosition.distanceToSquared(a.p) > 1;
+      if (a.waterProbeClock <= 0 || movedSinceWaterProbe) {
+        const water = gameMode === 'battle-royale' ? waterAt(a.p.x, a.p.z, currentMapKey) : null;
+        a.waterDepth = water ? Math.max(0, water.level - terrainHeight(a.p.x, a.p.z, true, currentMapKey)) : 0;
+        a.waterProbePosition = a.p.clone();
+        a.waterProbeClock = 0.4;
+      }
+      a.root.position.set(a.p.x, a.p.y + (a.bob || 0) + waterActorVisualSink(a.waterDepth || 0), a.p.z);
       a.root.rotation.y = a.yaw;
     }
     const buildingCullSq = gameMode === 'battle-royale' ? 3500 * 3500 : 1200 * 1200;
@@ -1446,6 +1457,19 @@ renderer.setAnimationLoop(() => {
       const dx = building.group.position.x - camera.position.x;
       const dz = building.group.position.z - camera.position.z;
       building.group.visible = dx * dx + dz * dz < buildingCullSq;
+      const bounds = building.group.userData.interiorBounds;
+      if (bounds && me && building.setInteriorMode) {
+        const dxPlayer = me.p.x - bounds.position.x;
+        const dzPlayer = me.p.z - bounds.position.z;
+        const c = Math.cos(bounds.yaw), s = Math.sin(bounds.yaw);
+        const localX = dxPlayer * c - dzPlayer * s;
+        const localZ = dxPlayer * s + dzPlayer * c;
+        const inside = Math.abs(localX) < bounds.width * 0.5 - 0.12
+          && Math.abs(localZ) < bounds.depth * 0.5 - 0.12
+          && me.p.y >= bounds.position.y - 0.25
+          && me.p.y <= bounds.position.y + bounds.height + 0.2;
+        building.setInteriorMode(inside || building.doors?.some((door) => door.open));
+      }
     }
 
     const wCfg = WEAPONS[me.w];
@@ -1458,16 +1482,19 @@ renderer.setAnimationLoop(() => {
     const showScope = adsActive && !!wCfg.scope;
     $('scope-overlay').classList.toggle('active', showScope);
     const boardingCamera = gameMode === 'battle-royale' && dropActive && !meDropped;
-    me.root.visible = !showScope && (!firstPerson || boardingCamera);
+    // The cargo GLB is an exterior airframe without a finished interior. Keep
+    // the boarding view at the operator eye and hide the third-person body so
+    // it cannot appear outside the fuselage while the aircraft is opaque.
+    me.root.visible = !showScope && !boardingCamera && !firstPerson;
 
     const d = dirOf(me.yaw, me.pitch);
     const head = me.p.clone().add(new THREE.Vector3(0, me.vehicle ? 1.05 : 1.78, 0));
     if (boardingCamera && world.aircraft) {
-      // Keep the boarding camera inside the fuselage. The normal shoulder
-      // camera is several metres outside and made the player look detached.
-      const cabinBack = new THREE.Vector3(0, 2.2, -3.2)
-        .applyAxisAngle(new THREE.Vector3(0, 1, 0), world.aircraft.userData.flightHeading);
-      camera.position.copy(me.p).add(cabinBack);
+      // Board at a stable low fuselage anchor. The aircraft bounds include its
+      // wide wings, so their center sits on top of the wing instead of inside
+      // the body. Per-operator staging slots also reach the wing.
+      camera.position.copy(world.aircraft.getWorldPosition(new THREE.Vector3()));
+      camera.position.y += 0.45;
     } else if (showScope || firstPerson) {
       camera.position.copy(head);
     } else {
@@ -1561,3 +1588,72 @@ renderer.setAnimationLoop(() => {
 
   renderer.render(scene, camera);
 });
+
+// Narrow, read-only test surface. Only exists on the Vite development server
+// when Playwright explicitly opts in; it is never included in production.
+if (isE2ETest) {
+  window.__GAME_TEST__ = {
+    isRunning() { return running; },
+    setAnimationState(state) { me?.setAnimationState(state); },
+    snapshot() {
+      if (!world) return { running, mode: gameMode, worldReady: false };
+      const aircraftBox = world.aircraft ? new THREE.Box3().setFromObject(world.aircraft) : null;
+      let handMountDistance = null;
+      if (me?.rig && me.weaponMount) {
+        const hand = me.rig.bones['Hand.R']?.bone;
+        if (hand) {
+          me.root.updateMatrixWorld(true);
+          const handPosition = hand.getWorldPosition(new THREE.Vector3());
+          const mountPosition = me.weaponMount.getWorldPosition(new THREE.Vector3());
+          handMountDistance = handPosition.distanceTo(mountPosition);
+        }
+      }
+      return {
+        running,
+        mode: gameMode,
+        worldReady: true,
+        dropActive,
+        meDropped,
+        firstPerson,
+        player: me ? {
+          position: me.p.toArray(), visible: me.root.visible, yaw: me.yaw,
+          animationMode: me.animationMode,
+          animationState: me.animationState || 'idle',
+          activeClipName: me.activeClipName,
+          animationClock: me.animationClock,
+          legTrackNames: me.legTrackNames,
+          activeTrackNames: me.activeTrackNames,
+          legPose: me.rig ? ['UpperLeg.L', 'UpperLeg.R', 'LowerLeg.L', 'LowerLeg.R'].map((key) => me.rig.bones[key]?.bone.quaternion.toArray() || null) : null,
+          animationFailure: me.animationFailure,
+          modelDiagnostics: me.modelDiagnostics,
+          rigControls: me.rig ? Object.keys(me.rig.bones).filter((key) => key.includes('.')) : [],
+          weaponSocketName: me.weaponSocketName,
+          weaponMountIsHandChild: Boolean(me.rig?.bones['Hand.R']?.bone && me.weaponMount?.parent === me.rig.bones['Hand.R'].bone),
+          handMountDistance
+        } : null,
+        camera: camera.position.toArray(),
+        aircraftBounds: aircraftBox ? { min: aircraftBox.min.toArray(), max: aircraftBox.max.toArray() } : null,
+        aircraftPosition: world.aircraft ? world.aircraft.getWorldPosition(new THREE.Vector3()).toArray() : null,
+        worldSolids: world.solids.map((solid) => ({ aabb: [...solid], center: solid.center || null, half: solid.half || null, yaw: solid.yaw ?? null })),
+        buildings: (world.buildings || []).map((building) => ({
+          type: building.type,
+          position: building.group.position.toArray(),
+          yaw: building.group.rotation.y,
+          footprint: building.footprint,
+          solids: building.solids.map((solid) => ({ aabb: [...solid], center: solid.center || null, half: solid.half || null, yaw: solid.yaw ?? null })),
+          doors: building.doors.map((door) => ({ open: door.open, solidIndex: building.solids.indexOf(door.solid), x: door.x, z: door.z })),
+          lootAnchors: building.lootAnchors
+        }))
+      };
+    },
+    returnToMenu() {
+      running = false;
+      dropActive = false;
+      firing = false;
+      document.exitPointerLock?.();
+      $('menu').classList.remove('hidden');
+      $('hud').classList.add('hidden');
+      $('touch-controls').classList.add('hidden');
+    }
+  };
+}

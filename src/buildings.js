@@ -75,7 +75,16 @@ function worldBounds(local, position, yaw) {
     xs.push(position.x + x * c + z * s);
     zs.push(position.z - x * s + z * c);
   }
-  return [Math.min(...xs), position.y + local[1], Math.min(...zs), Math.max(...xs), position.y + local[4], Math.max(...zs)];
+  const centerX = position.x + ((local[0] + local[3]) * 0.5) * c + ((local[2] + local[5]) * 0.5) * s;
+  const centerZ = position.z - ((local[0] + local[3]) * 0.5) * s + ((local[2] + local[5]) * 0.5) * c;
+  const centerY = position.y + (local[1] + local[4]) * 0.5;
+  const bounds = [Math.min(...xs), position.y + local[1], Math.min(...zs), Math.max(...xs), position.y + local[4], Math.max(...zs)];
+  // Preserve a conservative AABB for indexing/debugging while carrying the
+  // exact oriented box for player sweeps and Rapier collider construction.
+  bounds.center = [centerX, centerY, centerZ];
+  bounds.half = [(local[3] - local[0]) * 0.5, (local[4] - local[1]) * 0.5, (local[5] - local[2]) * 0.5];
+  bounds.yaw = yaw;
+  return bounds;
 }
 
 export function createBuildingPrefab(type, { assets, models, position = { x: 0, y: 0, z: 0 }, yaw = 0, seed = 0 } = {}) {
@@ -95,6 +104,7 @@ export function createBuildingPrefab(type, { assets, models, position = { x: 0, 
   assetShell.name = `${type}:authored-glb-shell`;
   group.add(proceduralShell, assetShell);
   const sourceModel = models?.[spec.asset];
+  let interiorMode = false;
   let importedHeight = 0;
   if (sourceModel) {
     const visual = sourceModel.clone(true);
@@ -110,9 +120,12 @@ export function createBuildingPrefab(type, { assets, models, position = { x: 0, 
     proceduralShell.visible = false;
   }
   const setInteriorMode = (inside) => {
+    const next = !!inside;
+    if (next === interiorMode) return;
+    interiorMode = next;
     if (!sourceModel) return;
-    assetShell.visible = !inside;
-    proceduralShell.visible = !!inside;
+    assetShell.visible = !interiorMode;
+    proceduralShell.visible = interiorMode;
   };
   const localSolids = [];
   const doors = [];
@@ -253,7 +266,12 @@ export function createBuildingPrefab(type, { assets, models, position = { x: 0, 
       wallAlong('left', 0, y + 0.28, H - 0.28, T, [{ center: 0, width: 1.35, bottom: 1.05, top: 2.2 }]);
       wallAlong('right', 0, y + 0.28, H - 0.28, T, [{ center: 0, width: 1.35, bottom: 1.05, top: 2.2 }]);
       if (level === 0) doorOpening(0, doorWidth);
-      lootAnchors.push({ x: p.x + Math.sin(yaw) * 1.8, y: p.y + y + 0.38, z: p.z + Math.cos(yaw) * 1.8, floor: level, building: type });
+      // Keep loot on the central front-side aisle. This location clears the
+      // stairs, partitions and furnished walls in every rotation and on each
+      // apartment floor, while staying inside the player-accessible envelope.
+      const lootLocalX = 0;
+      const lootLocalZ = D * 0.3;
+      lootAnchors.push({ x: p.x + lootLocalX * Math.cos(yaw) + lootLocalZ * Math.sin(yaw), y: p.y + y + 0.38, z: p.z - lootLocalX * Math.sin(yaw) + lootLocalZ * Math.cos(yaw), floor: level, building: type });
       // Recessed wall pilasters, lintel courses and corner quoins create depth
       // that reads in changing sun instead of relying on painted rectangles.
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
@@ -412,17 +430,21 @@ export function createBuildingPrefab(type, { assets, models, position = { x: 0, 
   addBaseDetails();
   // Furnishing is type-specific and placed inside the legal footprint.
   if (type === 'oldcity_haveli') {
-    for (const z of [-5.2, 5.2]) {
-      solidBox(-5.2, 0.55, z, 2.1, 1.1, 0.48, mat.wood, false);
-      solidBox(-5.2, 1.14, z, 2.2, 0.1, 0.54, mat.woodLight, false);
-      for (let i = 0; i < 5; i++) solidBox(-6 + i * 0.4, 1.3 + (i % 2) * 0.04, z + 0.02, 0.22, 0.32, 0.25, [mat.ochre, mat.pink, mat.cream, mat.concrete, mat.sandstone][i], false);
+    for (const z of [-D * 0.34, D * 0.34]) {
+      const shelfX = -W * 0.3;
+      solidBox(shelfX, 0.55, z, 1.45, 1.1, 0.38, mat.wood, true);
+      solidBox(shelfX, 1.14, z, 1.52, 0.1, 0.44, mat.woodLight, false);
+      for (let i = 0; i < 4; i++) solidBox(shelfX - 0.52 + i * 0.34, 1.3 + (i % 2) * 0.04, z + 0.02, 0.2, 0.28, 0.22, [mat.ochre, mat.pink, mat.cream, mat.sandstone][i], false);
     }
   } else if (type === 'bazaar_shop') {
-    solidBox(-2.4, 0.32, -2.3, 3.2, 0.92, 0.72, mat.wood, false);
-    solidBox(-2.4, 1.22, -2.3, 3.4, 0.12, 0.9, mat.woodLight, false);
-    for (let z = -3.8; z < 0.8; z += 1.0) {
-      solidBox(3.0, 0.8, z, 0.3, 0.14, 1.0, mat.wood, false);
-      solidBox(3.0, 1.6, z, 0.3, 0.14, 1.0, mat.wood, false);
+    // Keep the shop counter and merchandise shelves inside the narrow 5.2 m
+    // footprint and reserve a clear central aisle to the entrance.
+    const counterX = -W * 0.31, counterZ = -D * 0.2;
+    solidBox(counterX, 0.32, counterZ, W * 0.42, 0.92, 0.64, mat.wood, true);
+    solidBox(counterX, 1.22, counterZ, W * 0.44, 0.12, 0.78, mat.woodLight, false);
+    for (let z = -D * 0.34; z <= D * 0.12; z += 0.78) {
+      solidBox(W * 0.34, 0.8, z, 0.28, 0.14, 0.72, mat.wood, true);
+      solidBox(W * 0.34, 1.6, z, 0.28, 0.14, 0.72, mat.wood, true);
     }
   } else if (type === 'cantonment_bungalow') {
     solidBox(2.4, 0.38, -2.4, 2.4, 0.75, 1.2, mat.wood, false);
@@ -451,6 +473,7 @@ export function createBuildingPrefab(type, { assets, models, position = { x: 0, 
   group.userData.asset = sourceModel ? `${MODEL_ROOT}/${spec.asset}.glb` : null;
   group.userData.footprint = { width: W, depth: D, height: importedHeight || totalH };
   group.userData.setInteriorMode = setInteriorMode;
+  group.userData.interiorBounds = { width: W, depth: D, height: totalH, position: p.clone(), yaw };
   const solids = localSolids.map((b) => worldBounds(b, p, yaw));
   return { type, group, solids, doors, lootAnchors, footprint: { width: W, depth: D, height: importedHeight || totalH, floors }, districtTags: spec.districts, label: spec.label, asset: group.userData.asset, setInteriorMode: group.userData.setInteriorMode };
 }

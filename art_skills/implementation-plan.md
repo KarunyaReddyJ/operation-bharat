@@ -2,6 +2,8 @@
 
 This is the current implementation record and review brief. Read it with `REALISM_STANDARD.md` and the relevant art skill before changing a visible model family.
 
+Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual comparison with the user's second image.
+
 ## User-approved constraints
 
 - Bundle freely redistributable authored assets locally. Accepted licenses are CC0, CC-BY, and MIT.
@@ -17,15 +19,22 @@ This is the current implementation record and review brief. Read it with `REALIS
 - Added a licensed authored utility 4×4 model and retained the existing rover model. Vehicle behavior and sockets remain code-owned; the utility wheels are static geometry.
 - Added local SRTM elevation crops and OSM major-road/water geometry for Hyderabad, Mumbai, Bengaluru, and Delhi. Terrain sampling blends data relief with gameplay-authored shape; OSM water is included in water queries.
 - Added local Rapier physics for static-world ray queries and gravity-driven RPG projectiles. Dynamic doors and vehicles continue to use code-owned bounds checks.
+- Added player-position-driven interior shell switching, moved bazaar furniture inside its footprint, gave player-blocking shop fixtures matching collision, and moved bazaar loot clear of shelves.
+- Aircraft boarding now uses an eye-height anchor and hides the operator mesh while aboard because the bundled aircraft is exterior-only and has no finished cabin interior.
+- Added automated open-door capsule sweeps for all seven building families and a bazaar loot/furniture overlap check.
+- Replaced conservative rotated-building AABB collision with oriented boxes for player sweeps, ray tests, and Rapier static colliders; the rotated-wall regression test covers that contract.
+- Added Playwright mode/relaunch and all-city placed-door/loot checks plus a GitHub Actions workflow for push, pull request, manual, and nightly runs.
 - Added asset register and source/license records, including the OSM attribution shown in the game menu.
 - Fixed model fitting for authored weapons and added resilient procedural fallback behavior when an asset fails to load.
 
 ## Remaining review items
 
-- Browser runtime review is still required for all mode launch flows, animation posture, camera placement, terrain seams, authored model scale/materials, and weapon attachments. The artifact verifier cannot establish visual quality.
+- Browser runtime review is still required for all mode launch flows, animation posture, camera placement, terrain seams, authored model scale/materials, weapon attachments, shell visibility from inside, and furniture collision. The artifact verifier cannot establish visual quality.
+- Expand the regression suite as new modes, building families, vehicles, and interactions ship. A screenshot artifact and data-level checks do not replace human visual review; add stable visual baselines only on a pinned browser/OS runner.
 - Buildings, characters, and much of the foliage still rely on the pre-existing asset families. Review them at gameplay and close range before calling the game hyperrealistic; replace any family that does not meet the target with an authorized authored model.
 - The new utility vehicle's wheels are not separately animated. Replace or rig them if visual review shows this harms motion readability.
 - Check OSM road overlap against hand-authored roads in each city and tune routes to preserve intended gameplay lanes.
+- Replace the exterior-only cargo plane with a licensed model containing a usable cabin or author an interior-compatible variant; verify the first rendered boarding frame from both camera settings.
 - Rapier is loaded from a local split bundle. Review the resulting chunk cost and configure further code splitting or a worker if it causes unacceptable load time on target devices.
 
 ## Change and review rules

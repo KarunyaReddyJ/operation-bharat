@@ -2,11 +2,12 @@ import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CITY_PLANS, WORLD_BOUNDS } from '../src/worldPlan.js';
-import { BUILDING_CATALOG } from '../src/buildings.js';
+import { BUILDING_CATALOG, createBuildingPrefab } from '../src/buildings.js';
 import { VEHICLE_CATALOG } from '../src/vehicles.js';
-import { loadTerrainElevation, terrainHeight, terrainSurfaceHeight, waterAt } from '../src/terrain.js';
+import { loadTerrainElevation, terrainHeight, terrainSurfaceHeight, waterActorVisualSink, waterAt } from '../src/terrain.js';
 import { WEAPONS } from '../src/weapons.js';
 import { PhysicsQueries } from '../src/physics.js';
+import { actorIntersectsSolid } from '../src/collision.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const failures = [];
@@ -26,6 +27,8 @@ else pass(`Hyderabad ridge relief is pronounced (${Math.round(ridgeHeight - lowl
 const sampleLake = waterAt(-650, 1050, 'hyderabad');
 if (!sampleLake || Math.abs(terrainSurfaceHeight(-650, 1050, true, 'hyderabad') - sampleLake.level) > 0.01) fail('Actors would sink below the Hussain Sagar water surface.');
 else pass('Water collision surface matches the Hussain Sagar lake level.');
+if (waterActorVisualSink(4) >= -0.8 || waterActorVisualSink(0.2) !== 0) fail('Deep-water actor rendering does not intersect the surface while keeping shallow land actors grounded.');
+else pass('Deep-water actors render partially below the surface; shallow land actors keep their ground height.');
 const closeVehicles = CITY_PLANS.hyderabad.vehicles.filter((vehicle) => Math.hypot(vehicle.x + 600, vehicle.z) < 1500);
 if (closeVehicles.length < 2) fail('Hyderabad has no nearby vehicle hub within the initial Battle Royale arrival corridor.');
 else pass(`${closeVehicles.length} Hyderabad vehicles are planned within 1.5 km of the initial arrival corridor.`);
@@ -66,6 +69,38 @@ try {
 
 if (Object.keys(BUILDING_CATALOG).length < 6) fail('Fewer than six building prefabs are catalogued.');
 else pass(`${Object.keys(BUILDING_CATALOG).length} building prefabs are catalogued.`);
+globalThis.document ??= {
+  createElement: (name) => name === 'canvas' ? {
+    width: 0, height: 0,
+    getContext: () => ({ fillRect() {}, strokeRect() {}, fillText() {} })
+  } : {}
+};
+let doorwayChecks = 0, placementChecks = 0;
+for (const [type, spec] of Object.entries(BUILDING_CATALOG)) {
+  for (let rotation = 0; rotation < 16; rotation++) {
+    const yaw = rotation * Math.PI / 8;
+    const building = createBuildingPrefab(type, { yaw });
+    const door = building.doors[0];
+    const solids = building.solids.filter((_, index) => index !== building.solids.indexOf(door?.solid));
+    let clear = !!door;
+    for (let z = spec.depth / 2 + 0.65; z >= spec.depth / 2 - 0.65; z -= 0.1) {
+      const x = Math.sin(yaw) * z, worldZ = Math.cos(yaw) * z;
+      if (solids.some((b) => actorIntersectsSolid(x, 0, worldZ, 1.8, 0.4, b))) {
+        clear = false;
+        break;
+      }
+    }
+    if (!clear) fail(`${type} at ${Math.round(yaw * 180 / Math.PI)} degrees: open doorway blocks the player capsule.`);
+    else doorwayChecks++;
+    for (const loot of building.lootAnchors) {
+      const overlaps = building.solids.some((b) => actorIntersectsSolid(loot.x, loot.y, loot.z, 0.55, 0.28, b));
+      if (overlaps) fail(`${type} at ${Math.round(yaw * 180 / Math.PI)} degrees: loot overlaps a wall/furniture collider.`);
+      else placementChecks++;
+    }
+  }
+}
+if (doorwayChecks === Object.keys(BUILDING_CATALOG).length * 16) pass(`${doorwayChecks} rotated doorway capsule sweeps clear all seven building families.`);
+if (placementChecks) pass(`${placementChecks} rotated building loot anchors clear wall and furniture colliders.`);
 if (!VEHICLE_CATALOG.utility || !VEHICLE_CATALOG.rover) fail('Utility and rover vehicle types are required.');
 else pass('Authored utility and rover vehicle types are registered.');
 
@@ -95,7 +130,14 @@ try {
   physics.dispose();
   if (Math.abs(distance - 1) > 0.001) fail(`Rapier ray query returned ${distance} instead of the expected 1 m hit.`);
   else if (!(projectileY < 5)) fail('Rapier projectile did not fall under gravity.');
-  else pass('Rapier WASM initializes locally, hits static colliders, and integrates a ballistic projectile under gravity.');
+  const oriented = [-5, -1, -5, 5, 1, 5];
+  oriented.center = [0, 0, 0]; oriented.half = [5, 1, 0.1]; oriented.yaw = Math.PI / 2;
+  const orientedPhysics = await PhysicsQueries.create([oriented]);
+  const clearDistance = orientedPhysics.castRay({ x: 4, y: 0, z: -8 }, { x: 0, y: 0, z: 1 }, 20);
+  const hitDistance = orientedPhysics.castRay({ x: 0, y: 0, z: -8 }, { x: 0, y: 0, z: 1 }, 20);
+  orientedPhysics.dispose();
+  if (clearDistance < 19.99 || Math.abs(hitDistance - 3) > 0.02) fail('Rapier oriented wall collider ray behavior does not match its rotated geometry.');
+  else pass('Rapier initializes locally, integrates a ballistic projectile, and queries rotated wall boxes without AABB false hits.');
 } catch (error) { fail(`Rapier physics query failed: ${error.message}`); }
 
 for (const [type, spec] of Object.entries(BUILDING_CATALOG)) {

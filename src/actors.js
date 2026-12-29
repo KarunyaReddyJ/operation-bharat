@@ -35,7 +35,7 @@ const ANIMATION_STATE_CLIPS = {
   swap: ['Pistol_Idle_Loop', 'Pistol_Aim_Neutral', 'Idle_Loop']
 };
 
-const UAL_TO_ROCKETBOX_BONES = {
+const ROCKETBOX_BONE_PAIRS = {
   'Bip01 Pelvis': 'DEF-hips',
   'Bip01 Spine': 'DEF-spine.001',
   'Bip01 Spine1': 'DEF-spine.002',
@@ -59,17 +59,30 @@ const UAL_TO_ROCKETBOX_BONES = {
   'Bip01 R Foot': 'DEF-foot.R',
   'Bip01 R Toe0': 'DEF-toe.R'
 };
-const PROCEDURAL_BONE_ALIASES = {
-  'UpperLeg.L': ['DEF-thighL', 'Bip01_L_Thigh'],
-  'UpperLeg.R': ['DEF-thighR', 'Bip01_R_Thigh'],
-  'LowerLeg.L': ['DEF-shinL', 'Bip01_L_Calf'],
-  'LowerLeg.R': ['DEF-shinR', 'Bip01_R_Calf'],
-  'UpperArm.L': ['DEF-upper_armL', 'Bip01_L_UpperArm'],
-  'UpperArm.R': ['DEF-upper_armR', 'Bip01_R_UpperArm'],
-  'LowerArm.L': ['DEF-forearmL', 'Bip01_L_Forearm'],
-  'LowerArm.R': ['DEF-forearmR', 'Bip01_R_Forearm'],
-  Hips: ['DEF-hips', 'Bip01_Pelvis']
-};
+// GLTFLoader sanitizes spaces in joint names to underscores in the runtime
+// Skeleton. Keep both the authored names (used by the asset validator) and the
+// runtime names (used by SkeletonUtils and hand sockets) addressable.
+export const UAL_TO_ROCKETBOX_BONES = Object.freeze({
+  ...Object.fromEntries(Object.entries(ROCKETBOX_BONE_PAIRS).flatMap(([target, source]) => {
+    const runtimeSource = source.replace(/[\[\].:/]/g, '');
+    return [[target, runtimeSource], [target.replaceAll(' ', '_'), runtimeSource]];
+  }))
+});
+export const PROCEDURAL_BONE_ALIASES = Object.freeze({
+  'UpperLeg.L': ['DEF-thighL', 'DEF-thigh.L', 'Bip01_L_Thigh', 'Bip01 L Thigh'],
+  'UpperLeg.R': ['DEF-thighR', 'DEF-thigh.R', 'Bip01_R_Thigh', 'Bip01 R Thigh'],
+  'LowerLeg.L': ['DEF-shinL', 'DEF-shin.L', 'Bip01_L_Calf', 'Bip01 L Calf'],
+  'LowerLeg.R': ['DEF-shinR', 'DEF-shin.R', 'Bip01_R_Calf', 'Bip01 R Calf'],
+  'Foot.L': ['DEF-footL', 'DEF-foot.L', 'Bip01_L_Foot', 'Bip01 L Foot'],
+  'Foot.R': ['DEF-footR', 'DEF-foot.R', 'Bip01_R_Foot', 'Bip01 R Foot'],
+  'UpperArm.L': ['DEF-upper_armL', 'DEF-upper_arm.L', 'Bip01_L_UpperArm', 'Bip01 L UpperArm'],
+  'UpperArm.R': ['DEF-upper_armR', 'DEF-upper_arm.R', 'Bip01_R_UpperArm', 'Bip01 R UpperArm'],
+  'LowerArm.L': ['DEF-forearmL', 'DEF-forearm.L', 'Bip01_L_Forearm', 'Bip01 L Forearm'],
+  'LowerArm.R': ['DEF-forearmR', 'DEF-forearm.R', 'Bip01_R_Forearm', 'Bip01 R Forearm'],
+  'Hand.L': ['DEF-handL', 'DEF-hand.L', 'Bip01_L_Hand', 'Bip01 L Hand'],
+  'Hand.R': ['DEF-handR', 'DEF-hand.R', 'Bip01_R_Hand', 'Bip01 R Hand'],
+  Hips: ['DEF-hips', 'Bip01 Pelvis']
+});
 
 function findSkinnedMesh(object) {
   let result = null;
@@ -280,7 +293,11 @@ export function createActor(name, accentHex, isBot, scene, assets) {
   let rig = null;
   let actionMap = null;
   let currentAction = null;
-  let animationMode = 'procedural';
+  let animationMode = 'loading';
+  let animationFailure = null;
+  let modelDiagnostics = { path: null, skinnedMeshes: 0, joints: 0, namedJoints: [] };
+  let weaponSocketName = 'procedural-body-mount';
+  const weaponMountBasePosition = weaponMount.position.clone();
   const femaleRig = actorSerial++ % 2 === 1;
   const modelPath = femaleRig
     ? '/models/characters/rocketbox/Military_Female_01.low.glb'
@@ -294,6 +311,7 @@ export function createActor(name, accentHex, isBot, scene, assets) {
   ]).then(([loaded, animationBank]) => {
     if (!loaded) {
       body.visible = true;
+      animationMode = 'procedural-fallback';
       return;
     }
     const model = cloneSkinnedModel(loaded.model);
@@ -332,6 +350,20 @@ export function createActor(name, accentHex, isBot, scene, assets) {
     model.traverse((obj) => {
       if (obj.isBone) bones[obj.name] = { bone: obj, rest: obj.quaternion.clone() };
     });
+    // Some GLTF rigs keep joint objects in the skin skeleton even when the
+    // scene graph traversal does not expose them as descendants of the scene
+    // root (notably after cloning). The skeleton is the authoritative joint
+    // list for both retargeting and hand sockets.
+    const skinnedMesh = findSkinnedMesh(model);
+    modelDiagnostics = {
+      path: modelPath,
+      skinnedMeshes: (() => { let count = 0; model.traverse((object) => { if (object.isSkinnedMesh) count++; }); return count; })(),
+      joints: skinnedMesh?.skeleton?.bones?.length || 0,
+      namedJoints: (skinnedMesh?.skeleton?.bones || []).map((bone) => bone.name)
+    };
+    for (const bone of skinnedMesh?.skeleton?.bones || []) {
+      if (bone?.name && !bones[bone.name]) bones[bone.name] = { bone, rest: bone.quaternion.clone() };
+    }
     for (const [controlName, candidates] of Object.entries(PROCEDURAL_BONE_ALIASES)) {
       const match = candidates.find((boneName) => bones[boneName]);
       if (match) bones[controlName] = bones[match];
@@ -342,14 +374,18 @@ export function createActor(name, accentHex, isBot, scene, assets) {
 
     // Keep the weapon visible and attached even when the animation bank is
     // absent or unusable; the GLB remains the active character in either mode.
-    const rightHand = bones.Bip01_R_Hand?.bone || bones['DEF-handR']?.bone;
+    const rightHand = bones['Bip01_R_Hand']?.bone || bones['Bip01 R Hand']?.bone || bones['DEF-hand.R']?.bone;
     if (rightHand) {
       weaponMount.position.set(0.045, -0.015, 0.015);
       weaponMount.rotation.set(-0.12, 0, -0.10);
       rightHand.add(weaponMount);
+      weaponSocketName = rightHand.name;
+      weaponMountBasePosition.copy(weaponMount.position);
     } else {
       weaponMount.position.set(0.22, 1.18, 0.42);
       root.add(weaponMount);
+      weaponSocketName = 'procedural-body-mount';
+      weaponMountBasePosition.copy(weaponMount.position);
     }
 
     if (animationBank?.animations?.length) {
@@ -368,6 +404,7 @@ export function createActor(name, accentHex, isBot, scene, assets) {
           throw new Error(`Retargeted locomotion incomplete: ${requiredLocomotion.filter((name) => !clips.get(name)?.tracks.length).join(', ')}`);
         }
       } catch (error) {
+        animationFailure = error?.message || String(error);
         mixer = null;
         actionMap = null;
         currentAction = null;
@@ -375,9 +412,17 @@ export function createActor(name, accentHex, isBot, scene, assets) {
         // A validated bind pose is preferable to a visibly broken or doubled
         // skeleton while a rig has incomplete retarget coverage.
         body.visible = false;
-        animationMode = 'bind-pose';
+        const proceduralRigReady = ['UpperLeg.L', 'UpperLeg.R', 'LowerLeg.L', 'LowerLeg.R', 'UpperArm.L', 'UpperArm.R'].every((key) => rig.bones[key]);
+        animationMode = proceduralRigReady ? 'procedural-rig' : 'bind-pose';
         warnRetargetFailureOnce(`setup:${modelPath}`, error);
       }
+    }
+    // The bundled low character can be used with the authored animation bank,
+    // or with the procedural bone driver when retargeting is unavailable. Never
+    // leave a loaded actor in an ambiguous "loading" state/bind pose silently.
+    if (animationMode === 'loading') {
+      const proceduralRigReady = ['UpperLeg.L', 'UpperLeg.R', 'LowerLeg.L', 'LowerLeg.R', 'UpperArm.L', 'UpperArm.R'].every((key) => rig.bones[key]);
+      animationMode = proceduralRigReady ? 'procedural-rig' : 'bind-pose';
     }
   });
 
@@ -413,6 +458,14 @@ export function createActor(name, accentHex, isBot, scene, assets) {
     get mixer() { return mixer; },
     get rig() { return rig; },
     get animationMode() { return animationMode; },
+    get animationFailure() { return animationFailure; },
+    get activeClipName() { return currentAction?.getClip()?.name || null; },
+    get animationClock() { return mixer?.time || 0; },
+    get legTrackNames() { return currentAction?.getClip()?.tracks?.map((track) => track.name).filter((name) => /Thigh|Calf|thigh|shin/i.test(name)) || []; },
+    get activeTrackNames() { return currentAction?.getClip()?.tracks?.map((track) => track.name) || []; },
+    get modelDiagnostics() { return modelDiagnostics; },
+    get weaponSocketName() { return weaponSocketName; },
+    get weaponMount() { return weaponMount; },
     p: new THREE.Vector3(),
     v: new THREE.Vector3(),
     yaw: 0,
@@ -475,6 +528,7 @@ export function createActor(name, accentHex, isBot, scene, assets) {
         else if (aiming) state = speed > 0.25 ? 'aimMove' : 'aim';
         else if (speed > 7) state = 'sprint';
         else if (speed > 0.25) state = speed > 3.4 ? 'run' : 'walk';
+        this.animationState = state;
         setAuthoredState(state);
         if (currentAction) {
           const nominalSpeed = state === 'sprint' ? 5.0 : state === 'run' || state === 'aimMove' ? 3.8 : state === 'walk' ? 2.4 : state === 'crouchMove' || state === 'crawl' ? 2.8 : 0;
@@ -549,7 +603,7 @@ export function createActor(name, accentHex, isBot, scene, assets) {
         driveBone('Hips', new THREE.Vector3(1, 0, 0), prone ? -1.15 : 0);
       }
       this.recoil = Math.max(0, (this.recoil || 0) - dt * 7);
-      weaponMount.position.z = 0.42 - this.recoil * 0.10;
+      weaponMount.position.z = weaponMountBasePosition.z - this.recoil * 0.10;
     }
   };
 

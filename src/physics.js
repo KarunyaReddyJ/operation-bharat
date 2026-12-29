@@ -27,10 +27,14 @@ export class PhysicsQueries {
     this.colliders.length = 0;
     this.staticSolids = solids;
     for (const bounds of solids) {
-      const sx = bounds[3] - bounds[0], sy = bounds[4] - bounds[1], sz = bounds[5] - bounds[2];
+      const sx = bounds.half ? bounds.half[0] * 2 : bounds[3] - bounds[0];
+      const sy = bounds.half ? bounds.half[1] * 2 : bounds[4] - bounds[1];
+      const sz = bounds.half ? bounds.half[2] * 2 : bounds[5] - bounds[2];
       if (!(sx > 0 && sy > 0 && sz > 0)) continue;
+      const center = bounds.center || [(bounds[0] + bounds[3]) * 0.5, (bounds[1] + bounds[4]) * 0.5, (bounds[2] + bounds[5]) * 0.5];
       const desc = RAPIER.ColliderDesc.cuboid(sx * 0.5, sy * 0.5, sz * 0.5)
-        .setTranslation((bounds[0] + bounds[3]) * 0.5, (bounds[1] + bounds[4]) * 0.5, (bounds[2] + bounds[5]) * 0.5)
+        .setTranslation(center[0], center[1], center[2])
+        .setRotation({ x: 0, y: Math.sin((bounds.yaw || 0) * 0.5), z: 0, w: Math.cos((bounds.yaw || 0) * 0.5) })
         .setFriction(0.82);
       this.colliders.push(this.world.createCollider(desc));
     }
