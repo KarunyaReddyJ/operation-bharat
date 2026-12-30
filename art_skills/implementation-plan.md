@@ -192,3 +192,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Rock placement budget now scales with graphics quality (520/360/220) and limits scatter attempts proportionally, rather than always generating the Ultra count. This reduces low preset work; actual frame time, draw calls, memory, and visual density still need device/browser profiling.
 
 - Forest scatter now bounds candidate attempts to four times the requested tree count and exits once the accepted instance budget is reached. This prevents an unbounded loop in sparse/urban regions; density distribution still needs visual tuning.
+
+- Ground-cover scatter now bounds candidate attempts to twice the requested sample count and tracks accepted blade placements directly, preventing excessive generation when water/urban masks reject candidates. This is a generation-work bound, not a guarantee that the target density is reached.
