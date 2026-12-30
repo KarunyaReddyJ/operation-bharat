@@ -35,6 +35,11 @@ else pass(`${closeVehicles.length} Hyderabad vehicles are planned within 1.5 km 
 const mapSource = await readFile(path.join(root, 'src', 'maps.js'), 'utf8');
 if (!mapSource.includes('side: THREE.DoubleSide') || !mapSource.includes('new THREE.ShapeGeometry(waterShape')) fail('Lake water surfaces are missing robust two-sided polygon rendering.');
 else pass('Lake water surfaces use a two-sided polygon mesh visible from above.');
+if (!mapSource.includes('TERRAIN_REGION_PALETTES') || !mapSource.includes('addTerrainRegionColors(land.geometry, mapKey)')) fail('Battle Royale ground is missing city/terrain-region color masks.');
+else if (!['hyderabad', 'mumbai', 'bengaluru', 'delhi'].every((city) => mapSource.includes(`  ${city}: { 'granite-ridge'`))) fail('One or more city-specific terrain palettes are missing.');
+else pass('Battle Royale ground applies four city palettes and terrain-region vertex color masks over shared PBR micro-detail.');
+if (!mapSource.includes('const density = ({') || !mapSource.includes('const detailDensity = ({') || !mapSource.includes('waterAt(x, z, mapKey)')) fail('Vegetation scatter is not gated by biome density and water exclusion.');
+else pass('Tree and ground-cover scatter are region-density gated and reject water surfaces.');
 
 for (const city of ['hyderabad', 'mumbai', 'bengaluru', 'delhi']) {
   const plan = CITY_PLANS[city];
