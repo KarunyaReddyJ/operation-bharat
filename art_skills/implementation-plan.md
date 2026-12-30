@@ -198,3 +198,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Rock scatter now has an explicit quality-scaled candidate attempt cap (8× accepted budget), improving predictability in sparse terrain. Density still depends on region masks and will need visual tuning and runtime profiling.
 
 - Shoreline gravel instance count now scales by quality (1600/1000/600) and distributes a capped per-lake budget. This reduces low-preset shore scatter work; water-edge visual density and runtime still need profiling.
+
+- Crossed grass blade instance capacity now scales explicitly with the quality-dependent ground-cover count, keeping the buffer budget bounded to accepted placement scale. This is a capacity/performance safeguard, not an LOD or density validation.
