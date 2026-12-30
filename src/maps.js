@@ -613,7 +613,19 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const rockNormal = new THREE.CanvasTexture(rockNormalCanvas);
     rockNormal.colorSpace = THREE.NoColorSpace;
     rockNormal.wrapS = rockNormal.wrapT = THREE.RepeatWrapping;
-    rockMaterials.forEach((material) => { material.normalMap = rockNormal; material.normalScale.set(0.16, 0.16); });
+    const rockRoughnessCanvas = document.createElement('canvas');
+    rockRoughnessCanvas.width = 64; rockRoughnessCanvas.height = 64;
+    const rockRoughnessCtx = rockRoughnessCanvas.getContext('2d');
+    rockRoughnessCtx.fillStyle = '#d0d0d0'; rockRoughnessCtx.fillRect(0, 0, 64, 64);
+    for (let patch = 0; patch < 48; patch++) {
+      const px = (patch * 29) % 64, py = (patch * 17) % 64;
+      rockRoughnessCtx.fillStyle = patch % 3 ? '#b5b5b5' : '#e2e2e2';
+      rockRoughnessCtx.fillRect(px, py, 3 + patch % 5, 2 + patch % 4);
+    }
+    const rockRoughness = new THREE.CanvasTexture(rockRoughnessCanvas);
+    rockRoughness.colorSpace = THREE.NoColorSpace;
+    rockRoughness.wrapS = rockRoughness.wrapT = THREE.RepeatWrapping;
+    rockMaterials.forEach((material) => { material.normalMap = rockNormal; material.normalScale.set(0.16, 0.16); material.roughnessMap = rockRoughness; });
     // Jagged boulder forms: triangulated, flattened, asymmetrically scaled
     // silhouettes with deterministic vertex displacement and per-face material
     // breakup. Still procedural; intended as mid-distance rock LOD, not hero art.
