@@ -335,3 +335,7 @@ else fail('City-specific road material palette coverage is incomplete.');
 if (mainVisualSource.includes("quality === 'ultra' ? 2.8") && mainVisualSource.includes("quality === 'high' ? 2.2")
   && mainVisualSource.includes("quality === 'ultra' ? 0.014") && mainVisualSource.includes('shadow.camera.far = gameMode === \'battle-royale\' ? 360 : 190')) pass('Shadow penumbra, normal bias, depth range, and frustum are tuned by graphics quality/map scale.');
 else fail('Graphics-quality shadow tuning or map-scale depth range is missing.');
+
+if (brMapSource.includes('leafNormalCanvas') && brMapSource.includes('material.normalMap = leafNormal')
+  && brMapSource.includes('material.normalScale.set(0.12, 0.12)')) pass('Instanced canopy materials include a low-strength foliage surface normal detail layer.');
+else fail('Foliage normal detail material layer is missing.');
