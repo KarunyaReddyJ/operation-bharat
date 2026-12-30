@@ -271,3 +271,8 @@ const weaponSource = await readFile(path.join(root, 'src', 'weapons.js'), 'utf8'
 if (weaponSource.includes('WEAPON_SKIN_STATUS') && weaponSource.includes('UNVERIFIED_MATERIAL_BLOCKOUT')
   && ['indian-service','arid','urban-night','ceremonial'].every((skin) => weaponSource.includes(`'${skin}'`))) pass('Four weapon skin material targets are inventoried and honestly marked unverified blockout.');
 else fail('Weapon skin target inventory or honest quality status is missing.');
+
+const gameplayTestSource = await readFile(path.join(root, 'tests', 'e2e', 'gameplay.spec.js'), 'utf8');
+if (gameplayTestSource.includes('weaponSocketQuality') && gameplayTestSource.includes('offhandGripVerified')
+  && gameplayTestSource.includes('UNVERIFIED_LOW_BASELINE_HAND_ALIGNMENT')) pass('E2E contract asserts unverified character weapon hand/offhand alignment rather than assuming socket parent equals grip correctness.');
+else fail('E2E character weapon grip quality contract is missing.');
