@@ -602,3 +602,7 @@ if (brMapSource.includes('shoreWetCanvas') && brMapSource.includes('wetSandMat.r
   && brMapSource.includes('wetSandMat.roughness = 0.94') && brMapSource.includes('dryShoreMat.roughness = 0.99'))
   pass('Wet shoreline material has patch variation and a distinct roughness response from damp/dry bank.');
 else fail('Wet/damp/dry shoreline roughness contrast is missing.');
+
+if (brMapSource.includes('canopySeedRandom') && brMapSource.includes('canopySeed = (mapKey.length * 0x9e3779b1 + 0x51f15e)')
+  pass('Canopy profile and lobe variation use a dedicated deterministic seed stream separate from accepted tree scatter.');
+else fail('Dedicated deterministic canopy profile seed is missing.');
