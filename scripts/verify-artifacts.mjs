@@ -424,3 +424,7 @@ else fail('Lake water roughness breakup is missing.');
 if (brMapSource.includes('waterGridUvs') && brMapSource.includes('waterLayerGeometry.setAttribute(\'uv\'')
   && brMapSource.includes('waterGridUvs.set')) pass('Subdivided lake surface provides UV coordinates for its generated roughness/normal material maps.');
 else fail('Lake surface UV coordinates for material maps are missing.');
+
+if (brMapSource.includes('shoreNormalCanvas') && brMapSource.includes('material.normalMap = shoreNormal')
+  && brMapSource.includes('material.normalScale.set(0.06, 0.06)')) pass('Wet/damp/dry lake bank bands have a shared low-strength rough shoreline normal detail.');
+else fail('Lake bank normal detail is missing.');
