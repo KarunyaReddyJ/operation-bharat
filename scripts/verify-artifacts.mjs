@@ -444,3 +444,7 @@ else fail('Downspout drain outlet and splash pad details are missing.');
 if (brMapSource.includes('forestCellSize = 180') && brMapSource.includes('reserveForestCell(x, z, 1)')
   && brMapSource.includes('forestCells.has(key)')) pass('Tree placement uses deterministic coarse cell reservation to reduce excessive overlapping trunks/clumps.');
 else fail('Coarse forest clump spacing contract is missing.');
+
+if (brMapSource.includes('groundCellSize = 24') && brMapSource.includes('groundCells.has(cellKey)')
+  && brMapSource.includes('groundCells.add(cellKey)')) pass('Ground cover uses deterministic local spacing cells to reduce overly dense duplicate placements.');
+else fail('Ground-cover spacing contract is missing.');
