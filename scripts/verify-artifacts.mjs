@@ -500,3 +500,8 @@ if (brMapSource.includes('rockWindPhase') && brMapSource.includes('windAmplitude
   && brMapSource.includes('mesh.userData.windPhaseSeed = rockWindPhase'))
   pass('Rock/rocky-biome instances expose deterministic intended subtle wind metadata for attached vegetation/shading systems.');
 else fail('Rocky biome wind metadata is missing.');
+
+if (brMapSource.includes('vertexColors: true, side: THREE.DoubleSide')
+  && brMapSource.includes('new THREE.MeshStandardMaterial({ color, roughness: 1, vertexColors: true, side: THREE.DoubleSide })'))
+  pass('Thin procedural canopy and grass planes render from both sides to avoid one-sided culling in the windless low-poly vegetation.');
+else fail('Double-sided foliage and grass plane material configuration is missing.');
