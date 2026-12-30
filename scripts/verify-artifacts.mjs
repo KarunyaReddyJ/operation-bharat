@@ -403,3 +403,7 @@ else fail('Foliage LOD distance metadata is missing.');
 if (brMapSource.includes('rockLodDistance') && brMapSource.includes('mesh.userData.lodDistance = rockLodDistance')
   && brMapSource.includes("quality === 'ultra' ? 380")) pass('Rock instances expose quality-aware intended LOD distances for future mesh transitions/profiling.');
 else fail('Rock LOD distance metadata is missing.');
+
+if (brMapSource.includes('shorePebbleLodDistance') && brMapSource.includes('shorePebbles.userData.lodDistance = shorePebbleLodDistance')
+  && brMapSource.includes("quality === 'ultra' ? 180")) pass('Shoreline pebble instances expose intended quality-aware LOD distance metadata.');
+else fail('Shoreline pebble LOD metadata is missing.');
