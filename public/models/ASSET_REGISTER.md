@@ -73,3 +73,5 @@ Road asphalt, compacted base, and shoulder colors vary by city. They remain proc
 Shadow penumbra, bias, normal bias, and depth range are configured by graphics quality and Battle Royale map scale. No browser performance or shadow-artifact acceptance capture yet.
 
 Canopy materials now use a subtle generated normal detail layer to reduce smooth plastic-like highlights. It is not a real leaf texture atlas or authored foliage material; visual effect unverified.
+
+Canopy crowns use per-vertex color variation and a low-strength generated normal map. They remain procedural low-poly shapes without leaf alpha cards, species-authored meshes, or wind response.
