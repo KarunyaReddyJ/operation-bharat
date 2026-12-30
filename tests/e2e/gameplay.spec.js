@@ -39,6 +39,9 @@ test('all menu modes start and can be relaunched without stale match state', asy
     expect(['authored', 'procedural-rig'], `${mode}: model has a driven full-body rig: ${JSON.stringify(snapshot.player)}`).toContain(snapshot.player.animationMode);
     expect(snapshot.player.weaponMountIsHandChild, `${mode}: weapon mount is parented to the right hand`).toBe(true);
     expect(snapshot.player.modelDiagnostics.qualityStatus, `${mode}: low-baseline operator art must not be reported as visually verified`).toBe('UNVERIFIED_LOW_BASELINE');
+    expect(snapshot.player.actorQuality, `${mode}: character remains explicitly unverified as final art`).toBe('UNVERIFIED_LOW_BASELINE');
+    expect(snapshot.player.weaponSocketQuality, `${mode}: low-baseline weapon hand alignment must remain unverified`).toBe('UNVERIFIED_LOW_BASELINE_HAND_ALIGNMENT');
+    expect(snapshot.player.offhandGripVerified, `${mode}: no unsupported claim of verified offhand grip`).toBe(false);
     expect(snapshot.player.weaponAssetDiagnostics, `${mode}: all weapons expose explicit asset/fallback diagnostics`).toHaveLength(6);
     for (const weapon of snapshot.player.weaponAssetDiagnostics) {
       expect(weapon.weaponId, `${mode}: weapon diagnostic has catalog id`).toBeTruthy();
