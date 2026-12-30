@@ -1,0 +1,143 @@
+{
+  "title": "Operation Bharat model asset checkpoint",
+  "createdAt": "2026-12-30",
+  "repository": "KarunyaReddyJ/operation-bharat",
+  "branch": "art/cloudinary-asset-recovery-manifest",
+  "cloudinary": {
+    "cloudName": "dn9zudir8",
+    "bucketOrFolder": "operation-bharat/",
+    "resourceType": "raw",
+    "deliveryPattern": "https://res.cloudinary.com/dn9zudir8/raw/upload/v{version}/operation-bharat/{relativePath}"
+  },
+  "cloudinaryListedCount": 0,
+  "missingCloudinaryImportCount": 11,
+  "cloudinaryAssets": [],
+  "pendingAssets": [
+    {
+      "relativePath": "characters/kinemiq-cc0/KinemIQ_Mannequin.glb",
+      "repoPath": "public/models/characters/kinemiq-cc0/KinemIQ_Mannequin.glb",
+      "cloudName": "dn9zudir8",
+      "resourceType": "raw",
+      "format": "glb",
+      "status": "not-yet-imported",
+      "cloudinaryDeliveryUrl": null,
+      "githubRawUrl": null,
+      "verified": false
+    },
+    {
+      "relativePath": "characters/mint-cc0/Special_Forces_Soldier_Animated_CC0.glb",
+      "repoPath": "public/models/characters/mint-cc0/Special_Forces_Soldier_Animated_CC0.glb",
+      "cloudName": "dn9zudir8",
+      "resourceType": "raw",
+      "format": "glb",
+      "status": "not-yet-imported",
+      "cloudinaryDeliveryUrl": null,
+      "githubRawUrl": null,
+      "verified": false
+    },
+    {
+      "relativePath": "landmarks/charminar-monument.glb",
+      "repoPath": "public/models/landmarks/charminar-monument.glb",
+      "cloudName": "dn9zudir8",
+      "resourceType": "raw",
+      "format": "glb",
+      "status": "not-yet-imported",
+      "cloudinaryDeliveryUrl": null,
+      "githubRawUrl": null,
+      "verified": false
+    },
+    {
+      "relativePath": "nature/mint-cc0/brown-karoo-boulder.glb",
+      "repoPath": "public/models/nature/mint-cc0/brown-karoo-boulder.glb",
+      "cloudName": "dn9zudir8",
+      "resourceType": "raw",
+      "format": "glb",
+      "status": "not-yet-imported",
+      "cloudinaryDeliveryUrl": null,
+      "githubRawUrl": null,
+      "verified": false
+    },
+    {
+      "relativePath": "nature/mint-cc0/coconut-palm-tree.glb",
+      "repoPath": "public/models/nature/mint-cc0/coconut-palm-tree.glb",
+      "cloudName": "dn9zudir8",
+      "resourceType": "raw",
+      "format": "glb",
+      "status": "not-yet-imported",
+      "cloudinaryDeliveryUrl": null,
+      "githubRawUrl": null,
+      "verified": false
+    },
+    {
+      "relativePath": "nature/mint-cc0/oak-tree.glb",
+      "repoPath": "public/models/nature/mint-cc0/oak-tree.glb",
+      "cloudName": "dn9zudir8",
+      "resourceType": "raw",
+      "format": "glb",
+      "status": "not-yet-imported",
+      "cloudinaryDeliveryUrl": null,
+      "githubRawUrl": null,
+      "verified": false
+    },
+    {
+      "relativePath": "nature/mint-cc0/realistic-green-tree.glb",
+      "repoPath": "public/models/nature/mint-cc0/realistic-green-tree.glb",
+      "cloudName": "dn9zudir8",
+      "resourceType": "raw",
+      "format": "glb",
+      "status": "not-yet-imported",
+      "cloudinaryDeliveryUrl": null,
+      "githubRawUrl": null,
+      "verified": false
+    },
+    {
+      "relativePath": "props/indian-bus-stand.glb",
+      "repoPath": "public/models/props/indian-bus-stand.glb",
+      "cloudName": "dn9zudir8",
+      "resourceType": "raw",
+      "format": "glb",
+      "status": "not-yet-imported",
+      "cloudinaryDeliveryUrl": null,
+      "githubRawUrl": null,
+      "verified": false
+    },
+    {
+      "relativePath": "props/indian-tea-stall.glb",
+      "repoPath": "public/models/props/indian-tea-stall.glb",
+      "cloudName": "dn9zudir8",
+      "resourceType": "raw",
+      "format": "glb",
+      "status": "not-yet-imported",
+      "cloudinaryDeliveryUrl": null,
+      "githubRawUrl": null,
+      "verified": false
+    },
+    {
+      "relativePath": "vehicles/mint-cc0/indian-auto-rickshaw.glb",
+      "repoPath": "public/models/vehicles/mint-cc0/indian-auto-rickshaw.glb",
+      "cloudName": "dn9zudir8",
+      "resourceType": "raw",
+      "format": "glb",
+      "status": "not-yet-imported",
+      "cloudinaryDeliveryUrl": null,
+      "githubRawUrl": null,
+      "verified": false
+    },
+    {
+      "relativePath": "vehicles/mint-cc0/indian-state-transport-bus-drivable.glb",
+      "repoPath": "public/models/vehicles/mint-cc0/indian-state-transport-bus-drivable.glb",
+      "cloudName": "dn9zudir8",
+      "resourceType": "raw",
+      "format": "glb",
+      "status": "not-yet-imported",
+      "cloudinaryDeliveryUrl": null,
+      "githubRawUrl": null,
+      "verified": false
+    }
+  ],
+  "notes": [
+    "Cloudinary URLs are exact secure_url values returned by the Cloudinary asset listing; listing confirms stored asset metadata, not independent HTTP delivery reachability. deliveryHttpVerified remains false until each URL is fetched and checked.",
+    "Pending 11 model files are present in the current Vercel sandbox branch art/asset-workbench-cc0-imports under public/models/, but no GitHub raw URLs are claimed until binary uploads are committed and verified.",
+    "Current Cloudinary list includes legacy/duplicate public IDs as separate assets; do not infer a one-to-one count with the local 38-model catalog until path reconciliation."
+  ]
+}
