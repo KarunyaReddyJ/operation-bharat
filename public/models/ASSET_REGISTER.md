@@ -197,3 +197,5 @@ Wet lake-bank material has patch roughness and a subtle low-sheen response disti
 Canopy species/profile and lobe variations use a dedicated map-key seeded stream separate from accepted tree placement for repeatable comparisons.
 
 Fractured rock geometry family is seeded by map key for repeatable city visual review; no authored geology assets are included.
+
+Shoreline pebble scatter uses a dedicated map-key deterministic seed stream for repeatable city captures; visual floating/intersection remains unverified.
