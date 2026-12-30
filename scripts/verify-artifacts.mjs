@@ -348,3 +348,6 @@ if (brMapSource.includes('const waterVertexCount = 1 + waterRings * waterSegment
   && brMapSource.includes('setWaterVertex(0, 0, 0)')
   && brMapSource.includes('waterIndex.push(inner + segment, outer + segment, outer + next')) pass('Subdivided lake radial mesh vertex and index construction is explicit and structurally complete.');
 else fail('Lake radial mesh vertex/index construction is incomplete.');
+
+if (brMapSource.includes('-0.05, 0, -0.05, 0.05, 0, 0.05') && brMapSource.includes('grassBlade.setIndex([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])')) pass('Grass clump geometry has four crossed low-poly blade planes for a fuller silhouette.');
+else fail('Four-plane crossed grass clump geometry is missing.');
