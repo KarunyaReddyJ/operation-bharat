@@ -472,8 +472,21 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     // reads as a lived-in landscape at ground level, without adding collision.
     const shrubMat = new THREE.MeshStandardMaterial({ color: 0x4b7838, roughness: 0.96 });
     const grassMats = [0x71864b, 0x879052, 0x5f7944].map((color) =>
-      new THREE.MeshStandardMaterial({ color, roughness: 1 })
+      new THREE.MeshStandardMaterial({ color, roughness: 1, vertexColors: true })
     );
+    const groundCoverNormalCanvas = document.createElement('canvas');
+    groundCoverNormalCanvas.width = 64; groundCoverNormalCanvas.height = 64;
+    const groundCoverNormalCtx = groundCoverNormalCanvas.getContext('2d');
+    groundCoverNormalCtx.fillStyle = '#8080ff'; groundCoverNormalCtx.fillRect(0, 0, 64, 64);
+    groundCoverNormalCtx.strokeStyle = '#8a8aff'; groundCoverNormalCtx.lineWidth = 1;
+    for (let stripe = 0; stripe < 16; stripe++) {
+      groundCoverNormalCtx.beginPath(); groundCoverNormalCtx.moveTo(stripe * 4, 0);
+      groundCoverNormalCtx.lineTo(stripe * 4 + 2, 64); groundCoverNormalCtx.stroke();
+    }
+    const groundCoverNormal = new THREE.CanvasTexture(groundCoverNormalCanvas);
+    groundCoverNormal.colorSpace = THREE.NoColorSpace;
+    groundCoverNormal.wrapS = groundCoverNormal.wrapT = THREE.RepeatWrapping;
+    grassMats.forEach((material) => { material.normalMap = groundCoverNormal; material.normalScale.set(0.08, 0.08); });
     const detailCount = quality === 'ultra' ? 18000 : quality === 'high' ? 11000 : 6000;
     let groundSeed = (mapKey.length * 0x85ebca6b + 0x1f123bb5) >>> 0;
     const groundRandom = () => ((groundSeed = (1664525 * groundSeed + 1013904223) >>> 0) / 4294967296);
