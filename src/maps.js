@@ -583,6 +583,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     groundCoverNormal.wrapS = groundCoverNormal.wrapT = THREE.RepeatWrapping;
     grassMats.forEach((material) => { material.normalMap = groundCoverNormal; material.normalScale.set(0.08, 0.08); });
     const detailCount = quality === 'ultra' ? 18000 : quality === 'high' ? 11000 : 6000;
+    const groundScatterAttempts = detailCount * 2;
     const groundCellSize = 24;
     const groundCells = new Set();
     let groundSeed = (mapKey.length * 0x85ebca6b + 0x1f123bb5) >>> 0;
@@ -633,7 +634,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     });
     const grassCounts = [0, 0, 0];
     let shrubCount = 0;
-    for (let i = 0; i < detailCount; i++) {
+    for (let i = 0; i < groundScatterAttempts && grassCounts.reduce((sum, count) => sum + count, 0) < detailCount * 3; i++) {
       const x = (groundRandom() - 0.5) * 7900, z = (groundRandom() - 0.5) * 7900;
       // Leave room around avenues and distribute ground cover by biome, not
       // uniformly across roads, water, rock crests, and city hardscape.
