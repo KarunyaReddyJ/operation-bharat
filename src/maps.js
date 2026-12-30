@@ -272,9 +272,6 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const waterMat = new THREE.MeshPhysicalMaterial({ color: cityWaterPalette.water, roughness: 0.22, metalness: 0.04, clearcoat: 0.7, clearcoatRoughness: 0.2 });
     // Gentle shore-to-deep gradient on the circular lake surface. It is a
     // vertex-color approximation and not a depth-buffer shoreline shader.
-    const waterGeometry = new THREE.CircleGeometry(1, 96, 0, Math.PI * 2);
-    const waterPositions = waterGeometry.attributes.position;
-    const waterColors = new Float32Array(waterPositions.count * 3);
     const shallowColor = new THREE.Color(cityWaterPalette.water).lerp(new THREE.Color(0x6d9d9a), 0.24);
     const deepColor = new THREE.Color(cityWaterPalette.water).multiplyScalar(0.82);
     const waterRings = 12, waterSegments = 96;
