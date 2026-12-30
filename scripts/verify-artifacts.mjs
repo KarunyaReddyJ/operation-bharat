@@ -635,3 +635,8 @@ if (brMapSource.includes("geometryQuality = 'procedural-low-poly-canopy'")
   && brMapSource.includes("visualStatus = 'UNVERIFIED_PROCEDURAL_FOLIAGE'"))
   pass('Canopy batches expose explicit procedural, non-hero, unverified art quality status.');
 else fail('Procedural foliage quality diagnostics are missing.');
+
+if (brMapSource.includes("geometryQuality = 'procedural-crossed-blade-grass'")
+  && brMapSource.includes("visualStatus = 'UNVERIFIED_PROCEDURAL_GROUND_COVER'"))
+  pass('Ground-cover grass batches expose explicit procedural, non-hero, unverified art quality status.');
+else fail('Procedural ground-cover quality diagnostics are missing.');
