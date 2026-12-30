@@ -838,6 +838,23 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const roadMat = new THREE.MeshStandardMaterial({ color: roadCityPalette.asphalt, roughness: 0.95 });
     const roadBaseMat = new THREE.MeshStandardMaterial({ color: roadCityPalette.base, roughness: 0.98 });
     const shoulderMat = new THREE.MeshStandardMaterial({ color: roadCityPalette.shoulder, roughness: 0.98 });
+    const roadGrainCanvas = document.createElement('canvas');
+    roadGrainCanvas.width = 128; roadGrainCanvas.height = 128;
+    const roadGrainCtx = roadGrainCanvas.getContext('2d');
+    roadGrainCtx.fillStyle = '#808080'; roadGrainCtx.fillRect(0, 0, 128, 128);
+    for (let grain = 0; grain < 320; grain++) {
+      const gx = (grain * 37) % 128, gy = (grain * 19) % 128;
+      roadGrainCtx.fillStyle = grain % 2 ? '#727272' : '#929292';
+      roadGrainCtx.fillRect(gx, gy, 1 + grain % 3, 1);
+    }
+    const roadGrain = new THREE.CanvasTexture(roadGrainCanvas);
+    roadGrain.colorSpace = THREE.NoColorSpace;
+    roadGrain.wrapS = roadGrain.wrapT = THREE.RepeatWrapping;
+    roadGrain.repeat.set(36, 36);
+    roadMat.roughnessMap = roadGrain;
+    roadMat.normalMap = roadGrain; roadMat.normalScale.set(0.05, 0.05);
+    roadBaseMat.roughnessMap = roadGrain;
+    shoulderMat.roughnessMap = roadGrain;
     for (const [x, z, w, d] of [[0, 0, 16, 8000], [0, 0, 8000, 16], [-3000, 0, 10, 5200], [3000, 0, 10, 5200], [0, -2600, 5200, 10], [0, 2600, 5200, 10], [-1850, -1750, 3200, 10], [1900, 1600, 3000, 10]]) {
       // Layered road cross-section: compacted earth/gravel shoulders and a
       // darker paved center. The ribbon remains code-generated map geometry.
