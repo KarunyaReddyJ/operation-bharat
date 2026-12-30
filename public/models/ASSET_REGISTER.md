@@ -211,3 +211,5 @@ Procedural canopy batches identify as low-poly non-hero foliage and carry `UNVER
 Procedural crossed-blade grass batches carry `UNVERIFIED_PROCEDURAL_GROUND_COVER` art status and are not final authored foliage.
 
 Building prefab diagnostics distinguish authored base with procedural detail from unverified procedural interior shell; final architecture art status remains unverified.
+
+Building quality status is split by exterior and interior; imported exterior models remain unverified, and generated interiors remain procedural/unverified.
