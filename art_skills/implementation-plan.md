@@ -144,3 +144,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Grass material has a subtle generated normal stripe texture at low strength to break specular uniformity, paired with vertex color breakup and crossed blade geometry. This is still an art approximation and not authored grass/leaf PBR textures; visual effect and aliasing remain unverified.
 
 - Irregular procedural boulders now have a low-strength generated normal stripe detail in addition to displaced geometry and vertex-color variation. This adds a restrained micro-surface cue but is not real fractured-rock PBR/strata texturing or close-range geology art.
+
+- Shoreline pebble geometry now has per-vertex tonal breakup based on face orientation and stable vertex variation, helping gravel read less like one uniform color. Pebbles remain generated low-poly instances rather than authored shoreline geology.
