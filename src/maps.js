@@ -835,9 +835,9 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       return geometry;
     }
     const rockGeometries = [
-      makeFracturedRockGeometry(21, 2),
-      makeFracturedRockGeometry(91, 2),
-      makeFracturedRockGeometry(177, 1)
+      makeFracturedRockGeometry(21 + rockGeometrySeed, 2),
+      makeFracturedRockGeometry(91 + rockGeometrySeed, 2),
+      makeFracturedRockGeometry(177 + rockGeometrySeed, 1)
     ];
     // Rock faces use a low-amplitude vertex-color palette variation. This
     // provides strata/oxide hints at distance but is not an authored geology
@@ -867,6 +867,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const rockCellSize = 36;
     const rockClumpBudget = quality === 'ultra' ? 520 : quality === 'high' ? 360 : 220;
     const rockDensityScale = quality === 'ultra' ? 1 : quality === 'high' ? 0.78 : 0.55;
+    const rockGeometrySeed = (mapKey.length * 0x27d4eb2d + 0x165667b1) >>> 0;
     const rockAttemptBudget = rockClumpBudget * 8;
     const rockWindSeed = (mapKey.length * 0x51f15e + 0x27d4eb2d) >>> 0;
     const rockWindPhase = (rockWindSeed % 6283) / 1000;
