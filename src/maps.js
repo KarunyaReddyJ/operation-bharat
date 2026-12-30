@@ -450,6 +450,8 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       new THREE.MeshStandardMaterial({ color, roughness: 1 })
     );
     const detailCount = quality === 'ultra' ? 18000 : quality === 'high' ? 11000 : 6000;
+    let groundSeed = (mapKey.length * 0x85ebca6b + 0x1f123bb5) >>> 0;
+    const groundRandom = () => ((groundSeed = (1664525 * groundSeed + 1013904223) >>> 0) / 4294967296);
     const shrubs = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), shrubMat, Math.floor(detailCount * 0.28));
     // Grass blades are crossed tapered blades rather than a single cone;
     // geometry remains deliberately low-poly and is treated as far-field cover.
@@ -465,7 +467,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const grassCounts = [0, 0, 0];
     let shrubCount = 0;
     for (let i = 0; i < detailCount; i++) {
-      const x = (Math.random() - 0.5) * 7900, z = (Math.random() - 0.5) * 7900;
+      const x = (groundRandom() - 0.5) * 7900, z = (groundRandom() - 0.5) * 7900;
       // Leave room around avenues and distribute ground cover by biome, not
       // uniformly across roads, water, rock crests, and city hardscape.
       if (Math.abs(x) < 9 || Math.abs(z) < 9) continue;
@@ -475,25 +477,25 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
         'cultivated-plain': 0.34, 'river-basin': 0.62, 'lake-margin': 0.74,
         'urban': 0.08, 'old-city': 0.06, 'industrial': 0.05
       })[region] ?? 0.28;
-      if (Math.random() > detailDensity || waterAt(x, z, mapKey)) continue;
+      if (groundRandom() > detailDensity || waterAt(x, z, mapKey)) continue;
       const y = terrainHeight(x, z, true, mapKey);
-      const scale = (region === 'granite-ridge' ? 0.22 : 0.35) + Math.random() * 0.6;
+      const scale = (region === 'granite-ridge' ? 0.22 : 0.35) + groundRandom() * 0.6;
       dummy.position.set(x, y + 0.25 * scale, z);
-      dummy.scale.set(scale, scale * (0.8 + Math.random() * 0.5), scale);
-      dummy.rotation.y = Math.random() * 6.28;
+      dummy.scale.set(scale, scale * (0.8 + groundRandom() * 0.5), scale);
+      dummy.rotation.y = groundRandom() * 6.28;
       dummy.updateMatrix();
       for (let blade = 0; blade < 3; blade++) {
         const grassType = (i + blade) % grass.length, grassIndex = grassCounts[grassType]++;
         dummy.position.set(x + (blade - 1) * 0.14 * scale, y + 0.25 * scale, z + (blade % 2 ? 0.11 : -0.11) * scale);
-        dummy.scale.set(scale * (0.5 + Math.random() * 0.55), scale * (0.7 + Math.random() * 0.6), scale * (0.5 + Math.random() * 0.55));
-        dummy.rotation.y = Math.random() * 6.28;
+        dummy.scale.set(scale * (0.5 + groundRandom() * 0.55), scale * (0.7 + groundRandom() * 0.6), scale * (0.5 + groundRandom() * 0.55));
+        dummy.rotation.y = groundRandom() * 6.28;
         dummy.updateMatrix();
         grass[grassType].setMatrixAt(grassIndex, dummy.matrix);
       }
       if (i % 4 === 0 && shrubCount < shrubs.instanceMatrix.count) {
-        dummy.position.set(x + (Math.random() - 0.5) * 2, y + 0.55 * scale, z + (Math.random() - 0.5) * 2);
+        dummy.position.set(x + (groundRandom() - 0.5) * 2, y + 0.55 * scale, z + (groundRandom() - 0.5) * 2);
         dummy.scale.set(scale * 1.3, scale * 0.8, scale * 1.1);
-        dummy.rotation.set(Math.random() * 0.2, Math.random() * 6.28, Math.random() * 0.2);
+        dummy.rotation.set(groundRandom() * 0.2, groundRandom() * 6.28, groundRandom() * 0.2);
         dummy.updateMatrix();
         shrubs.setMatrixAt(shrubCount++, dummy.matrix);
       }
