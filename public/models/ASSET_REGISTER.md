@@ -123,3 +123,5 @@ Interior shell adds flush floor tile joints and restrained plaster repair/materi
 Downspout bases have drain elbow and splash pad detail. Procedural addition; actual ground contact, shell overlap, and close-range appearance remain unverified.
 
 Forest placement reserves deterministic coarse 180 m cells to limit excessive overlapping tree clumps. Density and natural grouping still need visual review; this is not a true foliage ecology/collision system.
+
+Ground cover uses deterministic 24 m spacing cells to limit repeated local clumps; true terrain/plant ecology and visual density remain unverified.
