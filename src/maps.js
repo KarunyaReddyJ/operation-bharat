@@ -652,6 +652,8 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const grassWindPhase = (grassWindSeed % 6283) / 1000;
     const grassWindAmplitude = mapKey === 'mumbai' ? 0.1 : mapKey === 'hyderabad' ? 0.07 : 0.08;
     const grassWindUniform = new THREE.Vector3(grassWindPhase, grassWindAmplitude, mapKey === 'mumbai' ? 1.15 : 0.9);
+    const grassWindDirection = mapKey === 'mumbai' ? new THREE.Vector2(1, 0.18) : mapKey === 'hyderabad' ? new THREE.Vector2(0.7, 0.4) : new THREE.Vector2(0.8, 0.3);
+    grassWindDirection.normalize();
     const bladePositions = new Float32Array([
       -0.08, 0, 0, 0.08, 0, 0, 0.01, 0.78, 0,
       0, 0, -0.08, 0, 0, 0.08, 0, 0.01, 0.78,
@@ -721,6 +723,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       mesh.userData.windAmplitude = grassWindAmplitude;
       mesh.userData.windSpeed = mapKey === 'mumbai' ? 1.15 : 0.9;
       mesh.userData.windUniform = grassWindUniform.clone();
+      mesh.userData.windDirection = grassWindDirection.clone();
       mapGroup.add(mesh);
     });
     shrubs.count = shrubCount; shrubs.instanceMatrix.needsUpdate = true;
