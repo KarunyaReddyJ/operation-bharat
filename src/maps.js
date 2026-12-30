@@ -603,9 +603,11 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
         trees[family].userData.windAmplitude = region === 'lake-margin' || region === 'river-basin' ? 0.12 : region === 'granite-ridge' ? 0.045 : 0.08;
       }
       dummy.position.set(x, y + 1.75 * scale, z); dummy.scale.set(scale, scale, scale); dummy.rotation.set(0, canopySeedRandom() * 6.28, 0); dummy.updateMatrix(); trunks.setMatrixAt(treeIndex, dummy.matrix);
+      // Main branch lengths and angles vary per tree; a modest lateral spread
+      // makes the procedural silhouette less like a vertical pole + ball.
       for (const [branchIndex, side] of [-1, 1].entries()) {
-        dummy.position.set(x + side * 0.62 * scale, y + 3.3 * scale, z);
-        dummy.scale.setScalar(scale); dummy.rotation.set(0, 0, side * 0.55);
+        dummy.position.set(x + side * 0.62 * scale, y + 3.3 * scale, z + (canopySeedRandom() - 0.5) * 0.5 * scale);
+        dummy.scale.set(0.85 * scale, scale, 0.85 * scale); dummy.rotation.set(0, 0, side * (0.42 + canopySeedRandom() * 0.28));
         dummy.updateMatrix(); branches.setMatrixAt(treeIndex * 2 + branchIndex, dummy.matrix);
       }
       treeIndex++;
