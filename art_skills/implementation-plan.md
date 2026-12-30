@@ -184,3 +184,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Forest tree placement now uses deterministic coarse 180 m cell reservation to reduce same-cell overplanting and obvious overlapping clumps. This is a spacing heuristic, not full canopy collision/cluster ecology; browser captures are still needed to tune density and natural grouping.
 
 - Ground-cover scatter uses a deterministic 24 m local spacing cell to reduce duplicate grass/shrub placements and overly dense repeated clusters. This is a basic spacing heuristic, not terrain-aware plant collision or full ecological distribution; browser captures must tune it.
+
+- Forest placement now reserves local 64 m clump cells in addition to a coarser 180 m cap, limiting same-patch overplanting while retaining wider tree spacing. This is a deterministic procedural grouping heuristic, not true ecology/plant collision; actual density must be tuned from browser screenshots.
