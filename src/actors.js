@@ -404,16 +404,23 @@ export function createActor(name, accentHex, isBot, scene, assets) {
     // absent or unusable; the GLB remains the active character in either mode.
     const rightHand = bones['Bip01_R_Hand']?.bone || bones['Bip01 R Hand']?.bone || bones['DEF-hand.R']?.bone;
     if (rightHand) {
+      // The low-baseline hand socket is not yet verified for every weapon's
+      // grip and muzzle orientation. Keep the attachment stable and expose
+      // that this does not establish a correctly posed off-hand foregrip.
       weaponMount.position.set(0.045, -0.015, 0.015);
       weaponMount.rotation.set(-0.12, 0, -0.10);
       rightHand.add(weaponMount);
       weaponSocketName = rightHand.name;
       weaponMountBasePosition.copy(weaponMount.position);
+      weaponMount.userData.socketQuality = 'UNVERIFIED_LOW_BASELINE_HAND_ALIGNMENT';
+      weaponMount.userData.offhandGripVerified = false;
     } else {
       weaponMount.position.set(0.22, 1.18, 0.42);
       root.add(weaponMount);
       weaponSocketName = 'procedural-body-mount';
       weaponMountBasePosition.copy(weaponMount.position);
+      weaponMount.userData.socketQuality = 'UNVERIFIED_BLOCKOUT_BODY_MOUNT';
+      weaponMount.userData.offhandGripVerified = false;
     }
 
     if (animationBank?.animations?.length) {
