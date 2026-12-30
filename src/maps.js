@@ -444,6 +444,25 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       makeFracturedRockGeometry(91, 2),
       makeFracturedRockGeometry(177, 1)
     ];
+    // Rock faces use a low-amplitude vertex-color palette variation. This
+    // provides strata/oxide hints at distance but is not an authored geology
+    // texture or a physically layered erosion material.
+    rockGeometries.forEach((geometry, type) => {
+      const positions = geometry.attributes.position;
+      const colors = new Float32Array(positions.count * 3);
+      const base = new THREE.Color(rockMaterials[type].color);
+      const normal = new THREE.Vector3();
+      for (let i = 0; i < positions.count; i++) {
+        normal.fromBufferAttribute(geometry.attributes.normal, i);
+        const heightBand = positions.getY(i) * 0.12;
+        const faceVariation = 0.88 + Math.abs(normal.y) * 0.08 + heightBand + (i % 7) * 0.006;
+        colors[i * 3] = THREE.MathUtils.clamp(base.r * faceVariation, 0, 1);
+        colors[i * 3 + 1] = THREE.MathUtils.clamp(base.g * faceVariation, 0, 1);
+        colors[i * 3 + 2] = THREE.MathUtils.clamp(base.b * faceVariation, 0, 1);
+      }
+      geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      rockMaterials[type].vertexColors = true;
+    });
     const rockInstances = rockGeometries.map((geometry, type) =>
       new THREE.InstancedMesh(geometry, rockMaterials[type], 520)
     );
