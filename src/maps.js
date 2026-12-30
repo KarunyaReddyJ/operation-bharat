@@ -339,8 +339,19 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const wetSandMat = new THREE.MeshStandardMaterial({ color: cityWaterPalette.wet, roughness: 0.98 });
     const dampBankMat = new THREE.MeshStandardMaterial({ color: cityWaterPalette.damp, roughness: 0.94 });
     const dryShoreMat = new THREE.MeshStandardMaterial({ color: cityWaterPalette.dry, roughness: 0.96 });
-    const shorePebbleMat = new THREE.MeshStandardMaterial({ color: 0x756e5c, roughness: 0.98 });
-    const shorePebbles = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), shorePebbleMat, 1600);
+    const shorePebbleMat = new THREE.MeshStandardMaterial({ color: 0x756e5c, roughness: 0.98, vertexColors: true });
+    const shorePebbleGeometry = new THREE.DodecahedronGeometry(1, 0);
+    const shorePebblePositions = shorePebbleGeometry.attributes.position;
+    const shorePebbleColors = new Float32Array(shorePebblePositions.count * 3);
+    const shoreBaseColor = new THREE.Color(shorePebbleMat.color);
+    for (let vertex = 0; vertex < shorePebblePositions.count; vertex++) {
+      const slopeCue = Math.abs(shorePebblePositions.getY(vertex)) * 0.08;
+      const variation = 0.78 + slopeCue + ((vertex * 7) % 11) * 0.016;
+      const color = shoreBaseColor.clone().multiplyScalar(variation);
+      shorePebbleColors.set([color.r, color.g, color.b], vertex * 3);
+    }
+    shorePebbleGeometry.setAttribute('color', new THREE.BufferAttribute(shorePebbleColors, 3));
+    const shorePebbles = new THREE.InstancedMesh(shorePebbleGeometry, shorePebbleMat, 1600);
     const shoreDummy = new THREE.Object3D();
     let shorePebbleCount = 0;
     for (const lake of LAKES) {
