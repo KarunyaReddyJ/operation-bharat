@@ -221,3 +221,5 @@ Procedural actor blockout adds distinct helmet shell, liner padding, visor seal,
 
 Operator fallback: added separate plate/cloth, webbing, pouch, boot, helmet hardware, and strap details/materials; remains primitive low-poly blockout, not realistic character art or a reviewed rig/animation.
 Weapon fallback: added distinct metal/polymer/rubber/wood/rail/muzzle/optic material zones and family-specific small parts; remains procedural fallback and must never be reported as final realistic skin/model. The asset diagnostics continue to expose fallback status.
+
+Forest LOD implementation: separate near/mid/far low-poly canopy instance groups, camera-distance visibility switch, and reduced mid/far crown scale/density. Approximate global camera distance; not per-cell streaming. Tree trunks/branches remain shared procedural mesh group. Visual performance and appearance unverified.
