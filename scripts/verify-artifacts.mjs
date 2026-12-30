@@ -359,3 +359,7 @@ else fail('Shrub vertex color variation is missing.');
 if (brMapSource.includes('grassBladeColors') && brMapSource.includes('geometry.setAttribute(\'color\', new THREE.BufferAttribute(grassBladeColors[variant], 3))')
   && brMapSource.includes('height * 0.28')) pass('Crossed grass blade variants have per-vertex height/tonal color breakup.');
 else fail('Grass blade per-vertex color breakup is missing.');
+
+if (brMapSource.includes('groundCoverNormalCanvas') && brMapSource.includes('material.normalMap = groundCoverNormal')
+  && brMapSource.includes('material.normalScale.set(0.08, 0.08)')) pass('Ground cover grass material has low-strength generated normal detail.');
+else fail('Ground cover normal detail layer is missing.');
