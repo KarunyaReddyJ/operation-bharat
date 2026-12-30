@@ -486,6 +486,9 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const rockInstances = rockGeometries.map((geometry, type) =>
       new THREE.InstancedMesh(geometry, rockMaterials[type], 520)
     );
+    const rockGrassMats = [0x626e4e, 0x707b58, 0x8a8a68].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.98 }));
+    const rockGrass = rockGrassMats.map((mat) => new THREE.InstancedMesh(new THREE.ConeGeometry(0.18, 0.72, 4), mat, 1800));
+    const rockGrassCounts = [0, 0, 0];
     let rockCounts = [0, 0, 0], rockPlaced = 0, rockAttempts = 0;
     const rockDummy = new THREE.Object3D();
     while (rockPlaced < 520 && rockAttempts++ < 4200) {
@@ -500,12 +503,29 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       rockDummy.rotation.set(Math.random() * 0.24, Math.random() * Math.PI * 2, Math.random() * 0.2);
       rockDummy.updateMatrix();
       rockInstances[type].setMatrixAt(instanceIndex, rockDummy.matrix);
+      // Small, sparse tufts collect in cracks and at the foot of outcrops.
+      if (region === 'rocky-plateau' || (region === 'granite-ridge' && size < 3.4)) {
+        for (let tuft = 0; tuft < 3; tuft++) {
+          const grassType = (type + tuft) % rockGrass.length, grassIndex = rockGrassCounts[grassType]++;
+          rockDummy.position.set(x + (Math.random() - 0.5) * size * 1.2, y + 0.06, z + (Math.random() - 0.5) * size * 1.2);
+          rockDummy.scale.set(0.45 + Math.random() * 0.8, 0.45 + Math.random() * 0.75, 0.45 + Math.random() * 0.8);
+          rockDummy.rotation.set((Math.random() - 0.5) * 0.25, Math.random() * 6.28, (Math.random() - 0.5) * 0.2);
+          rockDummy.updateMatrix(); rockGrass[grassType].setMatrixAt(grassIndex, rockDummy.matrix);
+        }
+      }
       solids.push([x - size, y, z - size, x + size, y + size, z + size]);
       rockPlaced++;
     }
     rockInstances.forEach((mesh, type) => {
       mesh.count = rockCounts[type];
       mesh.castShadow = true; mesh.receiveShadow = true;
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.computeBoundingSphere();
+      mapGroup.add(mesh);
+    });
+    rockGrass.forEach((mesh, type) => {
+      mesh.count = rockGrassCounts[type];
+      mesh.castShadow = false; mesh.receiveShadow = true;
       mesh.instanceMatrix.needsUpdate = true;
       mesh.computeBoundingSphere();
       mapGroup.add(mesh);
