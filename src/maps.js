@@ -755,6 +755,9 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       new THREE.InstancedMesh(geometry, rockMaterials[type], 520)
     );
     const rockLodDistance = quality === 'ultra' ? 380 : quality === 'high' ? 300 : 220;
+    const rockCellSize = 36;
+    const rockCells = new Set();
+    const rockCellKey = (x, z) => `${Math.floor(x / rockCellSize)}:${Math.floor(z / rockCellSize)}`;
     const rockGrassMats = [0x626e4e, 0x707b58, 0x8a8a68].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.98 }));
     const rockGrass = rockGrassMats.map((mat) => new THREE.InstancedMesh(new THREE.ConeGeometry(0.18, 0.72, 4), mat, 1800));
     const rockGrassCounts = [0, 0, 0];
@@ -765,8 +768,11 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     while (rockPlaced < 520 && rockAttempts++ < 4200) {
       const x = (rockRandom() - 0.5) * 7800, z = (rockRandom() - 0.5) * 7800;
       const region = terrainRegionAt(x, z, mapKey);
+      const rockCell = rockCellKey(x, z);
+      if (rockCells.has(rockCell)) continue;
       const rockDensity = region === 'granite-ridge' ? 0.82 : region === 'rocky-plateau' ? 0.2 : 0;
       if (rockRandom() > rockDensity || waterAt(x, z, mapKey)) continue;
+      rockCells.add(rockCell);
       const y = terrainHeight(x, z, true, mapKey), size = 1.2 + rockRandom() * 5.8;
       const type = Math.floor(rockRandom() * rockInstances.length), instanceIndex = rockCounts[type]++;
       rockDummy.position.set(x, y + size * 0.24, z);
