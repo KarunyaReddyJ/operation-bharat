@@ -806,6 +806,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const rockShadowBudget = quality === 'ultra' ? 1 : quality === 'high' ? 0.7 : 0.3;
     const rockCellSize = 36;
     const rockClumpBudget = quality === 'ultra' ? 520 : quality === 'high' ? 360 : 220;
+    const rockDensityScale = quality === 'ultra' ? 1 : quality === 'high' ? 0.78 : 0.55;
     const rockAttemptBudget = rockClumpBudget * 8;
     const rockWindSeed = (mapKey.length * 0x51f15e + 0x27d4eb2d) >>> 0;
     const rockWindPhase = (rockWindSeed % 6283) / 1000;
@@ -836,7 +837,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       const rockCell = rockCellKey(x, z);
       if (rockCells.has(rockCell)) continue;
       const rockDensity = region === 'granite-ridge' ? 0.82 : region === 'rocky-plateau' ? 0.2 : 0;
-      if (rockRandom() > rockDensity || waterAt(x, z, mapKey)) continue;
+      if (rockRandom() > rockDensity * rockDensityScale || waterAt(x, z, mapKey)) continue;
       rockCells.add(rockCell);
       const y = terrainHeight(x, z, true, mapKey), size = 1.2 + rockRandom() * 5.8;
       const type = Math.floor(rockRandom() * rockInstances.length), instanceIndex = rockCounts[type]++;
