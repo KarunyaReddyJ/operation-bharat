@@ -274,3 +274,10 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Building status now reports exterior and interior quality separately: imported exterior bases remain unverified pending close visual review; generated interiors are explicitly procedural/unverified. This is a compliance-status clarification and does not add new authored architecture assets.
 
 - The procedural fallback helmet now separates shell, liner padding, visor seal, and edge trim into distinct materials/geometries. This improves blockout readability only; it does not meet the required face/neck/finger anatomy or replace the low-baseline operator model.
+
+
+## Character and weapon blockout detail pass 01
+
+- Procedural operator blockout now separates cloth plate panels, MOLLE-like webbing strips, pouches, boot soles/laces, helmet hardware, and straps into additional material zones. It remains low-poly primitive geometry; no claim of realistic human anatomy, face, skin, cloth simulation, authored rig, or motion-captured animation.
+- Weapon fallback geometry now separates metal, polymer, rubber, wood, rail, muzzle, and optic materials and adds family-specific sight, muzzle, rail, stock, and grip details. This is a more readable procedural blockout, not a final realistic weapon skin or verified authored model replacement. Existing diagnostics continue to label fallback as UNVERIFIED.
+- The artifact verifier now checks for the new gear and weapon material zones, while visual quality remains UNVERIFIED pending browser captures and first-person review.
