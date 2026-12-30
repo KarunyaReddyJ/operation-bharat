@@ -579,8 +579,11 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     groundCoverNormal.wrapS = groundCoverNormal.wrapT = THREE.RepeatWrapping;
     grassMats.forEach((material) => { material.normalMap = groundCoverNormal; material.normalScale.set(0.08, 0.08); });
     const detailCount = quality === 'ultra' ? 18000 : quality === 'high' ? 11000 : 6000;
+    const groundCellSize = 24;
+    const groundCells = new Set();
     let groundSeed = (mapKey.length * 0x85ebca6b + 0x1f123bb5) >>> 0;
     const groundRandom = () => ((groundSeed = (1664525 * groundSeed + 1013904223) >>> 0) / 4294967296);
+    const groundCellKey = (x, z) => `${Math.floor(x / groundCellSize)}:${Math.floor(z / groundCellSize)}`;
     const shrubGeometry = new THREE.IcosahedronGeometry(1, 0);
     const shrubPositions = shrubGeometry.attributes.position;
     const shrubColors = new Float32Array(shrubPositions.count * 3);
@@ -632,12 +635,15 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       // uniformly across roads, water, rock crests, and city hardscape.
       if (Math.abs(x) < 9 || Math.abs(z) < 9) continue;
       const region = terrainRegionAt(x, z, mapKey);
+      const cellKey = groundCellKey(x, z);
+      if (groundCells.has(cellKey)) continue;
       const detailDensity = ({
         'granite-ridge': 0.24, 'rocky-plateau': 0.48, 'scrub-thicket': 0.92,
         'cultivated-plain': 0.34, 'river-basin': 0.62, 'lake-margin': 0.74,
         'urban': 0.08, 'old-city': 0.06, 'industrial': 0.05
       })[region] ?? 0.28;
       if (groundRandom() > detailDensity || waterAt(x, z, mapKey)) continue;
+      groundCells.add(cellKey);
       const y = terrainHeight(x, z, true, mapKey);
       const scale = (region === 'granite-ridge' ? 0.22 : 0.35) + groundRandom() * 0.6;
       dummy.position.set(x, y + 0.25 * scale, z);
