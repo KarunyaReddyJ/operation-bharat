@@ -379,6 +379,21 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     // Use asymmetric multi-lobe crowns, varied crown rotations, and separate
     // trunk/branch instances to break the old identical sphere-cluster look.
     const leafMats = [0x376b3a, 0x467a43, 0x587d3c, 0x6c8050].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.94 }));
+    const leafNormalCanvas = document.createElement('canvas');
+    leafNormalCanvas.width = 64; leafNormalCanvas.height = 64;
+    const leafNormalCtx = leafNormalCanvas.getContext('2d');
+    leafNormalCtx.fillStyle = '#8080ff'; leafNormalCtx.fillRect(0, 0, 64, 64);
+    leafNormalCtx.strokeStyle = '#8c8cff'; leafNormalCtx.lineWidth = 1;
+    for (let leafRow = 0; leafRow < 8; leafRow++) {
+      for (let leafCol = 0; leafCol < 8; leafCol++) {
+        leafNormalCtx.beginPath(); leafNormalCtx.moveTo(leafCol * 8 + 1, leafRow * 8 + 1);
+        leafNormalCtx.lineTo(leafCol * 8 + 6, leafRow * 8 + 6); leafNormalCtx.stroke();
+      }
+    }
+    const leafNormal = new THREE.CanvasTexture(leafNormalCanvas);
+    leafNormal.colorSpace = THREE.NoColorSpace;
+    leafNormal.wrapS = leafNormal.wrapT = THREE.RepeatWrapping;
+    leafMats.forEach((material) => { material.normalMap = leafNormal; material.normalScale.set(0.12, 0.12); });
     const trunkMat = new THREE.MeshStandardMaterial({ color: 0x60472f, roughness: 0.95 });
     const treeCount = quality === 'ultra' ? 5600 : quality === 'high' ? 3600 : 2200;
     // Deterministic world scatter makes map reviews and screenshot comparisons
