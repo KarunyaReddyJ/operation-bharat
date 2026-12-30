@@ -53,3 +53,5 @@ Lake meshes have a low-amplitude generated ripple normal for highlight breakup. 
 Procedural boulder meshes have subtle vertex-color face breakup for mineral/strata cues. No authored geology texture or close-range rock material pass yet.
 
 Generated exterior shells have added drainage/downspout, expansion-course, window sill drip-cap, and plaster-weathering detail. Visual overlap and material response remain unverified; this is not a final authored architecture pack.
+
+Battle Royale grass uses crossed tapered low-poly blade geometry instanced by material instead of cone-only blades. It remains procedural far-field cover, not authored foliage or a high-detail grass material pack.
