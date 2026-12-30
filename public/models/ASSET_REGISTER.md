@@ -125,3 +125,5 @@ Downspout bases have drain elbow and splash pad detail. Procedural addition; act
 Forest placement reserves deterministic coarse 180 m cells to limit excessive overlapping tree clumps. Density and natural grouping still need visual review; this is not a true foliage ecology/collision system.
 
 Ground cover uses deterministic 24 m spacing cells to limit repeated local clumps; true terrain/plant ecology and visual density remain unverified.
+
+Forest placement reserves local 64 m clump cells and coarse 180 m cells to limit duplicate/overlapping tree patches. Density and natural forest grouping remain unverified.
