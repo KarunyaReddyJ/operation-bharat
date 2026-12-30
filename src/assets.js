@@ -67,6 +67,7 @@ export class AssetManager {
       const cached = this.modelCache.get(path);
       if (!cached) return null;
       const model = cloneSkinnedModel(cached.model);
+      model.traverse((obj) => { if (obj.isMesh) obj.userData.sharedAssetResources = true; });
       model.scale.setScalar(scale);
       return { model, animations: cached.animations };
     }
@@ -115,6 +116,7 @@ export class AssetManager {
     const cached = await pending;
     if (!cached) return null;
     const model = cloneSkinnedModel(cached.model);
+    model.traverse((obj) => { if (obj.isMesh) obj.userData.sharedAssetResources = true; });
     model.scale.setScalar(scale);
     return { model, animations: cached.animations };
   }
