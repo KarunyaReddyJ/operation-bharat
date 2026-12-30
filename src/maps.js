@@ -535,6 +535,11 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       new THREE.InstancedMesh(leafColorGeometry(new THREE.IcosahedronGeometry(1, 1), 2), leafMats[2], treeCount * 2),
       new THREE.InstancedMesh(leafColorGeometry(new THREE.DodecahedronGeometry(1, 1), 3), leafMats[3], treeCount * 2)
     ];
+    trees.forEach((mesh) => {
+      mesh.userData.geometryQuality = 'procedural-low-poly-canopy';
+      mesh.userData.nearHeroAsset = false;
+      mesh.userData.visualStatus = 'UNVERIFIED_PROCEDURAL_FOLIAGE';
+    });
     const canopyWindSeed = (mapKey.length * 0x27d4eb2d + 0x165667b1) >>> 0;
     const canopyWindPhase = (canopyWindSeed % 6283) / 1000;
     const trunks = new THREE.InstancedMesh(barkGeometry, trunkMat, treeCount);
