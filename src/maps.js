@@ -584,6 +584,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     grassMats.forEach((material) => { material.normalMap = groundCoverNormal; material.normalScale.set(0.08, 0.08); });
     const detailCount = quality === 'ultra' ? 18000 : quality === 'high' ? 11000 : 6000;
     const groundScatterAttempts = detailCount * 2;
+    let grassBladePlaced = 0;
     const groundCellSize = 24;
     const groundCells = new Set();
     let groundSeed = (mapKey.length * 0x85ebca6b + 0x1f123bb5) >>> 0;
@@ -634,7 +635,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     });
     const grassCounts = [0, 0, 0];
     let shrubCount = 0;
-    for (let i = 0; i < groundScatterAttempts && grassCounts.reduce((sum, count) => sum + count, 0) < detailCount * 3; i++) {
+    for (let i = 0; i < groundScatterAttempts && grassBladePlaced < detailCount * 3; i++) {
       const x = (groundRandom() - 0.5) * 7900, z = (groundRandom() - 0.5) * 7900;
       // Leave room around avenues and distribute ground cover by biome, not
       // uniformly across roads, water, rock crests, and city hardscape.
@@ -657,6 +658,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       dummy.updateMatrix();
       for (let blade = 0; blade < 3; blade++) {
         const grassType = (i + blade) % grass.length, grassIndex = grassCounts[grassType]++;
+        grassBladePlaced++;
         dummy.position.set(x + (blade - 1) * 0.14 * scale, y + 0.25 * scale, z + (blade % 2 ? 0.11 : -0.11) * scale);
         dummy.scale.set(scale * (0.5 + groundRandom() * 0.55), scale * (0.7 + groundRandom() * 0.6), scale * (0.5 + groundRandom() * 0.55));
         dummy.rotation.y = groundRandom() * 6.28;
