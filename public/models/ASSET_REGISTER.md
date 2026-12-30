@@ -177,3 +177,5 @@ Rock scatter density scales by graphics quality (Ultra 100%, High 78%, Medium 55
 Grass/shrub scatter density scales by quality (Ultra 100%, High 78%, Medium 55%); visual density and performance have not been measured.
 
 Ground cover declares intended near/mid/far representation and distances, but no actual mesh/material LOD switch is implemented.
+
+Rock batches declare intended near/mid/far representation and distances; no actual rock LOD asset switching is active.
