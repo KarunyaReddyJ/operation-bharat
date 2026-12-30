@@ -300,8 +300,10 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const waterVertexCount = 1 + waterRings * waterSegments;
     const waterGridPositions = new Float32Array(waterVertexCount * 3);
     const waterGridColors = new Float32Array(waterVertexCount * 3);
+    const waterGridUvs = new Float32Array(waterVertexCount * 2);
     const setWaterVertex = (index, x, z) => {
       waterGridPositions.set([x, 0, z], index * 3);
+      waterGridUvs.set([(x + 1) * 0.5, (z + 1) * 0.5], index * 2);
       const blend = THREE.MathUtils.smoothstep(Math.hypot(x, z), 0.05, 0.92);
       const color = shallowColor.clone().lerp(deepColor, blend);
       waterGridColors.set([color.r, color.g, color.b], index * 3);
@@ -325,6 +327,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const waterLayerGeometry = new THREE.BufferGeometry();
     waterLayerGeometry.setAttribute('position', new THREE.BufferAttribute(waterGridPositions, 3));
     waterLayerGeometry.setAttribute('color', new THREE.BufferAttribute(waterGridColors, 3));
+    waterLayerGeometry.setAttribute('uv', new THREE.BufferAttribute(waterGridUvs, 2));
     waterLayerGeometry.setIndex(waterIndex);
     waterLayerGeometry.computeVertexNormals();
     waterMat.vertexColors = true;
