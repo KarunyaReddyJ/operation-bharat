@@ -225,3 +225,8 @@ Weapon fallback: added distinct metal/polymer/rubber/wood/rail/muzzle/optic mate
 Forest LOD implementation: separate near/mid/far low-poly canopy instance groups, camera-distance visibility switch, and reduced mid/far crown scale/density. Approximate global camera distance; not per-cell streaming. Tree trunks/branches remain shared procedural mesh group. Visual performance and appearance unverified.
 
 Rock LOD: separate near/mid/far instanced boulder groups, reduced density/scale with distance, camera-driven visibility controller. Global camera distance approximation; procedural geometry remains unverified and not close-range hero asset.
+
+
+## Weapon visual pass 01 note
+
+Procedural fallback weapons now have differentiated secondary details for each family. They remain blockout meshes; no final authored models, validated 4-skin material sets, source/license records, or hand/ADS alignment acceptance is claimed.
