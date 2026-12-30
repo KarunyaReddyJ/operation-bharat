@@ -155,3 +155,5 @@ Procedural crown and crossed grass planes render double-sided to reduce camera-f
 Ground cover carries shared wind parameters for a future shader pass; no actual grass vertex deformation or animation is active.
 
 Ground-cover geometry includes explicit local bounds and uses instanced frustum culling. Verify foliage does not pop at camera edges in browser.
+
+Instanced tree crowns, trunks, and branches compute bounds and enable frustum culling; browser view-edge/shadow popping needs review.
