@@ -42,3 +42,6 @@ Lake water and three shoreline color bands now have city-specific palette values
 
 
 Character blockout now separates gear materials and small procedural details. The Rocketbox low operator remains UNVERIFIED as final human art; weapon hand socket and offhand grip are explicitly unverified, with no authored armed clip family or close-range human/face/finger detail pass.
+
+
+Weapon skin tracking lists Indian service, arid, urban-night, and ceremonial target material zones in code. These are not yet implemented authored skin sets; status is `UNVERIFIED_MATERIAL_BLOCKOUT` and weapon art remains open pending model/socket and material review.
