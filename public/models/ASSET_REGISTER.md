@@ -55,3 +55,5 @@ Procedural boulder meshes have subtle vertex-color face breakup for mineral/stra
 Generated exterior shells have added drainage/downspout, expansion-course, window sill drip-cap, and plaster-weathering detail. Visual overlap and material response remain unverified; this is not a final authored architecture pack.
 
 Battle Royale grass uses crossed tapered low-poly blade geometry instanced by material instead of cone-only blades. It remains procedural far-field cover, not authored foliage or a high-detail grass material pack.
+
+Ground-cover scatter now uses clustered crossed-blade instances and sets actual visible counts to the number placed rather than full allocated budgets. This is a procedural low-poly system and still lacks authored grass/leaf texture assets, wind animation, and visual LOD review.
