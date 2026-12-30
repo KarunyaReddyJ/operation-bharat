@@ -381,6 +381,10 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const leafMats = [0x376b3a, 0x467a43, 0x587d3c, 0x6c8050].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.94 }));
     const trunkMat = new THREE.MeshStandardMaterial({ color: 0x60472f, roughness: 0.95 });
     const treeCount = quality === 'ultra' ? 5600 : quality === 'high' ? 3600 : 2200;
+    // Deterministic world scatter makes map reviews and screenshot comparisons
+    // repeatable; city/map key seeds placement rather than using forestRandom().
+    let forestSeed = (mapKey.length * 0x9e3779b1 + 0x51f15e) >>> 0;
+    const forestRandom = () => ((forestSeed = (1664525 * forestSeed + 1013904223) >>> 0) / 4294967296);
     const trees = [
       new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), leafMats[0], treeCount),
       new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 1), leafMats[1], treeCount),
@@ -393,7 +397,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const dummy = new THREE.Object3D();
     let treeIndex = 0;
     for (let i = 0; i < treeCount; i++) {
-      const x = (Math.random() - 0.5) * 7900, z = (Math.random() - 0.5) * 7900;
+      const x = (forestRandom() - 0.5) * 7900, z = (forestRandom() - 0.5) * 7900;
       if (Math.hypot(x, z) < 180) continue;
       const region = terrainRegionAt(x, z, mapKey);
       const density = ({
@@ -401,13 +405,13 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
         'cultivated-plain': 0.28, 'river-basin': 0.42, 'lake-margin': 0.62,
         urban: 0.08, 'old-city': 0.06, industrial: 0.06
       })[region] ?? 0.2;
-      if (Math.random() > density || waterAt(x, z, mapKey)) continue;
+      if (forestRandom() > density || waterAt(x, z, mapKey)) continue;
       const y = terrainHeight(x, z, true, mapKey);
-      const scale = (region === 'granite-ridge' ? 0.48 : 0.7) + Math.random() * (region === 'granite-ridge' ? 0.55 : 0.8);
+      const scale = (region === 'granite-ridge' ? 0.48 : 0.7) + forestRandom() * (region === 'granite-ridge' ? 0.55 : 0.8);
       const species = region === 'lake-margin' || region === 'river-basin'
-        ? (Math.random() < 0.72 ? 'broadleaf' : 'palm')
+        ? (forestRandom() < 0.72 ? 'broadleaf' : 'palm')
         : region === 'cultivated-plain' || region === 'scrub-thicket'
-          ? (Math.random() < 0.58 ? 'broadleaf' : 'dry-canopy')
+          ? (forestRandom() < 0.58 ? 'broadleaf' : 'dry-canopy')
           : region === 'granite-ridge' ? 'dry-canopy' : 'urban-tree';
       const crownSpec = [
         { dx: 0, dy: 6.2, dz: 0, sx: 2.5, sy: 2.25, sz: 2.4, family: 0 },
@@ -425,10 +429,10 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
         const crownZ = palmLike ? z + Math.cos(lobe * 2.1) * 0.65 * scale : z + spec.dz * scale;
         dummy.position.set(crownX, y + crownY * scale, crownZ);
         dummy.scale.set(spec.sx * scale * lobeScale, spec.sy * scale * (palmLike ? 0.48 : dryCanopy ? 0.76 : 1), spec.sz * scale * lobeScale);
-        dummy.rotation.set(palmLike ? (lobe - 2) * 0.24 : (Math.random() - 0.5) * 0.22, Math.random() * 6.28, palmLike ? (lobe - 2) * 0.22 : (Math.random() - 0.5) * 0.24);
+        dummy.rotation.set(palmLike ? (lobe - 2) * 0.24 : (forestRandom() - 0.5) * 0.22, forestRandom() * 6.28, palmLike ? (lobe - 2) * 0.22 : (forestRandom() - 0.5) * 0.24);
         dummy.updateMatrix(); trees[family].setMatrixAt(index, dummy.matrix);
       }
-      dummy.position.set(x, y + 1.75 * scale, z); dummy.scale.set(scale, scale, scale); dummy.rotation.set(0, Math.random() * 6.28, 0); dummy.updateMatrix(); trunks.setMatrixAt(treeIndex, dummy.matrix);
+      dummy.position.set(x, y + 1.75 * scale, z); dummy.scale.set(scale, scale, scale); dummy.rotation.set(0, forestRandom() * 6.28, 0); dummy.updateMatrix(); trunks.setMatrixAt(treeIndex, dummy.matrix);
       for (const [branchIndex, side] of [-1, 1].entries()) {
         dummy.position.set(x + side * 0.62 * scale, y + 3.3 * scale, z);
         dummy.scale.setScalar(scale); dummy.rotation.set(0, 0, side * 0.55);
