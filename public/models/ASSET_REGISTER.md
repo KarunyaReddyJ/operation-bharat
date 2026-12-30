@@ -159,3 +159,5 @@ Ground-cover geometry includes explicit local bounds and uses instanced frustum 
 Instanced tree crowns, trunks, and branches compute bounds and enable frustum culling; browser view-edge/shadow popping needs review.
 
 Rock and rocky ground-cover instance batches compute bounds and enable frustum culling; view-edge/shadow pop behavior still needs browser review.
+
+Dense tree crown and branch shadows are disabled on Medium and enabled on High/Ultra. This quality/performance tradeoff needs lighting and contact-shadow review in browser.
