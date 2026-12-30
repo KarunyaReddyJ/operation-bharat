@@ -292,3 +292,7 @@ else fail('Rock geometry displacement or face-color breakup is missing.');
 if (buildingDetailSource.includes('downspout') && buildingDetailSource.includes('expansion seams')
   && buildingDetailSource.includes('Window sill drip caps') && buildingDetailSource.includes('plasterWear')) pass('Building exterior shell adds drainage, expansion course, weathering trim, and window drip caps.');
 else fail('Building exterior architectural detail layer is incomplete.');
+
+if (brMapSource.includes('const grassBlade = new THREE.BufferGeometry()') && brMapSource.includes('grassBlade.computeVertexNormals()')
+  && brMapSource.includes('new THREE.InstancedMesh(grassBlade, mat, detailCount)')) pass('Ground cover uses crossed tapered blade geometry rather than cone-only grass.');
+else fail('Crossed blade grass geometry is missing.');
