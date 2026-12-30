@@ -35,7 +35,8 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 
 - Battle Royale ground now samples the active city and terrainRegionAt for each terrain vertex, applying distinct Hyderabad Deccan, Mumbai coastal, Bengaluru plateau/garden, and Delhi ridge/plain palettes over the existing Poly Haven PBR micro-surface. A stable low-frequency modulation breaks large flat tint regions. Runtime metadata explicitly states this is a procedural color-mask layer, not authored per-biome PBR texture blending.
 - Tree and ground-cover scatter now use region-specific density gates and reject sampled water. Scrub and lake margins are greener/denser; exposed granite, cultivated land, and urban/industrial terrain are more open. Ground cover scales are smaller on ridge zones.
-- scripts/verify-artifacts.mjs checks all four city palettes, terrain-region color application, biome density gating, and water exclusion.
+- Rock scatter now uses three instanced silhouette families (dodecahedron, subdivided icosahedron, octahedron) with restrained material variation. Placement is limited to granite ridge/rocky plateau masks and excludes water; collision bounds remain separately registered. This reduces per-rock draw calls compared with the previous 520 individual meshes, but these are still procedural low-poly rock forms, not authored fractured geology.
+- scripts/verify-artifacts.mjs checks all four city palettes, terrain-region color application, biome density gating, water exclusion, and instanced rocky-biome scatter.
 - Scope is an honest visual step, not a realism pass: shared aerial PBR maps remain the micro-detail source; foliage is still procedural clustered-sphere canopy plus low-poly shrub/grass/rock; no authored tree pack, near-field fractured rock meshes, shoreline wet-silt PBR transition, or high-quality operator replacement shipped in this increment. Visual fidelity remains UNVERIFIED pending browser captures.
 
 ## Remaining review items
