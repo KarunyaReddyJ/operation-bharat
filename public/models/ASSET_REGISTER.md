@@ -61,3 +61,5 @@ Ground-cover scatter now uses clustered crossed-blade instances and sets actual 
 Battle Royale road ribbons add gravel shoulder, compacted base, and paved center bands in generated geometry. Road surfaces remain procedural planar ribbons, with terrain contact, road markings, close material fidelity, and bridge transitions still needing runtime review.
 
 Rocky plateau and smaller ridge outcrops receive sparse low-poly instanced grass tufts to soften rock-to-ground transitions. This is procedural set dressing; close-range placement and visual fidelity are unverified.
+
+Lake banks include sparse low-poly pebble/gravel instancing near the shore band. The placement is procedural and not coupled to authored shoreline geology or erosion geometry; floating/overlap remains visually unverified.
