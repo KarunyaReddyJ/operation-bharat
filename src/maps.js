@@ -383,7 +383,8 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       shorePebbleColors.set([color.r, color.g, color.b], vertex * 3);
     }
     shorePebbleGeometry.setAttribute('color', new THREE.BufferAttribute(shorePebbleColors, 3));
-    const shorePebbles = new THREE.InstancedMesh(shorePebbleGeometry, shorePebbleMat, 1600);
+    const shorePebbleBudget = quality === 'ultra' ? 1600 : quality === 'high' ? 1000 : 600;
+    const shorePebbles = new THREE.InstancedMesh(shorePebbleGeometry, shorePebbleMat, shorePebbleBudget);
     const shorePebbleLodDistance = quality === 'ultra' ? 180 : quality === 'high' ? 140 : 100;
     const shoreDummy = new THREE.Object3D();
     let shorePebbleCount = 0;
@@ -401,7 +402,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       water.rotation.x = -Math.PI / 2; water.position.set(lake.x, lake.level - 0.025, lake.z); water.receiveShadow = true; mapGroup.add(water);
       // Pebbles and gravel are concentrated at the wet edge, not scattered
       // uniformly through the lake or across all terrain regions.
-      for (let i = 0; i < 400; i++) {
+      for (let i = 0; i < Math.min(400, Math.floor(shorePebbleBudget / LAKES.length)); i++) {
         const angle = Math.random() * Math.PI * 2;
         const radius = lake.radius * (0.98 + Math.random() * 0.17);
         const px = lake.x + Math.cos(angle) * radius, pz = lake.z + Math.sin(angle) * radius;
