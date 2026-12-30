@@ -261,13 +261,24 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       visualQuality: 'procedural region tint pass; requires in-engine review; not final photoreal terrain'
     };
     mapGroup.add(land);
-    const waterMat = new THREE.MeshPhysicalMaterial({ color: 0x4a9bb0, roughness: 0.13, metalness: 0.08, clearcoat: 0.9, clearcoatRoughness: 0.12, transparent: true, opacity: 0.86 });
-    const shoreMat = new THREE.MeshStandardMaterial({ color: 0x9e9470, roughness: 0.96 });
+    // Physically restrained water with a three-band shore transition. The shore is
+    // a visual bank layer (not a substitute for the terrain's hydrology query).
+    const waterMat = new THREE.MeshPhysicalMaterial({ color: 0x3f8795, roughness: 0.22, metalness: 0.04, clearcoat: 0.7, clearcoatRoughness: 0.2 });
+    const wetSandMat = new THREE.MeshStandardMaterial({ color: 0x625b48, roughness: 0.98 });
+    const dampBankMat = new THREE.MeshStandardMaterial({ color: 0x81765d, roughness: 0.94 });
+    const dryShoreMat = new THREE.MeshStandardMaterial({ color: 0x9b916f, roughness: 0.96 });
     for (const lake of LAKES) {
-      const shore = new THREE.Mesh(new THREE.RingGeometry(lake.radius * 0.92, lake.radius * 1.35, 64), shoreMat);
-      shore.rotation.x = -Math.PI / 2; shore.position.set(lake.x, lake.level - 0.12, lake.z); shore.receiveShadow = true; mapGroup.add(shore);
-      const water = new THREE.Mesh(new THREE.CircleGeometry(lake.radius, 64), waterMat);
-      water.rotation.x = -Math.PI / 2; water.position.set(lake.x, lake.level, lake.z); water.receiveShadow = true; mapGroup.add(water);
+      const bankBands = [
+        { inner: 0.90, outer: 1.04, material: wetSandMat, y: lake.level - 0.16 },
+        { inner: 1.04, outer: 1.19, material: dampBankMat, y: lake.level - 0.11 },
+        { inner: 1.19, outer: 1.36, material: dryShoreMat, y: lake.level - 0.07 }
+      ];
+      for (const band of bankBands) {
+        const shore = new THREE.Mesh(new THREE.RingGeometry(lake.radius * band.inner, lake.radius * band.outer, 96), band.material);
+        shore.rotation.x = -Math.PI / 2; shore.position.set(lake.x, band.y, lake.z); shore.receiveShadow = true; mapGroup.add(shore);
+      }
+      const water = new THREE.Mesh(new THREE.CircleGeometry(lake.radius * 0.99, 96), waterMat);
+      water.rotation.x = -Math.PI / 2; water.position.set(lake.x, lake.level - 0.025, lake.z); water.receiveShadow = true; mapGroup.add(water);
     }
     const leafMats = [0x376b3a, 0x467a43, 0x587d3c].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.94 }));
     const trunkMat = new THREE.MeshStandardMaterial({ color: 0x60472f, roughness: 0.95 });
