@@ -339,3 +339,7 @@ else fail('Graphics-quality shadow tuning or map-scale depth range is missing.')
 if (brMapSource.includes('leafNormalCanvas') && brMapSource.includes('material.normalMap = leafNormal')
   && brMapSource.includes('material.normalScale.set(0.12, 0.12)')) pass('Instanced canopy materials include a low-strength foliage surface normal detail layer.');
 else fail('Foliage normal detail material layer is missing.');
+
+if (brMapSource.includes('leafColorGeometry') && brMapSource.includes('leafMats[variant].color.getHex()')
+  && brMapSource.includes('new THREE.InstancedMesh(leafColorGeometry')) pass('Canopy crown geometry carries per-vertex color variation across the instanced material variants.');
+else fail('Canopy crown vertex color breakup is missing.');
