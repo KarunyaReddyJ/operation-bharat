@@ -56,3 +56,8 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Add or replace visible art with authorized authored models when available; inspect actual model orientation, scale, rig, materials, and clips before wiring it.
 - Do not claim hyperrealism or a visual pass from filenames or a successful build. Mark runtime visual claims `UNVERIFIED` when no browser evidence exists.
 - After each fix, cite the source path and explain the behavior that changed. Run only checks needed to verify the requested changes.
+
+
+## Visual world pass 02 — bank material transition
+
+- Battle Royale lakes now use three separately roughness-calibrated annular bank bands (dark wet margin, damp earth, dry mineral shore) and a lower, less mirror-like water surface. This is an authored visual transition approximation around the existing gameplay lake circles; it does not add real shoreline geometry, depth-dependent shader blending, OSM riverbank materials, or photoreal water. Runtime seam and waterline review remain required.
