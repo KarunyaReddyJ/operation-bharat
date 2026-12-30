@@ -138,3 +138,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Ground-cover clump geometry now has four crossed tapered blade planes rather than two, with seeded placement and compact instanced counts. This helps volume at a distance but remains low-poly procedural grass and has not been judged at close range.
 
 - Shrub instances now use vertex-color tonal breakup based on height and stable vertex pattern, reducing the uniform single-color low-poly appearance. This remains a procedural shrub mesh and does not replace authored branch/leaf geometry or a foliage material atlas.
+
+- Crossed grass blades now have per-vertex height/tonal variation across material variants, helping the clumps read less like uniform flat green triangles. This remains generated low-poly grass, not a texture/alpha-card or authored plant asset pipeline.
