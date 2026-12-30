@@ -610,3 +610,8 @@ else fail('Dedicated deterministic canopy profile seed is missing.');
 if (brMapSource.includes('rockGeometrySeed') && brMapSource.includes('makeFracturedRockGeometry(21 + rockGeometrySeed')
   pass('Procedural fractured rock geometry variation is map-seeded for repeatable visual captures.');
 else fail('Map-seeded fractured rock geometry is missing.');
+
+if (brMapSource.includes('shorePebbleRandom') && brMapSource.includes('shorePebbleSeed')
+  && !brMapSource.slice(brMapSource.indexOf('const shorePebbleSeed'), brMapSource.indexOf('const leafMats')).includes('Math.random()'))
+  pass('Shoreline pebble/gravel placement uses a dedicated map-key deterministic seed stream.');
+else fail('Deterministic shoreline pebble scatter seed is missing.');
