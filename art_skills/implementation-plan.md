@@ -128,3 +128,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Battle Royale forest, grass/shrub, and rock scatter now use separate deterministic map-key seeded random streams. This makes world visuals reproducible for browser screenshots and regression comparisons rather than changing every launch. Building placement and other non-BR procedural systems may still need seed audits.
 
 - Road asphalt, compacted base, and gravel shoulder tones now vary by city in addition to the terrain and lake palette. This gives Mumbai coastal roads, Bengaluru plateau routes, Deccan and Delhi dry roads distinct authored color identities while remaining procedural flat ribbon geometry.
+
+- Directional shadow radius, normal bias, bias, and camera far plane now respond to graphics preset and 8 km map scale. This is a configuration pass only; cascade shadows, actual contact/foliage shadow captures, acne/peter-panning, and low-device performance remain unverified.
