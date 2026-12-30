@@ -315,6 +315,11 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       if (Math.random() > density || waterAt(x, z, mapKey)) continue;
       const y = terrainHeight(x, z, true, mapKey);
       const scale = (region === 'granite-ridge' ? 0.48 : 0.7) + Math.random() * (region === 'granite-ridge' ? 0.55 : 0.8);
+      const species = region === 'lake-margin' || region === 'river-basin'
+        ? (Math.random() < 0.72 ? 'broadleaf' : 'palm')
+        : region === 'cultivated-plain' || region === 'scrub-thicket'
+          ? (Math.random() < 0.58 ? 'broadleaf' : 'dry-canopy')
+          : region === 'granite-ridge' ? 'dry-canopy' : 'urban-tree';
       const crownSpec = [
         { dx: 0, dy: 6.2, dz: 0, sx: 2.5, sy: 2.25, sz: 2.4, family: 0 },
         { dx: -1.1, dy: 7.65, dz: 0.35, sx: 1.65, sy: 1.6, sz: 1.7, family: 1 },
@@ -323,9 +328,15 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       ];
       for (const [lobe, spec] of crownSpec.entries()) {
         const family = spec.family, index = counts[family]++;
-        dummy.position.set(x + spec.dx * scale, y + spec.dy * scale, z + spec.dz * scale);
-        dummy.scale.set(spec.sx * scale, spec.sy * scale, spec.sz * scale);
-        dummy.rotation.set((Math.random() - 0.5) * 0.22, Math.random() * 6.28, (Math.random() - 0.5) * 0.24);
+        const palmLike = species === 'palm' && lobe > 0;
+        const dryCanopy = species === 'dry-canopy';
+        const lobeScale = palmLike ? 0.52 : dryCanopy ? 0.78 : 1;
+        const crownY = palmLike ? 9.2 + lobe * 0.15 : dryCanopy ? 5.6 + lobe * 0.7 : spec.dy;
+        const crownX = palmLike ? x + Math.sin(lobe * 2.1) * 0.65 * scale : x + spec.dx * scale;
+        const crownZ = palmLike ? z + Math.cos(lobe * 2.1) * 0.65 * scale : z + spec.dz * scale;
+        dummy.position.set(crownX, y + crownY * scale, crownZ);
+        dummy.scale.set(spec.sx * scale * lobeScale, spec.sy * scale * (palmLike ? 0.48 : dryCanopy ? 0.76 : 1), spec.sz * scale * lobeScale);
+        dummy.rotation.set(palmLike ? (lobe - 2) * 0.24 : (Math.random() - 0.5) * 0.22, Math.random() * 6.28, palmLike ? (lobe - 2) * 0.22 : (Math.random() - 0.5) * 0.24);
         dummy.updateMatrix(); trees[family].setMatrixAt(index, dummy.matrix);
       }
       dummy.position.set(x, y + 1.75 * scale, z); dummy.scale.set(scale, scale, scale); dummy.rotation.set(0, Math.random() * 6.28, 0); dummy.updateMatrix(); trunks.setMatrixAt(treeIndex, dummy.matrix);
