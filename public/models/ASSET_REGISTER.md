@@ -149,3 +149,5 @@ Procedural tree branches use vertex-color tonal variation; no authored branch/ro
 Ground cover has deterministic wind phase and city-specific intended amplitude/speed metadata; actual blade wind animation is not wired yet.
 
 Rock scatter metadata includes a deterministic low wind phase/amplitude hint for future attached vegetation effects; the rock meshes themselves remain static.
+
+Procedural crown and crossed grass planes render double-sided to reduce camera-facing culling artifacts. This is not authored volumetric foliage; overdraw and shadows remain unprofiled.
