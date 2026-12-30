@@ -223,3 +223,5 @@ Operator fallback: added separate plate/cloth, webbing, pouch, boot, helmet hard
 Weapon fallback: added distinct metal/polymer/rubber/wood/rail/muzzle/optic material zones and family-specific small parts; remains procedural fallback and must never be reported as final realistic skin/model. The asset diagnostics continue to expose fallback status.
 
 Forest LOD implementation: separate near/mid/far low-poly canopy instance groups, camera-distance visibility switch, and reduced mid/far crown scale/density. Approximate global camera distance; not per-cell streaming. Tree trunks/branches remain shared procedural mesh group. Visual performance and appearance unverified.
+
+Rock LOD: separate near/mid/far instanced boulder groups, reduced density/scale with distance, camera-driven visibility controller. Global camera distance approximation; procedural geometry remains unverified and not close-range hero asset.
