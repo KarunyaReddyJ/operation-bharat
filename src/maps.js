@@ -474,6 +474,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     }
     barkGeometry.setAttribute('color', new THREE.BufferAttribute(barkColors, 3));
     const treeCount = quality === 'ultra' ? 5600 : quality === 'high' ? 3600 : 2200;
+    const treeScatterAttempts = treeCount * 4;
     const forestCellSize = 180;
     const forestCells = new Map();
     const forestCellKey = (x, z) => `${Math.floor(x / forestCellSize)}:${Math.floor(z / forestCellSize)}`;
@@ -501,7 +502,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const counts = [0, 0, 0, 0];
     const dummy = new THREE.Object3D();
     let treeIndex = 0;
-    for (let i = 0; i < treeCount; i++) {
+    for (let i = 0; i < treeScatterAttempts && treeIndex < treeCount; i++) {
       const x = (forestRandom() - 0.5) * 7900, z = (forestRandom() - 0.5) * 7900;
       if (Math.hypot(x, z) < 180 || !reserveForestCell(x, z, 1)) continue;
       const region = terrainRegionAt(x, z, mapKey);
