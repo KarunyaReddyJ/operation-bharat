@@ -29,6 +29,20 @@ jobs:
         run: npm ci
       - name: Build for the GitHub Pages project path
         run: npm run build -- --base=/operation-bharat/
+      - name: Disable Jekyll and verify built asset references
+        run: |
+          touch dist/.nojekyll
+          node --input-type=module <<'NODE'
+          import { readFileSync, existsSync } from 'node:fs';
+          const html = readFileSync('dist/index.html', 'utf8');
+          const refs = [...html.matchAll(/(?:src|href)=[\"']([^\"']+)[\"']/g)].map(m => m[1]).filter(p => p.startsWith('/operation-bharat/assets/'));
+          if (!refs.length) throw new Error('No /operation-bharat/assets references found in dist/index.html');
+          for (const ref of refs) {
+            const file = `dist/${ref.slice('/operation-bharat/'.length)}`;
+            if (!existsSync(file)) throw new Error(`Referenced build asset missing: ${file}`);
+            console.log(`Verified ${file}`);
+          }
+          NODE
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
