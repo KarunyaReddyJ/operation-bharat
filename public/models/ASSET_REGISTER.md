@@ -45,3 +45,5 @@ Character blockout now separates gear materials and small procedural details. Th
 
 
 Weapon skin tracking lists Indian service, arid, urban-night, and ceremonial target material zones in code. These are not yet implemented authored skin sets; status is `UNVERIFIED_MATERIAL_BLOCKOUT` and weapon art remains open pending model/socket and material review.
+
+Vegetation profiles now vary procedurally by wet bank, cultivated/scrub, ridge, and urban zones (broadleaf/palm-like/dry canopy). No authored species pack, PBR leaf cards, wind, or visual LOD acceptance is included.
