@@ -809,7 +809,19 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const rockCells = new Set();
     const rockCellKey = (x, z) => `${Math.floor(x / rockCellSize)}:${Math.floor(z / rockCellSize)}`;
     const rockGrassMats = [0x626e4e, 0x707b58, 0x8a8a68].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.98 }));
-    const rockGrass = rockGrassMats.map((mat) => new THREE.InstancedMesh(new THREE.ConeGeometry(0.18, 0.72, 4), mat, 1800));
+    const rockGrassGeometry = new THREE.ConeGeometry(0.18, 0.72, 4);
+    const rockGrassPositions = rockGrassGeometry.attributes.position;
+    const rockGrassColors = new Float32Array(rockGrassPositions.count * 3);
+    const rockGrassBaseColor = new THREE.Color(rockGrassMats[0].color);
+    for (let vertex = 0; vertex < rockGrassPositions.count; vertex++) {
+      const heightCue = rockGrassPositions.getY(vertex) * 0.12;
+      const variation = 0.78 + heightCue + ((vertex * 7) % 9) * 0.016;
+      const color = rockGrassBaseColor.clone().multiplyScalar(variation);
+      rockGrassColors.set([color.r, color.g, color.b], vertex * 3);
+    }
+    rockGrassGeometry.setAttribute('color', new THREE.BufferAttribute(rockGrassColors, 3));
+    rockGrassMats.forEach((material) => { material.vertexColors = true; material.side = THREE.DoubleSide; });
+    const rockGrass = rockGrassMats.map((mat) => new THREE.InstancedMesh(rockGrassGeometry, mat, 1800));
     const rockGrassCounts = [0, 0, 0];
     let rockSeed = (mapKey.length * 0xc2b2ae35 + 0x6d2b79f5) >>> 0;
     const rockRandom = () => ((rockSeed = (1664525 * rockSeed + 1013904223) >>> 0) / 4294967296);
