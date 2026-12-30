@@ -162,3 +162,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Foliage instances now expose quality-aware intended LOD distances in userData (240/360/480 m) for runtime/profiling and later LOD implementation. This metadata does not implement an actual mesh swap or culling transition; LOD behavior remains open.
 
 - Rocky outcrop instances expose intended quality-aware LOD distances (220/300/380 m) for later LOD/culling and profiling. No actual rock LOD swap is currently implemented; these are metadata only.
+
+- Shoreline pebble instances expose intended LOD distance metadata by graphics preset (100/140/180 m) for future culling and performance work. No actual pebble LOD swap or culling is implemented yet.
