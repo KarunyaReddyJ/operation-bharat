@@ -32,3 +32,8 @@ Battle Royale boulder instances now use seeded displaced subdivided icosahedron 
 ## Visual-pass building interior detail note
 
 Procedural interior shells now include ceiling finish, low-emissive ceiling fixtures, baseboard trims, service conduit/distribution boxes, and door hinge hardware. This is added dressing over the current generated interior; it is not authored photoreal interior architecture or a runtime acceptance pass.
+
+
+## Visual pass 05 note
+
+Lobby uses a responsive operation/map command-console presentation with four map identity cards and synchronized select controls. Map-scale fog and directional-light shadow frustum are adjusted for the BR map. Visual result and mobile viewport behavior are still UNVERIFIED until inspected in browser captures.
