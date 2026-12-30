@@ -1534,6 +1534,17 @@ async function buildPlannedBattleRoyale(mapKey, scene, assets, quality, cfg) {
   const mapGroup = new THREE.Group();
   mapGroup.name = `open-world:${mapKey}:8km`;
   scene.add(mapGroup);
+  // Foliage LOD controller is called by the gameplay frame loop with its
+  // active camera. The origin-centered distance is a broad forest scale
+  // approximation; a per-cell LOD grid is still a higher fidelity follow-up.
+  mapGroup.userData.updateFoliageLOD = (camera) => {
+    if (!camera || !mapGroup.userData.foliageLodGroups || !mapGroup.userData.foliageLodBands) return;
+    const distance = camera.position.distanceTo(mapGroup.userData.foliageLODOrigin || new THREE.Vector3(0, 0, 0));
+    const bands = mapGroup.userData.foliageLodBands;
+    const active = distance < bands[0].distance ? 0 : distance < bands[1].distance ? 1 : 2;
+    mapGroup.userData.foliageLodGroups.forEach((set, index) => set.forEach((mesh) => { mesh.visible = index === active; }));
+    mapGroup.userData.activeFoliageLOD = bands[active].representation;
+  };
   const solids = [], doors = [], pickups = [], vehicles = [];
   const [minX, maxX, minZ, maxZ] = [WORLD_BOUNDS.minX, WORLD_BOUNDS.maxX, WORLD_BOUNDS.minZ, WORLD_BOUNDS.maxZ];
   const oceanMaterial = new THREE.MeshPhysicalMaterial({ color: 0x347f91, roughness: 0.28, metalness: 0.08, clearcoat: 0.72, clearcoatRoughness: 0.22, side: THREE.DoubleSide });
