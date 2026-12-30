@@ -352,6 +352,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     }
     shorePebbleGeometry.setAttribute('color', new THREE.BufferAttribute(shorePebbleColors, 3));
     const shorePebbles = new THREE.InstancedMesh(shorePebbleGeometry, shorePebbleMat, 1600);
+    const shorePebbleLodDistance = quality === 'ultra' ? 180 : quality === 'high' ? 140 : 100;
     const shoreDummy = new THREE.Object3D();
     let shorePebbleCount = 0;
     for (const lake of LAKES) {
@@ -381,7 +382,9 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       }
     }
     shorePebbles.count = shorePebbleCount; shorePebbles.instanceMatrix.needsUpdate = true;
-    shorePebbles.castShadow = true; shorePebbles.receiveShadow = true; mapGroup.add(shorePebbles);
+    shorePebbles.castShadow = true; shorePebbles.receiveShadow = true;
+    shorePebbles.userData.lodDistance = shorePebbleLodDistance;
+    mapGroup.add(shorePebbles);
     // Procedural low-poly forest silhouettes remain a documented limitation.
     // Use asymmetric multi-lobe crowns, varied crown rotations, and separate
     // trunk/branch instances to break the old identical sphere-cluster look.
