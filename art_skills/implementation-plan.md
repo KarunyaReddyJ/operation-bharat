@@ -210,3 +210,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Rocky biome instances expose deterministic low-amplitude wind metadata to support a future shared foliage shader/animation pass. No deformation is applied to rock geometry; this metadata is reserved for vegetation/scene effects and must not be interpreted as animated boulders.
 
 - Thin crown and grass planes now use double-sided materials to avoid disappearing when their low-poly silhouettes rotate away from the camera. This is a rendering robustness fix, not a replacement for volumetric/authored leaf geometry; overdraw and shadow behavior need profiling.
+
+- Grass instances now carry a shared wind-parameter vector for later shader integration. The current geometry is still static; adding a uniform and metadata alone does not animate foliage or establish wind compliance.
