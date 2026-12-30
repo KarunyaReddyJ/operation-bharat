@@ -902,6 +902,14 @@ async function startMatch() {
   sunLight.shadow.camera.top = gameMode === 'battle-royale' ? 105 : 52;
   sunLight.shadow.camera.bottom = gameMode === 'battle-royale' ? -105 : -52;
   sunLight.shadow.camera.updateProjectionMatrix();
+  // Keep the shadow map aligned to a meaningful area and tune the light's
+  // directional penumbra to the chosen device quality without changing scene
+  // geometry or gameplay physics.
+  sunLight.shadow.radius = quality === 'ultra' ? 2.8 : quality === 'high' ? 2.2 : 1.6;
+  sunLight.shadow.normalBias = quality === 'ultra' ? 0.014 : quality === 'high' ? 0.018 : 0.024;
+  sunLight.shadow.bias = quality === 'ultra' ? -0.00025 : -0.0004;
+  sunLight.shadow.camera.far = gameMode === 'battle-royale' ? 360 : 190;
+  sunLight.shadow.camera.updateProjectionMatrix();
 
   const hdriPath = gameMode === 'battle-royale' ? '/hdri/je_gray_park_1k.hdr' : `/hdri/${mapKey}.hdr`;
   const hasHDR = await assets.tryLoadHDRI(hdriPath, scene);
