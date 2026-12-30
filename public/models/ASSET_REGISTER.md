@@ -165,3 +165,5 @@ Dense tree crown and branch shadows are disabled on Medium and enabled on High/U
 Shrub batches compute bounds and use frustum culling; cast shadows are disabled on Medium and enabled on High/Ultra. Browser edge and shadow transition review remains required.
 
 Procedural boulder cast shadows are disabled on Medium and enabled on High/Ultra; shadow/contact appearance and performance are not yet browser-verified.
+
+Rock-edge grass tufts use vertex-color breakup and double-sided rendering; they remain low-poly procedural forms rather than authored crack vegetation.
