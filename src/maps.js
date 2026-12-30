@@ -502,7 +502,11 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     grassBlade.setAttribute('position', new THREE.BufferAttribute(bladePositions, 3));
     grassBlade.setIndex([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
     grassBlade.computeVertexNormals();
-    const grass = grassMats.map((mat) => new THREE.InstancedMesh(grassBlade, mat, detailCount));
+    const grass = grassMats.map((mat, variant) => {
+      const geometry = grassBlade.clone();
+      geometry.setAttribute('color', new THREE.BufferAttribute(grassBladeColors[variant], 3));
+      return new THREE.InstancedMesh(geometry, mat, detailCount);
+    });
     const grassCounts = [0, 0, 0];
     let shrubCount = 0;
     for (let i = 0; i < detailCount; i++) {
