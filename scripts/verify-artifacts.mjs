@@ -280,3 +280,7 @@ else fail('E2E character weapon grip quality contract is missing.');
 if (brMapSource.includes("const species = region === 'lake-margin'") && brMapSource.includes("species === 'palm'")
   && brMapSource.includes("species === 'dry-canopy'")) pass('Battle Royale vegetation varies procedural canopy silhouette by wet/dry/urban ecological region.');
 else fail('Ecological tree silhouette variation is missing.');
+
+if (brMapSource.includes('rippleCanvas') && brMapSource.includes('rippleNormal') && brMapSource.includes('normalScale.set(0.12, 0.12)')
+  && brMapSource.includes('cityWaterPalette')) pass('Lake water uses city palettes and a subdued procedural ripple normal for specular breakup.');
+else fail('City water palette or ripple normal layer is missing.');
