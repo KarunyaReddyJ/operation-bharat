@@ -442,6 +442,8 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       new THREE.InstancedMesh(leafColorGeometry(new THREE.IcosahedronGeometry(1, 1), 2), leafMats[2], treeCount * 2),
       new THREE.InstancedMesh(leafColorGeometry(new THREE.DodecahedronGeometry(1, 1), 3), leafMats[3], treeCount * 2)
     ];
+    const canopyWindSeed = (mapKey.length * 0x27d4eb2d + 0x165667b1) >>> 0;
+    const canopyWindPhase = (canopyWindSeed % 6283) / 1000;
     const trunks = new THREE.InstancedMesh(barkGeometry, trunkMat, treeCount);
     const branches = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.12, 0.24, 3.6, 7), trunkMat, treeCount * 2);
     const counts = [0, 0, 0, 0];
@@ -481,6 +483,9 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
         dummy.position.set(crownX, y + crownY * scale, crownZ);
         dummy.scale.set(spec.sx * scale * lobeScale, spec.sy * scale * (palmLike ? 0.48 : dryCanopy ? 0.76 : 1), spec.sz * scale * lobeScale);
         dummy.rotation.set(palmLike ? (lobe - 2) * 0.24 : (forestRandom() - 0.5) * 0.22, forestRandom() * 6.28, palmLike ? (lobe - 2) * 0.22 : (forestRandom() - 0.5) * 0.24);
+        // Stable per-instance phase can drive a future vertex-shader wind
+        // effect without CPU-updating thousands of canopy transforms.
+        dummy.userData.windPhase = canopyWindPhase + treeIndex * 0.17 + lobe * 0.09;
         dummy.updateMatrix(); trees[family].setMatrixAt(index, dummy.matrix);
       }
       dummy.position.set(x, y + 1.75 * scale, z); dummy.scale.set(scale, scale, scale); dummy.rotation.set(0, forestRandom() * 6.28, 0); dummy.updateMatrix(); trunks.setMatrixAt(treeIndex, dummy.matrix);
