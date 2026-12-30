@@ -121,3 +121,5 @@ Lake water specular/environment response is configured with reduced environment 
 Interior shell adds flush floor tile joints and restrained plaster repair/material patches. This is procedural dressing and remains visually/collision unverified in browser.
 
 Downspout bases have drain elbow and splash pad detail. Procedural addition; actual ground contact, shell overlap, and close-range appearance remain unverified.
+
+Forest placement reserves deterministic coarse 180 m cells to limit excessive overlapping tree clumps. Density and natural grouping still need visual review; this is not a true foliage ecology/collision system.
