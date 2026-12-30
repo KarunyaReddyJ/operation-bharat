@@ -410,11 +410,14 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       dummy.scale.set(scale, scale * (0.8 + Math.random() * 0.5), scale);
       dummy.rotation.y = Math.random() * 6.28;
       dummy.updateMatrix();
-      const grassType = i % grass.length, grassIndex = grassCounts[grassType]++;
-      dummy.scale.set(scale * (0.5 + Math.random() * 0.55), scale * (0.7 + Math.random() * 0.6), scale * (0.5 + Math.random() * 0.55));
-      dummy.rotation.y = Math.random() * 6.28;
-      dummy.updateMatrix();
-      grass[grassType].setMatrixAt(grassIndex, dummy.matrix);
+      for (let blade = 0; blade < 3; blade++) {
+        const grassType = (i + blade) % grass.length, grassIndex = grassCounts[grassType]++;
+        dummy.position.set(x + (blade - 1) * 0.14 * scale, y + 0.25 * scale, z + (blade % 2 ? 0.11 : -0.11) * scale);
+        dummy.scale.set(scale * (0.5 + Math.random() * 0.55), scale * (0.7 + Math.random() * 0.6), scale * (0.5 + Math.random() * 0.55));
+        dummy.rotation.y = Math.random() * 6.28;
+        dummy.updateMatrix();
+        grass[grassType].setMatrixAt(grassIndex, dummy.matrix);
+      }
       if (i % 4 === 0 && shrubCount < shrubs.instanceMatrix.count) {
         dummy.position.set(x + (Math.random() - 0.5) * 2, y + 0.55 * scale, z + (Math.random() - 0.5) * 2);
         dummy.scale.set(scale * 1.3, scale * 0.8, scale * 1.1);
