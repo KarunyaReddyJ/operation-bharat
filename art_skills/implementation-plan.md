@@ -256,3 +256,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Canopy profile/species and lobe variation now use a dedicated deterministic random stream separate from tree acceptance placement, so density changes won't shift every crown shape. Reproducibility is source-level; no browser visual baseline has been recorded yet.
 
 - Fractured boulder geometry now derives its seed from the map key, keeping each city's rock silhouette family reproducible for visual comparisons. This is repeatability, not species/geology authenticity.
+
+- Shoreline gravel and pebble scatter now uses a dedicated map-key seed stream so wet/dry shore dressing stays stable across captures. The placement is still procedural and needs screenshot-based floating/overlap review.
