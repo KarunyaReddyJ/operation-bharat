@@ -351,3 +351,7 @@ else fail('Lake radial mesh vertex/index construction is incomplete.');
 
 if (brMapSource.includes('-0.05, 0, -0.05, 0.05, 0, 0.05') && brMapSource.includes('grassBlade.setIndex([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])')) pass('Grass clump geometry has four crossed low-poly blade planes for a fuller silhouette.');
 else fail('Four-plane crossed grass clump geometry is missing.');
+
+if (brMapSource.includes('shrubGeometry') && brMapSource.includes('shrubColors')
+  && brMapSource.includes('shrubMat.vertexColors = true')) pass('Shrub geometry uses per-vertex tonal breakup instead of a uniform single-color mesh.');
+else fail('Shrub vertex color variation is missing.');
