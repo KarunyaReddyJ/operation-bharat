@@ -585,3 +585,7 @@ else fail('Ground-cover quality variant/near-detail metadata is missing.');
 if (brMapSource.includes('grassWindDirection = mapKey === \'mumbai\'') && brMapSource.includes('mesh.userData.windDirection = grassWindDirection.clone()'))
   pass('Ground-cover wind metadata includes a city-specific direction vector.');
 else fail('City-specific ground-cover wind direction metadata is missing.');
+
+if (brMapSource.includes('vertexColors: true, flatShading: true') && brMapSource.includes('makeFracturedRockGeometry'))
+  pass('Procedural fractured boulder materials use flat shading to preserve crisp broken-rock facets.');
+else fail('Faceted rock shading configuration is missing.');
