@@ -145,3 +145,5 @@ Crossed grass blade instance capacity is sized from the quality preset's ground-
 Shrub instance capacity is explicitly 28% of the quality-dependent ground-cover sample budget, rather than a separate fixed maximum.
 
 Procedural tree branches use vertex-color tonal variation; no authored branch/root mesh family or species-specific model pack.
+
+Ground cover has deterministic wind phase and city-specific intended amplitude/speed metadata; actual blade wind animation is not wired yet.
