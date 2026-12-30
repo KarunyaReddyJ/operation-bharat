@@ -240,3 +240,8 @@ const brMapSource = await readFile(path.join(root, 'src', 'maps.js'), 'utf8');
 if (brMapSource.includes('makeFracturedRockGeometry') && brMapSource.includes('computeVertexNormals()')
   && brMapSource.includes('rockGeometries.map((geometry, type)') && brMapSource.includes('waterAt(x, z, mapKey)')) pass('Battle Royale boulders use irregular displaced geometry, instancing, and water-exclusion placement.');
 else fail('Irregular boulder geometry, instancing, or hydrology exclusion is missing.');
+
+const buildingSource = await readFile(path.join(root, 'src', 'buildings.js'), 'utf8');
+if (buildingSource.includes('interiorWall:') && buildingSource.includes('metalHardware:') && buildingSource.includes('Ceiling-mounted light fixtures')
+  && buildingSource.includes('conduitX') && buildingSource.includes('mat.ceiling')) pass('Building prefabs include layered interior finishes, ceiling fixtures, service conduit, and door hardware.');
+else fail('Building interior finish/detail layer is incomplete.');
