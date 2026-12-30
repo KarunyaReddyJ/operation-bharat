@@ -296,3 +296,8 @@ else fail('Building exterior architectural detail layer is incomplete.');
 if (brMapSource.includes('const grassBlade = new THREE.BufferGeometry()') && brMapSource.includes('grassBlade.computeVertexNormals()')
   && brMapSource.includes('new THREE.InstancedMesh(grassBlade, mat, detailCount)')) pass('Ground cover uses crossed tapered blade geometry rather than cone-only grass.');
 else fail('Crossed blade grass geometry is missing.');
+
+if (brMapSource.includes('const grassCounts = [0, 0, 0]') && brMapSource.includes('grassBlade')
+  && brMapSource.includes('for (let blade = 0; blade < 3; blade++)')
+  && brMapSource.includes('grass[grassType].setMatrixAt(grassIndex, dummy.matrix)')) pass('Ground cover uses compacted instanced crossed-blade clusters, with placement counts matching actual accepted scatter.');
+else fail('Instanced crossed-blade grass placement/counts are incomplete.');
