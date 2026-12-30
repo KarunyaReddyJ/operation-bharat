@@ -150,3 +150,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Shrub material now uses a low-strength generated normal pattern in addition to per-vertex tonal breakup. This is a small stylized surface-response cue, not a real branch/leaf PBR atlas or authored shrub model.
 
 - Instanced tree trunks now use a shared bark geometry with restrained vertex-color stripe/radial variation, so the generated cylinder trunks are less uniform. It remains procedural bark detail and does not add authored bark UV textures, knots, roots, or species-specific trunk forms.
+
+- Rock materials now include generated roughness breakup patches in addition to displaced geometry, vertex colors, and low-strength normal detail. This adds small highlight variation, but is still a generated procedural texture rather than authored mineral/strata PBR and may alias at distance; browser review needed.
