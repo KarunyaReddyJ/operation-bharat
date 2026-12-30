@@ -465,3 +465,7 @@ else fail('Rock scatter quality budget scaling is missing.');
 if (brMapSource.includes('treeScatterAttempts = treeCount * 4') && brMapSource.includes('i < treeScatterAttempts && treeIndex < treeCount'))
   pass('Forest scatter loop has a bounded attempt budget and stops at accepted tree capacity.');
 else fail('Forest scatter attempt budget is missing.');
+
+if (brMapSource.includes('groundScatterAttempts = detailCount * 2') && brMapSource.includes('grassBladePlaced < detailCount * 3')
+  && brMapSource.includes('grassBladePlaced++')) pass('Ground-cover scatter has bounded attempts and direct accepted blade count tracking.');
+else fail('Ground-cover scatter attempt budget is missing.');
