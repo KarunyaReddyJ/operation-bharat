@@ -234,3 +234,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Rocky outcrop scatter density scales by quality (Ultra 100%, High 78%, Medium 55%) to reduce mobile render load. Visual density/rock readability must be reviewed at each preset; no actual performance profile has been captured yet.
 
 - Ground-cover scatter density scales by graphics quality (Ultra 100%, High 78%, Medium 55%) alongside tree/rock density budgets. This should reduce mobile workload but the look of each preset and actual frame-time must be checked in browser/device.
+
+- Ground cover now records intended near/mid/far representations (crossed blade clump, reduced density, terrain-color-only) and transition distances. These are metadata only; actual LOD meshes/material switching or culling is not implemented yet.
