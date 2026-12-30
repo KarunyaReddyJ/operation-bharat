@@ -51,6 +51,12 @@ function getMaterials(assets) {
     wood: new THREE.MeshStandardMaterial({ color: 0x63432e, roughness: 0.88 }),
     woodLight: new THREE.MeshStandardMaterial({ color: 0x896545, roughness: 0.85 }),
     floor: pbr('stone', '#9b8c73', [3, 3], 0.94),
+    interiorWall: pbr('facade', '#b5a58a', [2, 2], 0.91),
+    plasterWear: new THREE.MeshStandardMaterial({ color: 0x93836d, roughness: 0.96 }),
+    ceiling: new THREE.MeshStandardMaterial({ color: 0xb9ad98, roughness: 0.94 }),
+    metalHardware: new THREE.MeshStandardMaterial({ color: 0x343a3a, roughness: 0.45, metalness: 0.62 }),
+    ceramic: new THREE.MeshStandardMaterial({ color: 0x9b6548, roughness: 0.78 }),
+    linen: new THREE.MeshStandardMaterial({ color: 0xb5a17f, roughness: 0.96 }),
     roofTile: pbr('roof', '#78443a', [2, 2], 0.9),
     roofDark: new THREE.MeshStandardMaterial({ color: 0x454744, roughness: 0.9 }),
     glass: new THREE.MeshPhysicalMaterial({ color: 0x6e9ba1, roughness: 0.16, metalness: 0.15, transparent: true, opacity: 0.64, clearcoat: 0.8 }),
@@ -428,6 +434,35 @@ export function createBuildingPrefab(type, { assets, models, position = { x: 0, 
   addFloorsAndOuterWalls();
   addStair();
   addBaseDetails();
+  // Interior finish layer: a continuous ceiling soffit with recessed service
+  // strips, wall baseboards, believable door hardware and room-specific
+  // material accents. It is generated as an interior presentation layer and
+  // does not change the exterior asset or gameplay collider contracts.
+  for (let level = 0; level < floors; level++) {
+    const floorY = level * H;
+    solidBox(0, floorY + H - 0.16, 0, W - 0.12, 0.12, D - 0.12, mat.ceiling, false);
+    for (const side of [-1, 1]) {
+      solidBox(side * (W / 2 - 0.22), floorY + 0.28, 0, 0.08, 0.18, D - 0.48, mat.trim, false);
+      solidBox(0, floorY + 0.28, side * (D / 2 - 0.22), W - 0.48, 0.18, 0.08, mat.trim, false);
+    }
+    // Exposed cable conduit and a small distribution box add a functional
+    // service detail without becoming player-blocking props.
+    for (const side of [-1, 1]) {
+      const conduitX = side * (W / 2 - 0.34);
+      mesh(new THREE.CylinderGeometry(0.035, 0.035, H - 0.55, 8), mat.metalHardware, conduitX, floorY + H / 2, -D / 2 + 0.5);
+      solidBox(conduitX - side * 0.12, floorY + H - 0.7, -D / 2 + 0.62, 0.22, 0.32, 0.12, mat.darkTrim, false);
+    }
+    // Interior doorway jambs and hinges are visually separate from the door
+    // leaf and remain outside the capsule's swept clear opening.
+    for (const hingeY of [0.52, 1.62]) {
+      mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.12, 8), mat.metalHardware, -0.72, floorY + hingeY, D / 2 + 0.08);
+    }
+    if (type === 'bazaar_shop' || type === 'market_warehouse') {
+      for (let x = -W / 2 + 0.55; x < W / 2 - 0.5; x += 1.15) {
+        solidBox(x, floorY + 2.65, -D / 2 + 0.36, 0.16, 0.08, 0.18, mat.metalHardware, false);
+      }
+    }
+  }
   // Furnishing is type-specific and placed inside the legal footprint.
   if (type === 'oldcity_haveli') {
     for (const z of [-D * 0.34, D * 0.34]) {
