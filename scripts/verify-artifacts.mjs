@@ -310,3 +310,7 @@ else fail('Layered road shoulder and pavement material geometry is missing.');
 if (brMapSource.includes('zEdges') && brMapSource.includes('xEdges') && brMapSource.includes('edgeMat')
   && brMapSource.includes('mapGroup.add(zDashes, xDashes, zEdges, xEdges)')) pass('Layered roads include low-contrast continuous edge markings alongside lane dashes.');
 else fail('Road edge marking layer is missing.');
+
+if (brMapSource.includes('rockGrassMats') && brMapSource.includes('rockGrassCounts')
+  && brMapSource.includes('region === \'rocky-plateau\'') && brMapSource.includes('rockGrass[grassType].setMatrixAt')) pass('Rocky biome includes sparse, compacted crack/edge grass instancing around boulders.');
+else fail('Rocky outcrop ground-cover layer is missing.');
