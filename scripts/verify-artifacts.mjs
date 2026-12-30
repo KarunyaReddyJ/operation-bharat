@@ -630,3 +630,8 @@ if (brMapSource.includes("geometryQuality = 'procedural-mid-distance-fractured-f
   && brMapSource.includes("visualStatus = 'UNVERIFIED_PROCEDURAL_ROCK'"))
   pass('Procedural boulder batches expose an explicit non-hero, unverified art quality status.');
 else fail('Procedural rock art quality diagnostics are missing.');
+
+if (brMapSource.includes("geometryQuality = 'procedural-low-poly-canopy'")
+  && brMapSource.includes("visualStatus = 'UNVERIFIED_PROCEDURAL_FOLIAGE'"))
+  pass('Canopy batches expose explicit procedural, non-hero, unverified art quality status.');
+else fail('Procedural foliage quality diagnostics are missing.');
