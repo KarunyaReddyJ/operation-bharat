@@ -448,3 +448,7 @@ else fail('Coarse forest clump spacing contract is missing.');
 if (brMapSource.includes('groundCellSize = 24') && brMapSource.includes('groundCells.has(cellKey)')
   && brMapSource.includes('groundCells.add(cellKey)')) pass('Ground cover uses deterministic local spacing cells to reduce overly dense duplicate placements.');
 else fail('Ground-cover spacing contract is missing.');
+
+if (brMapSource.includes('treeClumpCellSize = 64') && brMapSource.includes('treeClumpCells.has(clumpKey)')
+  && brMapSource.includes('treeClumpCells.add(clumpKey)')) pass('Forest scatter reserves local 64 m clump cells to avoid repeated tree placement in a single small patch.');
+else fail('Forest local clump spacing contract is missing.');
