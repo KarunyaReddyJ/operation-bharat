@@ -244,3 +244,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Ground-cover batches now expose quality-specific near-detail budget metadata in addition to intended LOD representations, so future mesh-density switching can follow the current graphics preset. No actual LOD switch is implemented and the metadata has no runtime rendering effect.
 
 - Ground cover now records a map-specific intended wind direction vector (coastal/Deccan/plateau variation) alongside phase/amplitude/speed. This remains static metadata; no animated wind effect is currently visible in-game.
+
+- Procedural fractured boulder materials use flat shading to preserve crisp faceted silhouettes, alongside geometry displacement, vertex color, normal, and roughness breakup. This is a stylized low-poly rock solution, not photoreal fractured geology or authored hero-rock art.
