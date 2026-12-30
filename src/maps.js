@@ -421,7 +421,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     // Procedural low-poly forest silhouettes remain a documented limitation.
     // Use asymmetric multi-lobe crowns, varied crown rotations, and separate
     // trunk/branch instances to break the old identical sphere-cluster look.
-    const leafMats = [0x376b3a, 0x467a43, 0x587d3c, 0x6c8050].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.94, vertexColors: true }));
+    const leafMats = [0x376b3a, 0x467a43, 0x587d3c, 0x6c8050].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.94, vertexColors: true, side: THREE.DoubleSide }));
     const leafColorGeometry = (geometry, variant) => {
       const positions = geometry.attributes.position, normals = geometry.attributes.normal;
       const colors = new Float32Array(positions.count * 3);
@@ -579,7 +579,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     // reads as a lived-in landscape at ground level, without adding collision.
     const shrubMat = new THREE.MeshStandardMaterial({ color: 0x4b7838, roughness: 0.96 });
     const grassMats = [0x71864b, 0x879052, 0x5f7944].map((color) =>
-      new THREE.MeshStandardMaterial({ color, roughness: 1, vertexColors: true })
+      new THREE.MeshStandardMaterial({ color, roughness: 1, vertexColors: true, side: THREE.DoubleSide })
     );
     const groundCoverNormalCanvas = document.createElement('canvas');
     groundCoverNormalCanvas.width = 64; groundCoverNormalCanvas.height = 64;
