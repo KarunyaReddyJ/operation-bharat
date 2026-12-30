@@ -416,3 +416,7 @@ else fail('Canopy wind phase/amplitude metadata is missing.');
 if (brMapSource.includes('leafRoughnessCanvas') && brMapSource.includes('material.roughnessMap = leafRoughness')
   && brMapSource.includes('leafRoughnessCtx.fillRect')) pass('Procedural canopy materials include a generated roughness breakup layer alongside vertex colors and normal detail.');
 else fail('Canopy roughness breakup layer is missing.');
+
+if (brMapSource.includes('waterRoughnessCanvas') && brMapSource.includes('waterMat.roughnessMap = waterRoughness')
+  && brMapSource.includes('waterRoughness.repeat.set(4, 4)')) pass('Lake water has spatial roughness variation to complement shallow/deep tint and ripple normal.');
+else fail('Lake water roughness breakup is missing.');
