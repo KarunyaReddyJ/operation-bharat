@@ -35,10 +35,13 @@ export class AssetManager {
    * Returns true if loaded, false if not present (falls back to bright procedural sky).
    */
   async tryLoadHDRI(path, scene) {
+    // Public assets need the Vite base path on project-hosted Pages, but stay
+    // root-relative on Vercel and the local dev server.
+    const assetUrl = path.startsWith('/') ? `${import.meta.env.BASE_URL}${path.slice(1)}` : path;
     try {
-      const head = await fetch(path, { method: 'HEAD' });
+      const head = await fetch(assetUrl, { method: 'HEAD' });
       if (!head.ok) return false;
-      const tex = await this.hdr.loadAsync(path);
+      const tex = await this.hdr.loadAsync(assetUrl);
       tex.mapping = THREE.EquirectangularReflectionMapping;
       scene.environment = tex;
       scene.environmentIntensity = 0.85;
@@ -53,6 +56,9 @@ export class AssetManager {
    * Returns null if file doesn't exist so procedural mesh is used seamlessly.
    */
   async tryLoadGLB(path, { scale = 1, castShadow = true, receiveShadow = true } = {}) {
+    // Catalog paths intentionally remain /models/...; Vite's BASE_URL adds
+    // /operation-bharat/ for GitHub Pages and / for local/Vercel deployment.
+    const assetUrl = path.startsWith('/') ? `${import.meta.env.BASE_URL}${path.slice(1)}` : path;
     if (this.modelCache.has(path)) {
       const cached = this.modelCache.get(path);
       if (!cached) return null;
@@ -64,9 +70,9 @@ export class AssetManager {
     if (!pending) {
       pending = (async () => {
         try {
-          const head = await fetch(path, { method: 'HEAD' });
+          const head = await fetch(assetUrl, { method: 'HEAD' });
           if (!head.ok) { this.modelCache.set(path, null); return null; }
-          const res = await this.gltf.loadAsync(path);
+          const res = await this.gltf.loadAsync(assetUrl);
           const model = res.scene;
           model.traverse((obj) => {
             if (obj.isMesh) {
