@@ -566,3 +566,8 @@ if (brMapSource.includes("instanceLod: { near: 'crossed-blade-clump', mid: 'redu
   && brMapSource.includes('lodDistances = [80, 180, 320]'))
   pass('Ground cover defines explicit near/mid/far representation metadata for future real LOD swaps.');
 else fail('Ground-cover near/mid/far LOD representation metadata is missing.');
+
+if (brMapSource.includes("rockNearMidFar = { near: 'fractured-boulder', mid: 'instanced-low-poly', far: 'terrain-silhouette' }")
+  && brMapSource.includes('lodDistances = [60, rockLodDistance, rockLodDistance * 1.6]'))
+  pass('Rock scatter records near/mid/far representation targets and distances for future LOD switching.');
+else fail('Rock near/mid/far LOD representation metadata is missing.');
