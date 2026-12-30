@@ -551,3 +551,8 @@ if (brMapSource.includes("treeDensityScale = quality === 'ultra' ? 1 : quality =
   && brMapSource.includes('density * treeDensityScale'))
   pass('Forest placement density scales by graphics quality (Ultra 100%, High 82%, Medium 62%) for mobile performance.');
 else fail('Quality-scaled forest density is missing.');
+
+if (brMapSource.includes("rockDensityScale = quality === 'ultra' ? 1 : quality === 'high' ? 0.78 : 0.55")
+  && brMapSource.includes('rockDensity * rockDensityScale'))
+  pass('Rock scatter density scales by graphics quality for mobile rendering cost.');
+else fail('Quality-scaled rock scatter density is missing.');
