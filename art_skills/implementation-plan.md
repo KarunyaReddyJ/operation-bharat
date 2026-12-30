@@ -188,3 +188,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Forest placement now reserves local 64 m clump cells in addition to a coarser 180 m cap, limiting same-patch overplanting while retaining wider tree spacing. This is a deterministic procedural grouping heuristic, not true ecology/plant collision; actual density must be tuned from browser screenshots.
 
 - Rock scatter now reserves 36 m local cells to reduce duplicate boulder placements and visibly intersecting clumps. This is a simple spacing heuristic; size-aware overlap, slope-aware geology, and natural outcrop grouping still need browser review.
+
+- Rock placement budget now scales with graphics quality (520/360/220) and limits scatter attempts proportionally, rather than always generating the Ultra count. This reduces low preset work; actual frame time, draw calls, memory, and visual density still need device/browser profiling.
