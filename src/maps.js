@@ -620,6 +620,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     // Grass blades are crossed tapered blades rather than a single cone;
     // geometry remains deliberately low-poly and is treated as far-field cover.
     const grassBlade = new THREE.BufferGeometry();
+    const grassBladeBudget = detailCount * 3;
     const bladePositions = new Float32Array([
       -0.08, 0, 0, 0.08, 0, 0, 0.01, 0.78, 0,
       0, 0, -0.08, 0, 0, 0.08, 0, 0.01, 0.78,
@@ -632,7 +633,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const grass = grassMats.map((mat, variant) => {
       const geometry = grassBlade.clone();
       geometry.setAttribute('color', new THREE.BufferAttribute(grassBladeColors[variant], 3));
-      return new THREE.InstancedMesh(geometry, mat, detailCount);
+      return new THREE.InstancedMesh(geometry, mat, grassBladeBudget);
     });
     const grassCounts = [0, 0, 0];
     let shrubCount = 0;
