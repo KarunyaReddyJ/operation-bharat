@@ -258,3 +258,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Fractured boulder geometry now derives its seed from the map key, keeping each city's rock silhouette family reproducible for visual comparisons. This is repeatability, not species/geology authenticity.
 
 - Shoreline gravel and pebble scatter now uses a dedicated map-key seed stream so wet/dry shore dressing stays stable across captures. The placement is still procedural and needs screenshot-based floating/overlap review.
+
+- Consolidated ground-cover wind parameters (phase, amplitude, speed, direction) and LOD/quality metadata on each render batch for future shader integration. These values are still inert metadata; the vegetation remains static and no actual near/mid/far switching exists.
