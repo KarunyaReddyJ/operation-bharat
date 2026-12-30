@@ -225,3 +225,8 @@ if (failures.length) {
   failures.forEach((message) => console.error(`- ${message}`));
   process.exitCode = 1;
 } else console.log('PASS Artifact verification complete. Browser gameplay and visual fidelity still require a manual in-game review.');
+
+const mapSource = await readFile(path.join(root, 'src', 'maps.js'), 'utf8');
+if (mapSource.includes('wetSandMat') && mapSource.includes('dampBankMat') && mapSource.includes('dryShoreMat')
+  && mapSource.includes('lake.radius * 0.99') && mapSource.includes('clearcoatRoughness: 0.2')) pass('Battle Royale lakes define wet/damp/dry shore material bands and restrained water roughness.');
+else fail('Battle Royale lake shore transition materials are incomplete.');
