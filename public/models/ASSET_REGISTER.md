@@ -111,3 +111,5 @@ Canopy instances carry deterministic wind-phase and biome-specific wind amplitud
 Canopy crown materials use generated roughness breakup with vertex colors and normal detail. No authored leaf atlas/translucency or species-specific foliage PBR yet.
 
 Lake water uses generated spatial roughness variation with city color, shallow/deep gradient, and static ripple normal. No wave simulation, depth-aware shore blending, refraction, or irregular outline rendering.
+
+Subdivided radial lake surface includes UV coordinates for generated water roughness/normal maps; dynamic waves, refraction, and depth-aware shoreline blend remain absent.
