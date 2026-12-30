@@ -258,3 +258,6 @@ const htmlSource = await readFile(path.join(root, 'index.html'), 'utf8');
 if (htmlSource.includes('class="map-cards"') && htmlSource.includes('class="menu-shell"')
   && ['hyderabad','mumbai','bengaluru','delhi'].every((city) => htmlSource.includes(`data-map="${city}"`))) pass('Lobby has four selectable city identity cards and separated command-console layout.');
 else fail('Lobby map identity cards or redesigned layout are missing.');
+
+if (brMapSource.includes('cityWaterPalette') && ['hyderabad','mumbai','bengaluru','delhi'].every((city) => brMapSource.includes(`${city}: { water:`))) pass('Lake water and wet/damp/dry bank colors are city-specific.');
+else fail('City-specific lake/shore palette coverage is incomplete.');
