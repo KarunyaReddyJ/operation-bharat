@@ -101,3 +101,5 @@ Interior shells have tiled floor bands and entry/wall-edge contrast details alon
 Interior service conduit runs include spaced clamp-ring detail. Procedural embellishment only; runtime close-range overlap and lighting remain unverified.
 
 Foliage instances expose intended LOD distances by quality preset (240/360/480 m), but no actual mesh LOD swap or transition is wired yet.
+
+Rock instances expose intended LOD distance metadata by quality preset (220/300/380 m), but no actual LOD mesh transitions are implemented yet.
