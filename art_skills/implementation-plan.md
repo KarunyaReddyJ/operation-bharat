@@ -172,3 +172,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Lake water now has spatial roughness variation layered with city palette, shallow/deep vertex color, and low-strength ripple normal. This is a static generated material approximation; actual wave motion, refraction, depth buffer blending, and irregular hydrology outlines remain open.
 
 - The subdivided radial lake mesh now includes UV coordinates so its generated roughness/normal material maps can be sampled consistently. This enables the static water material layers but does not add wave/refraction/depth-aware shoreline rendering.
+
+- Wet, damp, and dry shoreline bands now receive a low-strength generated normal texture to add subtle surface response across the shore transition. This remains static procedural bank material and does not create physically modeled wet sand, sediment, or water-edge deformation.
