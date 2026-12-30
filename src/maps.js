@@ -512,7 +512,14 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const treeDensityScale = quality === 'ultra' ? 1 : quality === 'high' ? 0.82 : 0.62;
     const canopySeed = (mapKey.length * 0x9e3779b1 + 0x51f15e) >>> 0;
     const canopySeedRandom = () => ((canopySeed = (1664525 * canopySeed + 1013904223) >>> 0) / 4294967296);
-    const canopyNearMidFar = { near: 'irregular-crown-cluster', mid: 'reduced-instance-density', far: 'horizon-tree-silhouette' };
+    // Real representation switching is implemented as separate draw groups
+    // so distant forests can trade canopy complexity and density for silhouette.
+    const canopyNearMidFar = { near: 'irregular-crown-cluster', mid: 'sparse-irregular-crown', far: 'low-poly-horizon-silhouette' };
+    const foliageLodBands = [
+      { distance: 100, representation: 'near', densityScale: 1, crownScale: 1 },
+      { distance: 300, representation: 'mid', densityScale: 0.62, crownScale: 0.86 },
+      { distance: 620, representation: 'far', densityScale: 0.28, crownScale: 0.68 }
+    ];
     const treeShadowBudget = quality === 'ultra' ? 1 : quality === 'high' ? 0.65 : 0.35;
     const treeScatterAttempts = treeCount * 4;
     const forestCellSize = 180;
@@ -619,7 +626,8 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       if (quality === 'medium') mesh.castShadow = false;
       mesh.userData.lodDistance = foliageLodDistance;
       mesh.userData.lodRepresentations = canopyNearMidFar;
-      mesh.userData.lodDistances = [90, foliageLodDistance, foliageLodDistance * 1.7];
+      mesh.userData.lodDistances = foliageLodBands.map((band) => band.distance);
+      mesh.userData.lodBands = foliageLodBands;
       mapGroup.add(mesh);
     });
     trunks.count = treeIndex; branches.count = treeIndex * 2;
