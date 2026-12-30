@@ -564,6 +564,10 @@ export function createBuildingPrefab(type, { assets, models, position = { x: 0, 
 
   group.userData.buildingType = type;
   group.userData.districtTags = spec.districts;
+  group.userData.visualQuality = sourceModel ? 'AUTHORED_BASE_WITH_PROCEDURAL_DETAIL' : 'UNVERIFIED_PROCEDURAL_BUILDING_BLOCKOUT';
+  group.userData.visualStatus = sourceModel ? 'UNVERIFIED_AUTHORED_MODEL_VISUAL_REVIEW' : 'UNVERIFIED_PROCEDURAL_ARCHITECTURE';
+  group.userData.nearHeroAsset = false;
+  group.userData.interiorQuality = 'UNVERIFIED_PROCEDURAL_INTERIOR_SHELL';
   group.userData.asset = sourceModel ? `${MODEL_ROOT}/${spec.asset}.glb` : null;
   group.userData.footprint = { width: W, depth: D, height: importedHeight || totalH };
   group.userData.setInteriorMode = setInteriorMode;
