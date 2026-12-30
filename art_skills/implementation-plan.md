@@ -118,3 +118,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Battle Royale road ribbons now use three visual cross-section bands: gravel shoulder, compacted base, and paved center. This improves material depth and edge definition but remains code-generated flat ribbon geometry, not authored road models, cambered terrain-following mesh, or a close-range asphalt texture set.
 
 - Added subdued continuous edge markings alongside existing centerline dashes to improve road read from the drop camera and ground level. Road width, terrain conformity, and marking visibility still need in-game inspection; it remains code-generated ribbon art.
+
+- Sparse low-poly grass tufts are now instanced around smaller rocky-plateau and ridge outcrops to soften the boulder-to-ground transition. They remain procedural and are not a true crack/talus ecology mesh; close placement, shadows, and collision clearance require browser review.
