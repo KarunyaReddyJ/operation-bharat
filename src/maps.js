@@ -417,7 +417,18 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const leafNormal = new THREE.CanvasTexture(leafNormalCanvas);
     leafNormal.colorSpace = THREE.NoColorSpace;
     leafNormal.wrapS = leafNormal.wrapT = THREE.RepeatWrapping;
-    leafMats.forEach((material) => { material.normalMap = leafNormal; material.normalScale.set(0.12, 0.12); });
+    const leafRoughnessCanvas = document.createElement('canvas');
+    leafRoughnessCanvas.width = 64; leafRoughnessCanvas.height = 64;
+    const leafRoughnessCtx = leafRoughnessCanvas.getContext('2d');
+    leafRoughnessCtx.fillStyle = '#bdbdbd'; leafRoughnessCtx.fillRect(0, 0, 64, 64);
+    for (let leafPatch = 0; leafPatch < 80; leafPatch++) {
+      leafRoughnessCtx.fillStyle = leafPatch % 2 ? '#a5a5a5' : '#d7d7d7';
+      leafRoughnessCtx.fillRect((leafPatch * 19) % 64, (leafPatch * 31) % 64, 2 + leafPatch % 4, 1 + leafPatch % 3);
+    }
+    const leafRoughness = new THREE.CanvasTexture(leafRoughnessCanvas);
+    leafRoughness.colorSpace = THREE.NoColorSpace;
+    leafRoughness.wrapS = leafRoughness.wrapT = THREE.RepeatWrapping;
+    leafMats.forEach((material) => { material.normalMap = leafNormal; material.normalScale.set(0.12, 0.12); material.roughnessMap = leafRoughness; });
     const trunkMat = new THREE.MeshStandardMaterial({ color: 0x60472f, roughness: 0.95, vertexColors: true });
     const barkGeometry = new THREE.CylinderGeometry(0.38, 0.52, 3.5, 8, 8);
     const barkPositions = barkGeometry.attributes.position;
