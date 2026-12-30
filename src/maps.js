@@ -417,6 +417,9 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const shorePebbleBudget = quality === 'ultra' ? 1600 : quality === 'high' ? 1000 : 600;
     const shorePebbles = new THREE.InstancedMesh(shorePebbleGeometry, shorePebbleMat, shorePebbleBudget);
     const shorePebbleLodDistance = quality === 'ultra' ? 180 : quality === 'high' ? 140 : 100;
+    const shorePebbleSeed = (mapKey.length * 0x85ebca6b + 0x1f123bb5) >>> 0;
+    let shorePebbleRandomState = shorePebbleSeed;
+    const shorePebbleRandom = () => ((shorePebbleRandomState = (1664525 * shorePebbleRandomState + 1013904223) >>> 0) / 4294967296);
     const shoreDummy = new THREE.Object3D();
     let shorePebbleCount = 0;
     for (const lake of LAKES) {
@@ -434,14 +437,14 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       // Pebbles and gravel are concentrated at the wet edge, not scattered
       // uniformly through the lake or across all terrain regions.
       for (let i = 0; i < Math.min(400, Math.floor(shorePebbleBudget / LAKES.length)); i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const radius = lake.radius * (0.98 + Math.random() * 0.17);
+        const angle = shorePebbleRandom() * Math.PI * 2;
+        const radius = lake.radius * (0.98 + shorePebbleRandom() * 0.17);
         const px = lake.x + Math.cos(angle) * radius, pz = lake.z + Math.sin(angle) * radius;
         const py = terrainHeight(px, pz, true, mapKey);
         shoreDummy.position.set(px, py + 0.06, pz);
-        const pebble = 0.08 + Math.random() * 0.28;
-        shoreDummy.scale.set(pebble * (0.8 + Math.random()), pebble * 0.35, pebble * (0.65 + Math.random()));
-        shoreDummy.rotation.set(Math.random() * 0.2, Math.random() * 6.28, Math.random() * 0.2);
+        const pebble = 0.08 + shorePebbleRandom() * 0.28;
+        shoreDummy.scale.set(pebble * (0.8 + shorePebbleRandom()), pebble * 0.35, pebble * (0.65 + shorePebbleRandom()));
+        shoreDummy.rotation.set(shorePebbleRandom() * 0.2, shorePebbleRandom() * 6.28, shorePebbleRandom() * 0.2);
         shoreDummy.updateMatrix(); shorePebbles.setMatrixAt(shorePebbleCount++, shoreDummy.matrix);
       }
     }
