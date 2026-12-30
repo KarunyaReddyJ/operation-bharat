@@ -441,9 +441,18 @@ export function createBuildingPrefab(type, { assets, models, position = { x: 0, 
   for (let level = 0; level < floors; level++) {
     const floorY = level * H;
     solidBox(0, floorY + H - 0.16, 0, W - 0.12, 0.12, D - 0.12, mat.ceiling, false);
+    // Baseboard strips follow the interior perimeter but break around the
+    // entrance, so they read as architectural trim rather than a box outline.
     for (const side of [-1, 1]) {
       solidBox(side * (W / 2 - 0.22), floorY + 0.28, 0, 0.08, 0.18, D - 0.48, mat.trim, false);
       solidBox(0, floorY + 0.28, side * (D / 2 - 0.22), W - 0.48, 0.18, 0.08, mat.trim, false);
+    }
+    // Ceiling-mounted light fixtures use a metal housing and a restrained
+    // emissive diffuser. Emission is kept low to avoid flattening the PBR room.
+    const fixtureMat = new THREE.MeshStandardMaterial({ color: 0xd7cfb6, roughness: 0.45, emissive: 0xc2a46c, emissiveIntensity: 0.18 });
+    for (const fixtureX of [-W * 0.28, W * 0.28]) {
+      solidBox(fixtureX, floorY + H - 0.12, 0, 0.42, 0.035, 0.18, mat.metalHardware, false);
+      solidBox(fixtureX, floorY + H - 0.09, 0, 0.32, 0.025, 0.12, fixtureMat, false);
     }
     // Exposed cable conduit and a small distribution box add a functional
     // service detail without becoming player-blocking props.
