@@ -107,3 +107,5 @@ Rock instances expose intended LOD distance metadata by quality preset (220/300/
 Shore pebble instances expose intended LOD distances by quality (100/140/180 m), but no actual LOD transition/culling is wired.
 
 Canopy instances carry deterministic wind-phase and biome-specific wind amplitude metadata, but shader deformation/actual wind animation is not implemented yet.
+
+Canopy crown materials use generated roughness breakup with vertex colors and normal detail. No authored leaf atlas/translucency or species-specific foliage PBR yet.
