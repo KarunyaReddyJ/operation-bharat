@@ -970,7 +970,17 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       rockDummy.scale.set(size, size * (0.36 + rockRandom() * 0.3), size * (0.62 + rockRandom() * 0.42));
       rockDummy.rotation.set(rockRandom() * 0.24, rockRandom() * Math.PI * 2, rockRandom() * 0.2);
       rockDummy.updateMatrix();
-      rockInstances[type].setMatrixAt(instanceIndex, rockDummy.matrix);
+      // Populate the three rock LOD groups with the same authored scatter,
+      // progressively reduced scale and density for distant representation.
+      for (const [lodIndex, lodBand] of rockLodBands.entries()) {
+        if (rockRandom() > lodBand.densityScale) continue;
+        const target = rockLodGroups[lodIndex][type];
+        const writeIndex = target.userData.writeCount || 0;
+        target.userData.writeCount = writeIndex + 1;
+        rockDummy.position.set(x, y + size * 0.24 * lodBand.scale, z);
+        rockDummy.scale.set(size * lodBand.scale, size * (0.36 + rockRandom() * 0.3) * lodBand.scale, size * (0.62 + rockRandom() * 0.42) * lodBand.scale);
+        rockDummy.updateMatrix(); target.setMatrixAt(writeIndex, rockDummy.matrix);
+      }
       // Small, sparse tufts collect in cracks and at the foot of outcrops.
       if (region === 'rocky-plateau' || (region === 'granite-ridge' && size < 3.4)) {
         for (let tuft = 0; tuft < 3; tuft++) {
@@ -984,21 +994,25 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       solids.push([x - size, y, z - size, x + size, y + size, z + size]);
       rockPlaced++;
     }
-    rockInstances.forEach((mesh, type) => {
-      mesh.count = rockCounts[type];
-      mesh.castShadow = true; mesh.receiveShadow = true;
+    rockLodGroups.forEach((set, lodIndex) => set.forEach((mesh, type) => {
+      mesh.count = mesh.userData.writeCount || 0;
+      mesh.castShadow = quality !== 'medium' && lodIndex === 0;
+      mesh.receiveShadow = lodIndex === 0;
       mesh.instanceMatrix.needsUpdate = true;
       mesh.computeBoundingSphere(); mesh.frustumCulled = true;
-      mesh.userData.lodDistance = rockLodDistance;
+      mesh.userData.lodDistance = rockLodBands[lodIndex].distance;
       mesh.userData.lodRepresentations = rockNearMidFar;
-      mesh.userData.lodDistances = [60, rockLodDistance, rockLodDistance * 1.6];
+      mesh.userData.lodIndex = lodIndex;
       mesh.userData.shadowBudget = rockShadowBudget;
-      if (quality === 'medium') mesh.castShadow = false;
       mesh.userData.windPhaseSeed = rockWindPhase;
       mesh.userData.windAmplitude = 0.018;
       mesh.userData.wind = { ...rockWind };
       mapGroup.add(mesh);
-    });
+    }));
+    rockLodGroups[1].forEach((mesh) => { mesh.visible = false; });
+    rockLodGroups[2].forEach((mesh) => { mesh.visible = false; });
+    mapGroup.userData.rockLodGroups = rockLodGroups;
+    mapGroup.userData.rockLodBands = rockLodBands;
     rockGrass.forEach((mesh, type) => {
       mesh.count = rockGrassCounts[type];
       mesh.castShadow = false; mesh.receiveShadow = true;
