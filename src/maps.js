@@ -838,7 +838,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       mesh.count = rockCounts[type];
       mesh.castShadow = true; mesh.receiveShadow = true;
       mesh.instanceMatrix.needsUpdate = true;
-      mesh.computeBoundingSphere();
+      mesh.computeBoundingSphere(); mesh.frustumCulled = true;
       mesh.userData.lodDistance = rockLodDistance;
       mesh.userData.windPhaseSeed = rockWindPhase;
       mesh.userData.windAmplitude = 0.018;
@@ -848,7 +848,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       mesh.count = rockGrassCounts[type];
       mesh.castShadow = false; mesh.receiveShadow = true;
       mesh.instanceMatrix.needsUpdate = true;
-      mesh.computeBoundingSphere();
+      mesh.computeBoundingSphere(); mesh.frustumCulled = true;
       mapGroup.add(mesh);
     });
     const paintMats = ['#bd9b70', '#c98969', '#829994', '#c2a76f', '#a88778', '#9da77c'].map((color) => assets.createPBRMaterial('facade', color, { repeat: [2, 2], roughness: 0.86 }));
