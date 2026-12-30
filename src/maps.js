@@ -283,13 +283,16 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const leafMats = [0x376b3a, 0x467a43, 0x587d3c].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.94 }));
     const trunkMat = new THREE.MeshStandardMaterial({ color: 0x60472f, roughness: 0.95 });
     const treeCount = quality === 'ultra' ? 5600 : quality === 'high' ? 3600 : 2200;
+    // Procedural low-poly silhouette is still a documented fallback, but add
+    // a small, authored-geometry canopy family with irregular crown lobes,
+    // branching and species variation instead of identical sphere clusters.
     const trees = [
-      new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), leafMats[0], treeCount),
-      new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), leafMats[1], treeCount),
-      new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), leafMats[2], treeCount * 2)
+      new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), leafMats[0], treeCount),
+      new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), leafMats[1], treeCount),
+      new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 1), leafMats[2], treeCount * 2)
     ];
-    const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.38, 0.52, 3.5, 6), trunkMat, treeCount);
-    const branches = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.14, 0.24, 3.6, 6), trunkMat, treeCount * 2);
+    const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.38, 0.52, 3.5, 8), trunkMat, treeCount);
+    const branches = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.12, 0.2, 3.1, 7), trunkMat, treeCount * 2);
     const dummy = new THREE.Object3D();
     let treeIndex = 0;
     for (let i = 0; i < treeCount; i++) {
