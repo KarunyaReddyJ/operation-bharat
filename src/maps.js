@@ -270,6 +270,9 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       delhi: { water: 0x477b8a, wet: 0x665b47, damp: 0x817660, dry: 0xa49a7d }
     }[mapKey] || { water: 0x3f8795, wet: 0x625b48, damp: 0x81765d, dry: 0x9b916f };
     const waterMat = new THREE.MeshPhysicalMaterial({ color: cityWaterPalette.water, roughness: 0.22, metalness: 0.04, clearcoat: 0.7, clearcoatRoughness: 0.2 });
+    waterMat.envMapIntensity = 0.35;
+    waterMat.specularIntensity = 0.5;
+    waterMat.specularColor = new THREE.Color(0x9bbec5);
     const waterRoughnessCanvas = document.createElement('canvas');
     waterRoughnessCanvas.width = 128; waterRoughnessCanvas.height = 128;
     const waterRoughnessCtx = waterRoughnessCanvas.getContext('2d');
