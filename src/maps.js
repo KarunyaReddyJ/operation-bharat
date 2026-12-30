@@ -571,6 +571,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       mesh.count = counts[index]; mesh.instanceMatrix.needsUpdate = true; mesh.castShadow = true; mesh.receiveShadow = true;
       mesh.computeBoundingSphere(); mesh.frustumCulled = true;
       mesh.userData.shadowBudget = treeShadowBudget;
+      if (quality === 'medium') mesh.castShadow = false;
       mesh.userData.lodDistance = foliageLodDistance;
       mapGroup.add(mesh);
     });
@@ -578,7 +579,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     trunks.instanceMatrix.needsUpdate = true; branches.instanceMatrix.needsUpdate = true;
     trunks.computeBoundingSphere(); branches.computeBoundingSphere();
     trunks.frustumCulled = true; branches.frustumCulled = true;
-    trunks.castShadow = true; branches.castShadow = true;
+    trunks.castShadow = quality !== 'medium'; branches.castShadow = quality !== 'medium';
     trunks.userData.shadowBudget = treeShadowBudget; branches.userData.shadowBudget = treeShadowBudget;
     trunks.userData.lodDistance = foliageLodDistance; branches.userData.lodDistance = foliageLodDistance;
     mapGroup.add(trunks, branches);
