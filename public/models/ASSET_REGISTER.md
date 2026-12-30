@@ -135,3 +135,5 @@ Rock scatter count and attempts scale by graphics preset (Ultra/High/Medium: 520
 Forest scatter is bounded to 4× candidate attempts and stops when accepted tree capacity is reached, avoiding excessive generation work in sparse urban regions.
 
 Ground-cover scatter is bounded to 2× candidate attempts and directly tracks accepted blades, reducing worst-case generation time when terrain/water/urban masks reject samples.
+
+Rock scatter uses an explicit quality-scaled candidate attempt cap of eight times the accepted budget, keeping procedural generation bounded in sparse areas.
