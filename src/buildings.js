@@ -54,6 +54,8 @@ function getMaterials(assets) {
     interiorWall: pbr('facade', '#b5a58a', [2, 2], 0.91),
     interiorTile: pbr('stone', '#a89b83', [4, 4], 0.94),
     darkTile: pbr('stone', '#726c5f', [3, 3], 0.96),
+    interiorGrout: new THREE.MeshStandardMaterial({ color: 0x5d5a50, roughness: 0.96 }),
+    wallPatch: new THREE.MeshStandardMaterial({ color: 0x93836d, roughness: 0.97 }),
     plasterWear: new THREE.MeshStandardMaterial({ color: 0x93836d, roughness: 0.96 }),
     ceiling: new THREE.MeshStandardMaterial({ color: 0xb9ad98, roughness: 0.94 }),
     metalHardware: new THREE.MeshStandardMaterial({ color: 0x343a3a, roughness: 0.45, metalness: 0.62 }),
@@ -459,6 +461,14 @@ export function createBuildingPrefab(type, { assets, models, position = { x: 0, 
   for (let level = 0; level < floors; level++) {
     const floorY = level * H;
     solidBox(0, floorY + H - 0.16, 0, W - 0.12, 0.12, D - 0.12, mat.ceiling, false);
+    // Fine floor joint strips sit flush in the interior floor, not above the
+    // actor's foot path. They give large floor slabs a readable tile scale.
+    for (let tileZ = -D / 2 + 0.65; tileZ < D / 2 - 0.5; tileZ += 1.4) {
+      solidBox(0, floorY + 0.006, tileZ, W - 0.5, 0.012, 0.018, mat.interiorGrout, false);
+    }
+    for (let tileX = -W / 2 + 0.65; tileX < W / 2 - 0.5; tileX += 1.4) {
+      solidBox(tileX, floorY + 0.006, 0, 0.018, 0.012, D - 0.5, mat.interiorGrout, false);
+    }
     // Room-specific floor finish: narrow tiled bands at entries and along
     // the wall edges break up the large plain floor slab.
     for (const side of [-1, 1]) {
@@ -480,6 +490,12 @@ export function createBuildingPrefab(type, { assets, models, position = { x: 0, 
     for (const fixtureX of [-W * 0.28, W * 0.28]) {
       solidBox(fixtureX, floorY + H - 0.12, 0, 0.42, 0.035, 0.18, mat.metalHardware, false);
       solidBox(fixtureX, floorY + H - 0.09, 0, 0.32, 0.025, 0.12, fixtureMat, false);
+    }
+    // Restrained plaster repair patches and wall wear strips add material
+    // breakup in interior rooms without changing navigation or collision.
+    for (const patchSide of [-1, 1]) {
+      solidBox(patchSide * (W / 2 - 0.31), floorY + 1.2, -D / 2 + 1.05, 0.025, 0.55, 0.72, mat.wallPatch, false);
+      solidBox(0.42 * patchSide, floorY + 2.1, D / 2 - 0.34, 0.42, 0.28, 0.025, mat.plasterWear, false);
     }
     // Exposed cable conduit and a small distribution box add a functional
     // service detail without becoming player-blocking props.
