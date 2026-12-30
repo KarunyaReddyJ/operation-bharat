@@ -161,3 +161,5 @@ Instanced tree crowns, trunks, and branches compute bounds and enable frustum cu
 Rock and rocky ground-cover instance batches compute bounds and enable frustum culling; view-edge/shadow pop behavior still needs browser review.
 
 Dense tree crown and branch shadows are disabled on Medium and enabled on High/Ultra. This quality/performance tradeoff needs lighting and contact-shadow review in browser.
+
+Shrub batches compute bounds and use frustum culling; cast shadows are disabled on Medium and enabled on High/Ultra. Browser edge and shadow transition review remains required.
