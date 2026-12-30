@@ -270,3 +270,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Ground-cover grass batches identify as procedural crossed-blade grass and carry `UNVERIFIED_PROCEDURAL_GROUND_COVER` status. This makes the quality boundary explicit; it does not pass the authored grass/leaf PBR requirement.
 
 - Building prefab metadata now distinguishes an authored exterior base from procedural additions and explicitly marks the generated interior shell as unverified. This avoids claiming final architecture compliance before camera, collision, and close-up material review.
+
+- Building status now reports exterior and interior quality separately: imported exterior bases remain unverified pending close visual review; generated interiors are explicitly procedural/unverified. This is a compliance-status clarification and does not add new authored architecture assets.
