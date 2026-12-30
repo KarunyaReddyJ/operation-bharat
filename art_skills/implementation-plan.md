@@ -174,3 +174,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - The subdivided radial lake mesh now includes UV coordinates so its generated roughness/normal material maps can be sampled consistently. This enables the static water material layers but does not add wave/refraction/depth-aware shoreline rendering.
 
 - Wet, damp, and dry shoreline bands now receive a low-strength generated normal texture to add subtle surface response across the shore transition. This remains static procedural bank material and does not create physically modeled wet sand, sediment, or water-edge deformation.
+
+- Lake water material now uses restrained environment/specular intensity and a muted highlight tint to avoid an overly mirror-like blue plastic look under the current scene. This is a parameter calibration hypothesis; only in-engine capture can validate it across HDRI/daylight and WebGPU/WebGL.
