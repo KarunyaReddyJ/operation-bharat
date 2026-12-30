@@ -120,3 +120,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Added subdued continuous edge markings alongside existing centerline dashes to improve road read from the drop camera and ground level. Road width, terrain conformity, and marking visibility still need in-game inspection; it remains code-generated ribbon art.
 
 - Sparse low-poly grass tufts are now instanced around smaller rocky-plateau and ridge outcrops to soften the boulder-to-ground transition. They remain procedural and are not a true crack/talus ecology mesh; close placement, shadows, and collision clearance require browser review.
+
+- Lake shore bands now receive sparse instanced gravel/pebble scatter near the wet/damp transition rather than a smooth empty ring. Pebbles are still low-poly generated forms, and the visual scatter is not coupled to a true shoreline elevation/erosion mesh; browser review is needed for floating/intersection issues.
