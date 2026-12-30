@@ -620,3 +620,8 @@ if (brMapSource.includes('mesh.userData.wind = { phase: grassWindPhase, amplitud
   && brMapSource.includes('direction: grassWindDirection.clone()'))
   pass('Ground-cover wind and LOD data are consolidated on the render batch for future shader integration.');
 else fail('Consolidated ground-cover wind metadata is missing.');
+
+if (brMapSource.includes("rockWind = { phase: rockWindPhase, amplitude: 0.018, intendedEffect: 'attached-vegetation-only' }")
+  && brMapSource.includes('mesh.userData.wind = { ...rockWind }'))
+  pass('Rock biome wind metadata is consolidated and explicitly scoped to attached vegetation, not rock motion.');
+else fail('Consolidated rock biome wind metadata/scope is missing.');
