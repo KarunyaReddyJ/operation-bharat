@@ -295,7 +295,7 @@ export function createActor(name, accentHex, isBot, scene, assets) {
   let currentAction = null;
   let animationMode = 'loading';
   let animationFailure = null;
-  let modelDiagnostics = { path: null, skinnedMeshes: 0, joints: 0, namedJoints: [] };
+  let modelDiagnostics = { path: null, qualityTier: 'procedural-blockout', qualityStatus: 'UNVERIFIED_BLOCKOUT', skinnedMeshes: 0, joints: 0, namedJoints: [] };
   let weaponSocketName = 'procedural-body-mount';
   const weaponMountBasePosition = weaponMount.position.clone();
   const femaleRig = actorSerial++ % 2 === 1;
@@ -312,6 +312,16 @@ export function createActor(name, accentHex, isBot, scene, assets) {
     if (!loaded) {
       body.visible = true;
       animationMode = 'procedural-fallback';
+      modelDiagnostics = {
+        path: modelPath,
+        qualityTier: 'procedural-blockout',
+        qualityStatus: 'UNVERIFIED_BLOCKOUT',
+        loadStatus: 'asset-missing',
+        skinnedMeshes: 0,
+        joints: 0,
+        namedJoints: []
+      };
+      console.warn(`[Operation Bharat] Operator GLB failed to load (${modelPath}); procedural blockout is visible, not final character art.`);
       return;
     }
     const model = cloneSkinnedModel(loaded.model);
@@ -357,6 +367,9 @@ export function createActor(name, accentHex, isBot, scene, assets) {
     const skinnedMesh = findSkinnedMesh(model);
     modelDiagnostics = {
       path: modelPath,
+      qualityTier: 'low-baseline-rocketbox',
+      qualityStatus: 'UNVERIFIED_LOW_BASELINE',
+      loadStatus: 'loaded',
       skinnedMeshes: (() => { let count = 0; model.traverse((object) => { if (object.isSkinnedMesh) count++; }); return count; })(),
       joints: skinnedMesh?.skeleton?.bones?.length || 0,
       namedJoints: (skinnedMesh?.skeleton?.bones || []).map((bone) => bone.name)
