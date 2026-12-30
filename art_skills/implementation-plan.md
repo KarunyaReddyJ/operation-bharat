@@ -124,3 +124,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Lake shore bands now receive sparse instanced gravel/pebble scatter near the wet/damp transition rather than a smooth empty ring. Pebbles are still low-poly generated forms, and the visual scatter is not coupled to a true shoreline elevation/erosion mesh; browser review is needed for floating/intersection issues.
 
 - Lake water is now a 12-ring radial mesh with city-tinted shallow edge and darker deep-center vertex color interpolation, plus a restrained static ripple normal. This improves the visual cue of depth but remains a circular flat surface and ring bank approximation; it does not follow the actual irregular hydrology outline, use depth-buffer shoreline blending, or simulate waves/refraction.
+
+- Battle Royale forest, grass/shrub, and rock scatter now use separate deterministic map-key seeded random streams. This makes world visuals reproducible for browser screenshots and regression comparisons rather than changing every launch. Building placement and other non-BR procedural systems may still need seed audits.
