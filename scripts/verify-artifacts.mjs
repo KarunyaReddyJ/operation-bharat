@@ -306,3 +306,7 @@ if (brMapSource.includes('roadBaseMat') && brMapSource.includes('shoulderMat')
   && brMapSource.includes('new THREE.PlaneGeometry(w + 3.2, d + 3.2)')
   && brMapSource.includes('new THREE.PlaneGeometry(w + 1.0, d + 1.0)')) pass('Battle Royale road ribbons have layered gravel shoulder, compacted base, and paved center material bands.');
 else fail('Layered road shoulder and pavement material geometry is missing.');
+
+if (brMapSource.includes('zEdges') && brMapSource.includes('xEdges') && brMapSource.includes('edgeMat')
+  && brMapSource.includes('mapGroup.add(zDashes, xDashes, zEdges, xEdges)')) pass('Layered roads include low-contrast continuous edge markings alongside lane dashes.');
+else fail('Road edge marking layer is missing.');
