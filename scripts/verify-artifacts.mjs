@@ -505,3 +505,7 @@ if (brMapSource.includes('vertexColors: true, side: THREE.DoubleSide')
   && brMapSource.includes('new THREE.MeshStandardMaterial({ color, roughness: 1, vertexColors: true, side: THREE.DoubleSide })'))
   pass('Thin procedural canopy and grass planes render from both sides to avoid one-sided culling in the windless low-poly vegetation.');
 else fail('Double-sided foliage and grass plane material configuration is missing.');
+
+if (brMapSource.includes('grassWindUniform = new THREE.Vector3') && brMapSource.includes('mesh.userData.windUniform = grassWindUniform.clone()'))
+  pass('Ground-cover wind parameters are packaged as a shared vector for a future GPU deformation pass.');
+else fail('Shared ground-cover wind parameter vector is missing.');
