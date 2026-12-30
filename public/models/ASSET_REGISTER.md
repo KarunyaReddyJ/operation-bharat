@@ -139,3 +139,5 @@ Ground-cover scatter is bounded to 2× candidate attempts and directly tracks ac
 Rock scatter uses an explicit quality-scaled candidate attempt cap of eight times the accepted budget, keeping procedural generation bounded in sparse areas.
 
 Shoreline gravel instance budget scales by quality preset (1600/1000/600) and caps per-lake scatter; device performance and edge density remain unprofiled.
+
+Crossed grass blade instance capacity is sized from the quality preset's ground-cover count to avoid a fixed oversized buffer on mobile.
