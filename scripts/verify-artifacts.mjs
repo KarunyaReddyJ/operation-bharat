@@ -478,3 +478,7 @@ if (brMapSource.includes('shorePebbleBudget = quality === \'ultra\' ? 1600 : qua
   && brMapSource.includes('shorePebbleBudget / LAKES.length'))
   pass('Shoreline gravel instance and per-lake scatter budgets scale with graphics quality.');
 else fail('Quality-scaled shoreline gravel budget is missing.');
+
+if (brMapSource.includes('grassBladeBudget = detailCount * 3') && brMapSource.includes('new THREE.InstancedMesh(geometry, mat, grassBladeBudget)'))
+  pass('Crossed grass blade instance capacity scales explicitly with the graphics quality scatter count.');
+else fail('Quality-scaled grass blade instance budget is missing.');
