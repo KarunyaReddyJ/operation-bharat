@@ -495,3 +495,8 @@ if (brMapSource.includes('grassWindPhase') && brMapSource.includes('windAmplitud
   && brMapSource.includes('windSpeed = mapKey === \'mumbai\''))
   pass('Ground cover carries deterministic wind phase and city-specific intended wind amplitude/speed metadata (no animation yet).');
 else fail('Ground-cover wind metadata is missing.');
+
+if (brMapSource.includes('rockWindPhase') && brMapSource.includes('windAmplitude = 0.018')
+  && brMapSource.includes('mesh.userData.windPhaseSeed = rockWindPhase'))
+  pass('Rock/rocky-biome instances expose deterministic intended subtle wind metadata for attached vegetation/shading systems.');
+else fail('Rocky biome wind metadata is missing.');
