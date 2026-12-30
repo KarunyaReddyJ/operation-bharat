@@ -59,3 +59,5 @@ Battle Royale grass uses crossed tapered low-poly blade geometry instanced by ma
 Ground-cover scatter now uses clustered crossed-blade instances and sets actual visible counts to the number placed rather than full allocated budgets. This is a procedural low-poly system and still lacks authored grass/leaf texture assets, wind animation, and visual LOD review.
 
 Battle Royale road ribbons add gravel shoulder, compacted base, and paved center bands in generated geometry. Road surfaces remain procedural planar ribbons, with terrain contact, road markings, close material fidelity, and bridge transitions still needing runtime review.
+
+Rocky plateau and smaller ridge outcrops receive sparse low-poly instanced grass tufts to soften rock-to-ground transitions. This is procedural set dressing; close-range placement and visual fidelity are unverified.
