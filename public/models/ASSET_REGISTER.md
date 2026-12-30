@@ -97,3 +97,5 @@ Procedural rock instances use generated roughness breakup plus normal and vertex
 Road surfaces have generated asphalt grain roughness/low-strength normal detail layered over city-specific ribbon bands. They remain planar code-generated ribbons and need in-engine material and terrain contact review.
 
 Interior shells have tiled floor bands and entry/wall-edge contrast details alongside ceiling, fixture, trim, and service dressing. Still procedural shell art, not authored photoreal interiors; runtime visual/collision review needed.
+
+Interior service conduit runs include spaced clamp-ring detail. Procedural embellishment only; runtime close-range overlap and lighting remain unverified.
