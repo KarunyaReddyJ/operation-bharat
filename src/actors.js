@@ -164,6 +164,8 @@ export function createActor(name, accentHex, isBot, scene, assets) {
   const fabricSeamMat = new THREE.MeshStandardMaterial({ color: 0x41484a, roughness: 0.95 });
   const visorMat = new THREE.MeshPhysicalMaterial({ color: 0x162432, roughness: 0.12, metalness: 0.9, clearcoat: 1.0 });
   const skinHighlightMat = new THREE.MeshStandardMaterial({ color: 0xb78363, roughness: 0.7 });
+  const skinShadowMat = new THREE.MeshStandardMaterial({ color: 0x654b3b, roughness: 0.84 });
+  const faceDetailMat = new THREE.MeshStandardMaterial({ color: 0x8b624d, roughness: 0.76 });
   const helmetHardwareMat = new THREE.MeshStandardMaterial({ color: 0x343b3f, roughness: 0.48, metalness: 0.5 });
   const clothPanelMat = new THREE.MeshStandardMaterial({ color: 0x353d36, roughness: 0.92 });
   const pouchMat = new THREE.MeshStandardMaterial({ color: 0x4b5145, roughness: 0.88 });
@@ -240,6 +242,11 @@ export function createActor(name, accentHex, isBot, scene, assets) {
   // Head, neck and helmet with a dark face shield and visible helmet hardware.
   addMesh(new THREE.CylinderGeometry(0.075, 0.085, 0.14, 10), skinMat, body, 0, 1.53, 0);
   addMesh(new THREE.SphereGeometry(0.155, 16, 12), skinMat, body, 0, 1.68, 0.015);
+  // Face/neck forms are explicitly only blockout cues: skin tone, jaw shadow,
+  // and neck separation. This is not facial anatomy or a final human head.
+  addMesh(new THREE.SphereGeometry(0.075, 12, 8), skinShadowMat, body, 0, 1.62, 0.07);
+  addMesh(new THREE.BoxGeometry(0.08, 0.035, 0.03), faceDetailMat, body, -0.045, 1.69, 0.11);
+  addMesh(new THREE.BoxGeometry(0.08, 0.035, 0.03), faceDetailMat, body, 0.045, 1.69, 0.11);
   addMesh(new THREE.SphereGeometry(0.19, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), helmetShellMat, body, 0, 1.73, -0.01);
   addMesh(new THREE.BoxGeometry(0.29, 0.045, 0.13), darkMat, body, 0, 1.66, 0.12);
   addMesh(new THREE.BoxGeometry(0.25, 0.075, 0.045), visorMat, body, 0, 1.67, 0.155);
