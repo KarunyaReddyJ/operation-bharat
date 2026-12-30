@@ -545,14 +545,17 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const nearTrees = makeCanopySet(1, 1, 'near');
     const midTrees = makeCanopySet(0.62, 0.86, 'mid');
     const farTrees = makeCanopySet(0.28, 0.68, 'far');
-    // A shared near/mid/far instance layout is authored below. Distances are
-    // recorded per group for a later camera-aware visibility pass; this avoids
-    // claiming that metadata alone performs LOD switching.
-    trees.forEach((mesh) => {
+    // LOD geometry sets are separate objects, and the renderer switches their
+    // visibility by camera distance. Each band keeps independent capacity and
+    // count; authored hero foliage remains a future art requirement.
+    const foliageLodGroups = [nearTrees, midTrees, farTrees];
+    foliageLodGroups.forEach((set, lodIndex) => set.forEach((mesh) => {
       mesh.userData.geometryQuality = 'procedural-low-poly-canopy';
       mesh.userData.nearHeroAsset = false;
       mesh.userData.visualStatus = 'UNVERIFIED_PROCEDURAL_FOLIAGE';
-    });
+      mesh.userData.lodBand = foliageLodBands[lodIndex].representation;
+      mesh.userData.lodDistance = foliageLodBands[lodIndex].distance;
+    }));
     const canopyWindSeed = (mapKey.length * 0x27d4eb2d + 0x165667b1) >>> 0;
     const canopyWindPhase = (canopyWindSeed % 6283) / 1000;
     const trunks = new THREE.InstancedMesh(barkGeometry, trunkMat, treeCount);
