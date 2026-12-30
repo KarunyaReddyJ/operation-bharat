@@ -335,6 +335,9 @@ export function createBuildingPrefab(type, { assets, models, position = { x: 0, 
       const downX = side * (W / 2 - 0.16), downZ = D / 2 - 0.18;
       mesh(new THREE.CylinderGeometry(0.045, 0.055, totalH - 0.42, 8), mat.metalHardware, downX, totalH / 2, downZ, group, { shell: true });
       mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.34, 8), mat.metalHardware, downX, 0.36, D / 2 + 0.02, group, { rotation: [Math.PI / 2, 0, 0], shell: true });
+      // Drain outlet elbow and a small splash pad finish the base of the run.
+      mesh(new THREE.TorusGeometry(0.12, 0.045, 6, 10, Math.PI / 2), mat.metalHardware, downX, 0.28, D / 2 + 0.12, group, { rotation: [0, Math.PI / 2, 0], shell: true });
+      solidBox(downX, 0.03, D / 2 + 0.32, 0.72, 0.06, 0.38, mat.darkTile, false, group, true);
       for (let level = 1; level < floors; level++) {
         solidBox(0, level * H + 0.03, D / 2 + 0.16, W + 0.24, 0.055, 0.035, mat.plasterWear, false, group, true);
       }
