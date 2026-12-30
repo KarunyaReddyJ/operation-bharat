@@ -683,6 +683,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const rockInstances = rockGeometries.map((geometry, type) =>
       new THREE.InstancedMesh(geometry, rockMaterials[type], 520)
     );
+    const rockLodDistance = quality === 'ultra' ? 380 : quality === 'high' ? 300 : 220;
     const rockGrassMats = [0x626e4e, 0x707b58, 0x8a8a68].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.98 }));
     const rockGrass = rockGrassMats.map((mat) => new THREE.InstancedMesh(new THREE.ConeGeometry(0.18, 0.72, 4), mat, 1800));
     const rockGrassCounts = [0, 0, 0];
@@ -720,6 +721,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       mesh.castShadow = true; mesh.receiveShadow = true;
       mesh.instanceMatrix.needsUpdate = true;
       mesh.computeBoundingSphere();
+      mesh.userData.lodDistance = rockLodDistance;
       mapGroup.add(mesh);
     });
     rockGrass.forEach((mesh, type) => {
