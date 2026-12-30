@@ -171,3 +171,5 @@ Rock-edge grass tufts use vertex-color breakup and double-sided rendering; they 
 Shrub batches expose intended LOD distances by graphics quality (120/170/220 m), but no actual mesh LOD transition is active.
 
 Forest density acceptance scales by quality (Ultra 100%, High 82%, Medium 62%) for mobile performance. Visual density still needs screenshot/device review.
+
+Rock scatter density scales by graphics quality (Ultra 100%, High 78%, Medium 55%); device performance and visual density remain unprofiled.
