@@ -713,9 +713,15 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
         if (j === 3) medkitSpots.push([x + 0.45, z + 0.3, base]);
       }
     }
-    const roadMat = new THREE.MeshStandardMaterial({ color: 0x464746, roughness: 0.95 });
-    const roadBaseMat = new THREE.MeshStandardMaterial({ color: 0x635c4e, roughness: 0.98 });
-    const shoulderMat = new THREE.MeshStandardMaterial({ color: 0x827661, roughness: 0.98 });
+    const roadCityPalette = {
+      hyderabad: { asphalt: 0x464746, base: 0x635c4e, shoulder: 0x827661 },
+      mumbai: { asphalt: 0x3c4548, base: 0x58635d, shoulder: 0x777e75 },
+      bengaluru: { asphalt: 0x434745, base: 0x615e4f, shoulder: 0x7c8066 },
+      delhi: { asphalt: 0x494844, base: 0x6b6253, shoulder: 0x8a7d67 }
+    }[mapKey] || { asphalt: 0x464746, base: 0x635c4e, shoulder: 0x827661 };
+    const roadMat = new THREE.MeshStandardMaterial({ color: roadCityPalette.asphalt, roughness: 0.95 });
+    const roadBaseMat = new THREE.MeshStandardMaterial({ color: roadCityPalette.base, roughness: 0.98 });
+    const shoulderMat = new THREE.MeshStandardMaterial({ color: roadCityPalette.shoulder, roughness: 0.98 });
     for (const [x, z, w, d] of [[0, 0, 16, 8000], [0, 0, 8000, 16], [-3000, 0, 10, 5200], [3000, 0, 10, 5200], [0, -2600, 5200, 10], [0, 2600, 5200, 10], [-1850, -1750, 3200, 10], [1900, 1600, 3000, 10]]) {
       // Layered road cross-section: compacted earth/gravel shoulders and a
       // darker paved center. The ribbon remains code-generated map geometry.
