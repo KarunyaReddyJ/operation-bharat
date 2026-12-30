@@ -190,3 +190,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Rock scatter now reserves 36 m local cells to reduce duplicate boulder placements and visibly intersecting clumps. This is a simple spacing heuristic; size-aware overlap, slope-aware geology, and natural outcrop grouping still need browser review.
 
 - Rock placement budget now scales with graphics quality (520/360/220) and limits scatter attempts proportionally, rather than always generating the Ultra count. This reduces low preset work; actual frame time, draw calls, memory, and visual density still need device/browser profiling.
+
+- Forest scatter now bounds candidate attempts to four times the requested tree count and exits once the accepted instance budget is reached. This prevents an unbounded loop in sparse/urban regions; density distribution still needs visual tuning.
