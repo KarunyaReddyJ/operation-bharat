@@ -324,6 +324,22 @@ export function createBuildingPrefab(type, { assets, models, position = { x: 0, 
     // Deep plinth, drain course, service conduits, roof parapet and water tank.
     solidBox(0, 0, 0, W + 0.4, 0.24, D + 0.4, mat.darkTrim, false, group, true);
     solidBox(0, 0.24, D / 2 + 0.08, W + 0.42, 0.18, 0.28, mat.trim, false, group, true);
+    // Exterior drainage and weathering details: downspout elbows, wall
+    // expansion seams, and a shallow sill/drip edge are shared architectural
+    // elements, with their placement driven by the building's measured shell.
+    for (const side of [-1, 1]) {
+      const downX = side * (W / 2 - 0.16), downZ = D / 2 - 0.18;
+      mesh(new THREE.CylinderGeometry(0.045, 0.055, totalH - 0.42, 8), mat.metalHardware, downX, totalH / 2, downZ, group, { shell: true });
+      mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.34, 8), mat.metalHardware, downX, 0.36, D / 2 + 0.02, group, { rotation: [Math.PI / 2, 0, 0], shell: true });
+      for (let level = 1; level < floors; level++) {
+        solidBox(0, level * H + 0.03, D / 2 + 0.16, W + 0.24, 0.055, 0.035, mat.plasterWear, false, group, true);
+      }
+    }
+    // Window sill drip caps and layered facade trim cast small shadows at
+    // grazing angles; they are separate geometry, not a flat texture decal.
+    for (const along of [-W * 0.3, 0, W * 0.3]) {
+      solidBox(along, 1.0, D / 2 + 0.18, 1.55, 0.07, 0.26, mat.trim, false, group, true);
+    }
     for (const sx of [-1, 1]) {
       for (let i = 0; i < 5; i++) {
         const x = sx * (W / 2 + 0.03);
