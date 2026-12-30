@@ -739,6 +739,20 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const rockMaterials = [0x77766c, 0x8b8172, 0x686b66].map((color) =>
       new THREE.MeshStandardMaterial({ color, roughness: 0.94, metalness: 0.015, vertexColors: true, flatShading: true })
     );
+    const rockWeatherCanvas = document.createElement('canvas');
+    rockWeatherCanvas.width = 128; rockWeatherCanvas.height = 128;
+    const rockWeatherCtx = rockWeatherCanvas.getContext('2d');
+    rockWeatherCtx.fillStyle = '#808080'; rockWeatherCtx.fillRect(0, 0, 128, 128);
+    for (let stain = 0; stain < 90; stain++) {
+      const sx = (stain * 23) % 128, sy = (stain * 41) % 128;
+      rockWeatherCtx.fillStyle = stain % 3 ? '#727272' : '#969696';
+      rockWeatherCtx.fillRect(sx, sy, 2 + stain % 7, 2 + stain % 5);
+    }
+    const rockWeatherMap = new THREE.CanvasTexture(rockWeatherCanvas);
+    rockWeatherMap.colorSpace = THREE.NoColorSpace;
+    rockWeatherMap.wrapS = rockWeatherMap.wrapT = THREE.RepeatWrapping;
+    rockWeatherMap.repeat.set(2.5, 2.5);
+    rockMaterials.forEach((material) => { material.roughnessMap = rockWeatherMap; material.roughness = 0.92; });
     const rockNormalCanvas = document.createElement('canvas');
     rockNormalCanvas.width = 64; rockNormalCanvas.height = 64;
     const rockNormalCtx = rockNormalCanvas.getContext('2d');
