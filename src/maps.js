@@ -563,27 +563,29 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const rockGrassMats = [0x626e4e, 0x707b58, 0x8a8a68].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.98 }));
     const rockGrass = rockGrassMats.map((mat) => new THREE.InstancedMesh(new THREE.ConeGeometry(0.18, 0.72, 4), mat, 1800));
     const rockGrassCounts = [0, 0, 0];
+    let rockSeed = (mapKey.length * 0xc2b2ae35 + 0x6d2b79f5) >>> 0;
+    const rockRandom = () => ((rockSeed = (1664525 * rockSeed + 1013904223) >>> 0) / 4294967296);
     let rockCounts = [0, 0, 0], rockPlaced = 0, rockAttempts = 0;
     const rockDummy = new THREE.Object3D();
     while (rockPlaced < 520 && rockAttempts++ < 4200) {
-      const x = (Math.random() - 0.5) * 7800, z = (Math.random() - 0.5) * 7800;
+      const x = (rockRandom() - 0.5) * 7800, z = (rockRandom() - 0.5) * 7800;
       const region = terrainRegionAt(x, z, mapKey);
       const rockDensity = region === 'granite-ridge' ? 0.82 : region === 'rocky-plateau' ? 0.2 : 0;
-      if (Math.random() > rockDensity || waterAt(x, z, mapKey)) continue;
-      const y = terrainHeight(x, z, true, mapKey), size = 1.2 + Math.random() * 5.8;
-      const type = Math.floor(Math.random() * rockInstances.length), instanceIndex = rockCounts[type]++;
+      if (rockRandom() > rockDensity || waterAt(x, z, mapKey)) continue;
+      const y = terrainHeight(x, z, true, mapKey), size = 1.2 + rockRandom() * 5.8;
+      const type = Math.floor(rockRandom() * rockInstances.length), instanceIndex = rockCounts[type]++;
       rockDummy.position.set(x, y + size * 0.24, z);
-      rockDummy.scale.set(size, size * (0.36 + Math.random() * 0.3), size * (0.62 + Math.random() * 0.42));
-      rockDummy.rotation.set(Math.random() * 0.24, Math.random() * Math.PI * 2, Math.random() * 0.2);
+      rockDummy.scale.set(size, size * (0.36 + rockRandom() * 0.3), size * (0.62 + rockRandom() * 0.42));
+      rockDummy.rotation.set(rockRandom() * 0.24, rockRandom() * Math.PI * 2, rockRandom() * 0.2);
       rockDummy.updateMatrix();
       rockInstances[type].setMatrixAt(instanceIndex, rockDummy.matrix);
       // Small, sparse tufts collect in cracks and at the foot of outcrops.
       if (region === 'rocky-plateau' || (region === 'granite-ridge' && size < 3.4)) {
         for (let tuft = 0; tuft < 3; tuft++) {
           const grassType = (type + tuft) % rockGrass.length, grassIndex = rockGrassCounts[grassType]++;
-          rockDummy.position.set(x + (Math.random() - 0.5) * size * 1.2, y + 0.06, z + (Math.random() - 0.5) * size * 1.2);
-          rockDummy.scale.set(0.45 + Math.random() * 0.8, 0.45 + Math.random() * 0.75, 0.45 + Math.random() * 0.8);
-          rockDummy.rotation.set((Math.random() - 0.5) * 0.25, Math.random() * 6.28, (Math.random() - 0.5) * 0.2);
+          rockDummy.position.set(x + (rockRandom() - 0.5) * size * 1.2, y + 0.06, z + (rockRandom() - 0.5) * size * 1.2);
+          rockDummy.scale.set(0.45 + rockRandom() * 0.8, 0.45 + rockRandom() * 0.75, 0.45 + rockRandom() * 0.8);
+          rockDummy.rotation.set((rockRandom() - 0.5) * 0.25, rockRandom() * 6.28, (rockRandom() - 0.5) * 0.2);
           rockDummy.updateMatrix(); rockGrass[grassType].setMatrixAt(grassIndex, rockDummy.matrix);
         }
       }
