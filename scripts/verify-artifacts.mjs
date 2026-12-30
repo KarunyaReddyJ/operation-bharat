@@ -407,3 +407,8 @@ else fail('Rock LOD distance metadata is missing.');
 if (brMapSource.includes('shorePebbleLodDistance') && brMapSource.includes('shorePebbles.userData.lodDistance = shorePebbleLodDistance')
   && brMapSource.includes("quality === 'ultra' ? 180")) pass('Shoreline pebble instances expose intended quality-aware LOD distance metadata.');
 else fail('Shoreline pebble LOD metadata is missing.');
+
+if (brMapSource.includes('canopyWindPhase') && brMapSource.includes('windPhaseSeed')
+  && brMapSource.includes('windAmplitude = region === \'lake-margin\''))
+  pass('Canopy instances expose deterministic wind phase and biome-specific wind amplitude metadata (shader animation not yet applied).');
+else fail('Canopy wind phase/amplitude metadata is missing.');
