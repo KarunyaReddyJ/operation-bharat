@@ -618,8 +618,17 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       }
     }
     const roadMat = new THREE.MeshStandardMaterial({ color: 0x464746, roughness: 0.95 });
+    const roadBaseMat = new THREE.MeshStandardMaterial({ color: 0x635c4e, roughness: 0.98 });
+    const shoulderMat = new THREE.MeshStandardMaterial({ color: 0x827661, roughness: 0.98 });
     for (const [x, z, w, d] of [[0, 0, 16, 8000], [0, 0, 8000, 16], [-3000, 0, 10, 5200], [3000, 0, 10, 5200], [0, -2600, 5200, 10], [0, 2600, 5200, 10], [-1850, -1750, 3200, 10], [1900, 1600, 3000, 10]]) {
-      const road = new THREE.Mesh(new THREE.PlaneGeometry(w, d), roadMat); road.rotation.x = -Math.PI / 2; road.position.set(x, 0.07, z); road.receiveShadow = true; mapGroup.add(road);
+      // Layered road cross-section: compacted earth/gravel shoulders and a
+      // darker paved center. The ribbon remains code-generated map geometry.
+      const shoulder = new THREE.Mesh(new THREE.PlaneGeometry(w + 3.2, d + 3.2), shoulderMat);
+      shoulder.rotation.x = -Math.PI / 2; shoulder.position.set(x, 0.055, z); shoulder.receiveShadow = true; mapGroup.add(shoulder);
+      const base = new THREE.Mesh(new THREE.PlaneGeometry(w + 1.0, d + 1.0), roadBaseMat);
+      base.rotation.x = -Math.PI / 2; base.position.set(x, 0.062, z); base.receiveShadow = true; mapGroup.add(base);
+      const road = new THREE.Mesh(new THREE.PlaneGeometry(w, d), roadMat);
+      road.rotation.x = -Math.PI / 2; road.position.set(x, 0.07, z); road.receiveShadow = true; mapGroup.add(road);
     }
     // Faded lane dashes and roadside gravel make the road network legible from
     // the drop camera while keeping every decoration out of the collision list.
