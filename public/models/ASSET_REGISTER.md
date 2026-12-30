@@ -17,3 +17,8 @@ Do not treat this inventory as a realism pass. Mark visual fidelity `UNVERIFIED`
 ## Visual-pass-02 shoreline note
 
 Battle Royale lakes currently use three procedural material rings for wet, damp, and dry bank coloration around circular water meshes. This is a useful color/material cue but not shoreline mesh shaping, depth blending, or a photoreal water solution. Rivers and OSM waterway banks still require a dedicated visual treatment and in-engine inspection.
+
+
+## Visual-pass-03 canopy note
+
+Battle Royale tree crowns use instanced low-poly icosahedron/dodecahedron lobes with variation and procedural trunks/branches. This is a silhouette improvement only; foliage remains procedural and low-detail, with no authored tree models, leaf-card PBR atlas, wind response, or visual LOD acceptance yet.
