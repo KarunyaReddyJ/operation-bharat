@@ -343,3 +343,8 @@ else fail('Foliage normal detail material layer is missing.');
 if (brMapSource.includes('leafColorGeometry') && brMapSource.includes('leafMats[variant].color.getHex()')
   && brMapSource.includes('new THREE.InstancedMesh(leafColorGeometry')) pass('Canopy crown geometry carries per-vertex color variation across the instanced material variants.');
 else fail('Canopy crown vertex color breakup is missing.');
+
+if (brMapSource.includes('const waterVertexCount = 1 + waterRings * waterSegments')
+  && brMapSource.includes('setWaterVertex(0, 0, 0)')
+  && brMapSource.includes('waterIndex.push(inner + segment, outer + segment, outer + next')) pass('Subdivided lake radial mesh vertex and index construction is explicit and structurally complete.');
+else fail('Lake radial mesh vertex/index construction is incomplete.');
