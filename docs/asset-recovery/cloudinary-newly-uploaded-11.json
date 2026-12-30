@@ -1,0 +1,97 @@
+{
+  "title": "Operation Bharat Cloudinary model upload checkpoint",
+  "updatedAt": "2026-12-30",
+  "repository": "KarunyaReddyJ/operation-bharat",
+  "branch": "feat/cloudinary-all-models",
+  "cloudinary": {
+    "cloudName": "dn9zudir8",
+    "resourceType": "raw",
+    "folder": "operation-bharat/",
+    "deliveryPattern": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/{relativePath}"
+  },
+  "previousInventory": {
+    "listedAndHttpVerified": 28,
+    "source": "docs/asset-recovery/cloudinary-model-manifest.json on art/asset-recovery branch; older IDs may be legacy/duplicate"
+  },
+  "newlyUploadedAndVerified": 11,
+  "verification": "Local GLB v2 magic/header and declared file length validated before upload; direct signed Cloudinary upload; each delivery URL HEAD returned 200.",
+  "assets": [
+    {
+      "relativePath": "characters/kinemiq-cc0/KinemIQ_Mannequin.glb",
+      "publicId": "operation-bharat/characters/kinemiq-cc0/KinemIQ_Mannequin.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/characters/kinemiq-cc0/KinemIQ_Mannequin.glb",
+      "uploaded": true,
+      "deliveryHttpVerified": true
+    },
+    {
+      "relativePath": "characters/mint-cc0/Special_Forces_Soldier_Animated_CC0.glb",
+      "publicId": "operation-bharat/characters/mint-cc0/Special_Forces_Soldier_Animated_CC0.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/characters/mint-cc0/Special_Forces_Soldier_Animated_CC0.glb",
+      "uploaded": true,
+      "deliveryHttpVerified": true
+    },
+    {
+      "relativePath": "landmarks/charminar-monument.glb",
+      "publicId": "operation-bharat/landmarks/charminar-monument.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/landmarks/charminar-monument.glb",
+      "uploaded": true,
+      "deliveryHttpVerified": true
+    },
+    {
+      "relativePath": "nature/mint-cc0/brown-karoo-boulder.glb",
+      "publicId": "operation-bharat/nature/mint-cc0/brown-karoo-boulder.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/nature/mint-cc0/brown-karoo-boulder.glb",
+      "uploaded": true,
+      "deliveryHttpVerified": true
+    },
+    {
+      "relativePath": "nature/mint-cc0/coconut-palm-tree.glb",
+      "publicId": "operation-bharat/nature/mint-cc0/coconut-palm-tree.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/nature/mint-cc0/coconut-palm-tree.glb",
+      "uploaded": true,
+      "deliveryHttpVerified": true
+    },
+    {
+      "relativePath": "nature/mint-cc0/oak-tree.glb",
+      "publicId": "operation-bharat/nature/mint-cc0/oak-tree.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/nature/mint-cc0/oak-tree.glb",
+      "uploaded": true,
+      "deliveryHttpVerified": true
+    },
+    {
+      "relativePath": "nature/mint-cc0/realistic-green-tree.glb",
+      "publicId": "operation-bharat/nature/mint-cc0/realistic-green-tree.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/nature/mint-cc0/realistic-green-tree.glb",
+      "uploaded": true,
+      "deliveryHttpVerified": true
+    },
+    {
+      "relativePath": "props/indian-bus-stand.glb",
+      "publicId": "operation-bharat/props/indian-bus-stand.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/props/indian-bus-stand.glb",
+      "uploaded": true,
+      "deliveryHttpVerified": true
+    },
+    {
+      "relativePath": "props/indian-tea-stall.glb",
+      "publicId": "operation-bharat/props/indian-tea-stall.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/props/indian-tea-stall.glb",
+      "uploaded": true,
+      "deliveryHttpVerified": true
+    },
+    {
+      "relativePath": "vehicles/mint-cc0/indian-auto-rickshaw.glb",
+      "publicId": "operation-bharat/vehicles/mint-cc0/indian-auto-rickshaw.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/vehicles/mint-cc0/indian-auto-rickshaw.glb",
+      "uploaded": true,
+      "deliveryHttpVerified": true
+    },
+    {
+      "relativePath": "vehicles/mint-cc0/indian-state-transport-bus-drivable.glb",
+      "publicId": "operation-bharat/vehicles/mint-cc0/indian-state-transport-bus-drivable.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/vehicles/mint-cc0/indian-state-transport-bus-drivable.glb",
+      "uploaded": true,
+      "deliveryHttpVerified": true
+    }
+  ]
+}
