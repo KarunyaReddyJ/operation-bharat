@@ -163,6 +163,12 @@ export function createActor(name, accentHex, isBot, scene, assets) {
   const rubberMat = new THREE.MeshStandardMaterial({ color: 0x080b0e, roughness: 0.92 });
   const fabricSeamMat = new THREE.MeshStandardMaterial({ color: 0x41484a, roughness: 0.95 });
   const visorMat = new THREE.MeshPhysicalMaterial({ color: 0x162432, roughness: 0.12, metalness: 0.9, clearcoat: 1.0 });
+  const skinHighlightMat = new THREE.MeshStandardMaterial({ color: 0xb78363, roughness: 0.7 });
+  const helmetHardwareMat = new THREE.MeshStandardMaterial({ color: 0x343b3f, roughness: 0.48, metalness: 0.5 });
+  const clothPanelMat = new THREE.MeshStandardMaterial({ color: 0x353d36, roughness: 0.92 });
+  const pouchMat = new THREE.MeshStandardMaterial({ color: 0x4b5145, roughness: 0.88 });
+  const bootMat = new THREE.MeshStandardMaterial({ color: 0x161b1d, roughness: 0.86, metalness: 0.03 });
+  const strapMat = new THREE.MeshStandardMaterial({ color: 0x252b2b, roughness: 0.94 });
 
   const body = new THREE.Group();
   // Keep the crude geometric fallback out of view during async GLB loading.
@@ -182,7 +188,11 @@ export function createActor(name, accentHex, isBot, scene, assets) {
   // Layered torso, plate carrier and field gear give the operator a readable silhouette.
   addMesh(new THREE.CapsuleGeometry(0.22, 0.42, 6, 12), clothMat, body, 0, 1.19, 0);
   addMesh(new THREE.BoxGeometry(0.43, 0.44, 0.28), vestMat, body, 0, 1.20, 0.035);
-  addMesh(new THREE.BoxGeometry(0.29, 0.25, 0.045), accentMat, body, 0, 1.25, 0.19);
+  // Separate plate panels, edge bindings and MOLLE webbing create a layered
+  // fallback silhouette; these remain clearly procedural blockout components.
+  addMesh(new THREE.BoxGeometry(0.28, 0.30, 0.045), clothPanelMat, body, 0, 1.24, 0.19);
+  addMesh(new THREE.BoxGeometry(0.29, 0.25, 0.045), accentMat, body, 0, 1.25, 0.23);
+  [-0.12, -0.04, 0.04, 0.12].forEach((x) => addMesh(new THREE.BoxGeometry(0.018, 0.32, 0.02), strapMat, body, x, 1.22, 0.245));
   addMesh(new THREE.BoxGeometry(0.12, 0.035, 0.025), fabricSeamMat, body, 0, 1.11, 0.22);
   // Shoulder straps and webbing
   [-1, 1].forEach((side) => {
@@ -194,8 +204,9 @@ export function createActor(name, accentHex, isBot, scene, assets) {
   addMesh(new THREE.BoxGeometry(0.13, 0.07, 0.035), fabricSeamMat, body, 0, 0.89, 0.18);
   // MOLLE pouches, radio and utility pouch
   [-0.15, 0, 0.15].forEach((x) => {
-    addMesh(new THREE.BoxGeometry(0.105, 0.15, 0.085), vestMat, body, x, 1.04, 0.19);
+    addMesh(new THREE.BoxGeometry(0.105, 0.15, 0.085), pouchMat, body, x, 1.04, 0.19);
     addMesh(new THREE.BoxGeometry(0.075, 0.018, 0.012), fabricSeamMat, body, x, 1.09, 0.24);
+    addMesh(new THREE.BoxGeometry(0.085, 0.018, 0.02), strapMat, body, x, 1.02, 0.242);
   });
   addMesh(new THREE.BoxGeometry(0.10, 0.19, 0.075), darkMat, body, -0.24, 1.08, 0.015);
   addMesh(new THREE.CylinderGeometry(0.018, 0.018, 0.12, 8), rubberMat, body, -0.24, 1.23, 0.035);
@@ -236,6 +247,8 @@ export function createActor(name, accentHex, isBot, scene, assets) {
   [-1, 1].forEach((side) => {
     addMesh(new THREE.CylinderGeometry(0.035, 0.035, 0.045, 10), darkMat, body, side * 0.18, 1.70, 0);
     addMesh(new THREE.BoxGeometry(0.045, 0.08, 0.055), vestMat, body, side * 0.17, 1.69, -0.045);
+    addMesh(new THREE.BoxGeometry(0.045, 0.045, 0.035), helmetHardwareMat, body, side * 0.18, 1.76, -0.05);
+    addMesh(new THREE.BoxGeometry(0.035, 0.11, 0.045), strapMat, body, side * 0.13, 1.59, 0.08);
   });
 
   // Articulated legs
@@ -252,6 +265,8 @@ export function createActor(name, accentHex, isBot, scene, assets) {
     addMesh(new THREE.BoxGeometry(0.17, 0.15, 0.055), vestMat, knee, 0, -0.10, 0.085);
     addMesh(new THREE.BoxGeometry(0.18, 0.13, 0.32), rubberMat, knee, 0, -0.37, 0.06);
     addMesh(new THREE.BoxGeometry(0.19, 0.045, 0.30), darkMat, knee, 0, -0.43, 0.06);
+    addMesh(new THREE.BoxGeometry(0.20, 0.035, 0.12), bootMat, knee, 0, -0.48, 0.12);
+    for (let lace = 0; lace < 3; lace++) addMesh(new THREE.BoxGeometry(0.11, 0.012, 0.015), fabricSeamMat, knee, 0, -0.40 - lace * 0.025, 0.14);
     hip.knee = knee;
     return hip;
   });
