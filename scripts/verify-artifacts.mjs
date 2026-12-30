@@ -452,3 +452,7 @@ else fail('Ground-cover spacing contract is missing.');
 if (brMapSource.includes('treeClumpCellSize = 64') && brMapSource.includes('treeClumpCells.has(clumpKey)')
   && brMapSource.includes('treeClumpCells.add(clumpKey)')) pass('Forest scatter reserves local 64 m clump cells to avoid repeated tree placement in a single small patch.');
 else fail('Forest local clump spacing contract is missing.');
+
+if (brMapSource.includes('rockCellSize = 36') && brMapSource.includes('rockCells.has(rockCell)')
+  && brMapSource.includes('rockCells.add(rockCell)')) pass('Rock scatter reserves local 36 m cells to reduce duplicate and overlapping boulder placements.');
+else fail('Rock local scatter spacing contract is missing.');
