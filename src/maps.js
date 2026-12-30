@@ -567,11 +567,15 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       treeIndex++;
     }
     trees.forEach((mesh, index) => {
-      mesh.count = counts[index]; mesh.castShadow = true; mesh.receiveShadow = true;
+      mesh.count = counts[index]; mesh.instanceMatrix.needsUpdate = true; mesh.castShadow = true; mesh.receiveShadow = true;
+      mesh.computeBoundingSphere(); mesh.frustumCulled = true;
       mesh.userData.lodDistance = foliageLodDistance;
       mapGroup.add(mesh);
     });
     trunks.count = treeIndex; branches.count = treeIndex * 2;
+    trunks.instanceMatrix.needsUpdate = true; branches.instanceMatrix.needsUpdate = true;
+    trunks.computeBoundingSphere(); branches.computeBoundingSphere();
+    trunks.frustumCulled = true; branches.frustumCulled = true;
     trunks.castShadow = true; branches.castShadow = true;
     trunks.userData.lodDistance = foliageLodDistance; branches.userData.lodDistance = foliageLodDistance;
     mapGroup.add(trunks, branches);
