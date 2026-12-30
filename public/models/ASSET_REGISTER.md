@@ -193,3 +193,5 @@ Procedural rock materials include coarse generated weathering-stain roughness br
 Lake bank materials include generated sediment-grain roughness breakup, alongside city palette and low-strength normal detail. Not a true wet-silt PBR or depth-aware shoreline system.
 
 Wet lake-bank material has patch roughness and a subtle low-sheen response distinct from damp/dry bands. No real wetness mask, puddle/reflection blend, or depth-aware waterline.
+
+Canopy species/profile and lobe variations use a dedicated map-key seeded stream separate from accepted tree placement for repeatable comparisons.
