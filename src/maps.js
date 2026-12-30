@@ -19,6 +19,37 @@ function loadOsmMajorRoads() {
   return osmRoadsPromise;
 }
 
+// Region-driven albedo breakup layered over the shared Poly Haven PBR micro-surface.
+// This is a color mask, not a claim that each biome has its own authored texture set.
+const TERRAIN_REGION_PALETTES = {
+  hyderabad: { 'granite-ridge': '#83796b', 'rocky-plateau': '#a08a6b', 'scrub-thicket': '#68744b', 'cultivated-plain': '#85834c', 'river-basin': '#716b55', 'lake-margin': '#71825b', urban: '#77766e', 'old-city': '#927d68', industrial: '#73776f' },
+  mumbai: { 'granite-ridge': '#777b78', 'rocky-plateau': '#8d8875', 'scrub-thicket': '#4f7653', 'cultivated-plain': '#6f895a', 'river-basin': '#667d71', 'lake-margin': '#54836d', urban: '#777d80', 'old-city': '#8e8175', industrial: '#717b7e' },
+  bengaluru: { 'granite-ridge': '#77776b', 'rocky-plateau': '#8b876d', 'scrub-thicket': '#597b4d', 'cultivated-plain': '#78905b', 'river-basin': '#697d61', 'lake-margin': '#688a68', urban: '#777b7a', 'old-city': '#8d806c', industrial: '#707977' },
+  delhi: { 'granite-ridge': '#8a7965', 'rocky-plateau': '#a08b70', 'scrub-thicket': '#72794e', 'cultivated-plain': '#8c8b59', 'river-basin': '#77745d', 'lake-margin': '#788263', urban: '#817e75', 'old-city': '#957d66', industrial: '#777873' }
+};
+
+function addTerrainRegionColors(geometry, cityKey) {
+  const positions = geometry.attributes.position;
+  const colors = new Float32Array(positions.count * 3);
+  const palette = TERRAIN_REGION_PALETTES[cityKey] || TERRAIN_REGION_PALETTES.hyderabad;
+  const color = new THREE.Color();
+  for (let i = 0; i < positions.count; i++) {
+    const x = positions.getX(i), z = -positions.getY(i), y = positions.getZ(i);
+    const region = terrainRegionAt(x, z, cityKey);
+    color.set(palette[region] || '#827b68');
+    // Stable low-frequency breakup prevents large region masks reading as flat paint.
+    const broadNoise = Math.sin(x * 0.0017 + cityKey.length * 9.1) * Math.cos(z * 0.0013 - 4.7);
+    const fineNoise = Math.sin(x * 0.014 + z * 0.011) * 0.035;
+    let variation = 0.91 + (broadNoise * 0.055) + fineNoise;
+    // Exposed high ground leans slightly cooler and darker; no steepness is inferred
+    // from the DEM alone, so this is only a restrained elevation cue.
+    if (region === 'granite-ridge' && y > 45) variation *= 0.94;
+    color.multiplyScalar(variation);
+    colors[i * 3] = color.r; colors[i * 3 + 1] = color.g; colors[i * 3 + 2] = color.b;
+  }
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+}
+
 function getBattleRoyaleGroundMaterial(assets) {
   if (!battleRoyaleGroundMaterialPromise) {
     battleRoyaleGroundMaterialPromise = (async () => {
@@ -218,90 +249,779 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const pos = land.geometry.attributes.position;
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i), z = -pos.getY(i);
-      pos.setZ(i, terrainHeight(x, z));
+      pos.setZ(i, terrainHeight(x, z, true, mapKey));
     }
     land.geometry.computeVertexNormals();
+    addTerrainRegionColors(land.geometry, mapKey);
+    land.userData.terrainVisualLayers = {
+      macro: 'city terrain height field + authored ridge/hydrology shaping',
+      meso: 'city-specific terrainRegionAt color mask with deterministic low-frequency breakup',
+      micro: 'shared Poly Haven aerial grass-rock PBR texture set',
+      authoredBiomeTextureBlend: false,
+      visualQuality: 'procedural region tint pass; requires in-engine review; not final photoreal terrain'
+    };
     mapGroup.add(land);
-    const waterMat = new THREE.MeshPhysicalMaterial({ color: 0x4a9bb0, roughness: 0.13, metalness: 0.08, clearcoat: 0.9, clearcoatRoughness: 0.12, transparent: true, opacity: 0.86 });
-    const shoreMat = new THREE.MeshStandardMaterial({ color: 0x9e9470, roughness: 0.96 });
-    for (const lake of LAKES) {
-      const shore = new THREE.Mesh(new THREE.RingGeometry(lake.radius * 0.92, lake.radius * 1.35, 64), shoreMat);
-      shore.rotation.x = -Math.PI / 2; shore.position.set(lake.x, lake.level - 0.12, lake.z); shore.receiveShadow = true; mapGroup.add(shore);
-      const water = new THREE.Mesh(new THREE.CircleGeometry(lake.radius, 64), waterMat);
-      water.rotation.x = -Math.PI / 2; water.position.set(lake.x, lake.level, lake.z); water.receiveShadow = true; mapGroup.add(water);
+    // Physically restrained water with a three-band shore transition. The shore is
+    // a visual bank layer (not a substitute for the terrain's hydrology query).
+    const cityWaterPalette = {
+      hyderabad: { water: 0x3f8795, wet: 0x625b48, damp: 0x81765d, dry: 0x9b916f },
+      mumbai: { water: 0x376f86, wet: 0x4e6258, damp: 0x74796a, dry: 0x99927b },
+      bengaluru: { water: 0x477f88, wet: 0x5f6b50, damp: 0x81806b, dry: 0xa19a7b },
+      delhi: { water: 0x477b8a, wet: 0x665b47, damp: 0x817660, dry: 0xa49a7d }
+    }[mapKey] || { water: 0x3f8795, wet: 0x625b48, damp: 0x81765d, dry: 0x9b916f };
+    const waterMat = new THREE.MeshPhysicalMaterial({ color: cityWaterPalette.water, roughness: 0.22, metalness: 0.04, clearcoat: 0.7, clearcoatRoughness: 0.2 });
+    waterMat.envMapIntensity = 0.35;
+    waterMat.specularIntensity = 0.5;
+    waterMat.specularColor = new THREE.Color(0x9bbec5);
+    const waterRoughnessCanvas = document.createElement('canvas');
+    waterRoughnessCanvas.width = 128; waterRoughnessCanvas.height = 128;
+    const waterRoughnessCtx = waterRoughnessCanvas.getContext('2d');
+    waterRoughnessCtx.fillStyle = '#bdbdbd'; waterRoughnessCtx.fillRect(0, 0, 128, 128);
+    for (let ripple = 0; ripple < 96; ripple++) {
+      waterRoughnessCtx.fillStyle = ripple % 2 ? '#a4a4a4' : '#d2d2d2';
+      waterRoughnessCtx.fillRect((ripple * 31) % 128, (ripple * 17) % 128, 5 + ripple % 7, 1 + ripple % 2);
     }
-    const leafMats = [0x376b3a, 0x467a43, 0x587d3c].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.94 }));
-    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x60472f, roughness: 0.95 });
+    const waterRoughness = new THREE.CanvasTexture(waterRoughnessCanvas);
+    waterRoughness.colorSpace = THREE.NoColorSpace;
+    waterRoughness.wrapS = waterRoughness.wrapT = THREE.RepeatWrapping;
+    waterRoughness.repeat.set(4, 4);
+    waterMat.roughnessMap = waterRoughness;
+    // Gentle shore-to-deep gradient on the circular lake surface. It is a
+    // vertex-color approximation and not a depth-buffer shoreline shader.
+    const shallowColor = new THREE.Color(cityWaterPalette.water).lerp(new THREE.Color(0x6d9d9a), 0.24);
+    const deepColor = new THREE.Color(cityWaterPalette.water).multiplyScalar(0.82);
+    const waterRings = 12, waterSegments = 96;
+    for (let i = 0; i < waterPositions.count; i++) {
+      const vertexRadius = Math.hypot(waterPositions.getX(i), waterPositions.getY(i));
+      const ringBlend = vertexRadius < 0.001 ? 0 : THREE.MathUtils.smoothstep(vertexRadius, 0.05, 0.92);
+      const color = shallowColor.clone().lerp(deepColor, ringBlend);
+      waterColors[i * 3] = color.r; waterColors[i * 3 + 1] = color.g; waterColors[i * 3 + 2] = color.b;
+    }
+    // CircleGeometry only emits perimeter vertices plus center; subdivide a
+    // radial disk so the shallow/deep vertex tint has interior interpolation.
+    const waterIndex = [];
+    const waterVertexCount = 1 + waterRings * waterSegments;
+    const waterGridPositions = new Float32Array(waterVertexCount * 3);
+    const waterGridColors = new Float32Array(waterVertexCount * 3);
+    const waterGridUvs = new Float32Array(waterVertexCount * 2);
+    const setWaterVertex = (index, x, z) => {
+      waterGridPositions.set([x, 0, z], index * 3);
+      waterGridUvs.set([(x + 1) * 0.5, (z + 1) * 0.5], index * 2);
+      const blend = THREE.MathUtils.smoothstep(Math.hypot(x, z), 0.05, 0.92);
+      const color = shallowColor.clone().lerp(deepColor, blend);
+      waterGridColors.set([color.r, color.g, color.b], index * 3);
+    };
+    setWaterVertex(0, 0, 0);
+    for (let ring = 1; ring <= waterRings; ring++) {
+      const radius = ring / waterRings;
+      for (let segment = 0; segment < waterSegments; segment++) {
+        const angle = segment / waterSegments * Math.PI * 2;
+        setWaterVertex(1 + (ring - 1) * waterSegments + segment, Math.cos(angle) * radius, Math.sin(angle) * radius);
+      }
+    }
+    for (let segment = 0; segment < waterSegments; segment++) waterIndex.push(0, 1 + segment, 1 + ((segment + 1) % waterSegments));
+    for (let ring = 1; ring < waterRings; ring++) {
+      const inner = 1 + (ring - 1) * waterSegments, outer = 1 + ring * waterSegments;
+      for (let segment = 0; segment < waterSegments; segment++) {
+        const next = (segment + 1) % waterSegments;
+        waterIndex.push(inner + segment, outer + segment, outer + next, inner + segment, outer + next, inner + next);
+      }
+    }
+    const waterLayerGeometry = new THREE.BufferGeometry();
+    waterLayerGeometry.setAttribute('position', new THREE.BufferAttribute(waterGridPositions, 3));
+    waterLayerGeometry.setAttribute('color', new THREE.BufferAttribute(waterGridColors, 3));
+    waterLayerGeometry.setAttribute('uv', new THREE.BufferAttribute(waterGridUvs, 2));
+    waterLayerGeometry.setIndex(waterIndex);
+    waterLayerGeometry.computeVertexNormals();
+    waterMat.vertexColors = true;
+    // Small ripple normal is procedural and subdued; it adds specular breakup
+    // without claiming a physically depth-aware or animated water simulation.
+    const rippleCanvas = document.createElement('canvas');
+    rippleCanvas.width = 128; rippleCanvas.height = 128;
+    const rippleCtx = rippleCanvas.getContext('2d');
+    rippleCtx.fillStyle = '#808080'; rippleCtx.fillRect(0, 0, 128, 128);
+    rippleCtx.strokeStyle = '#a0a0a0'; rippleCtx.lineWidth = 1.2;
+    for (let row = 0; row < 9; row++) {
+      rippleCtx.beginPath();
+      for (let col = 0; col <= 32; col++) {
+        const x = col * 4, y = row * 14 + Math.sin(col * 0.58 + row * 0.9) * 2.3;
+        if (col === 0) rippleCtx.moveTo(x, y); else rippleCtx.lineTo(x, y);
+      }
+      rippleCtx.stroke();
+    }
+    const rippleNormal = new THREE.CanvasTexture(rippleCanvas);
+    rippleNormal.wrapS = rippleNormal.wrapT = THREE.RepeatWrapping;
+    rippleNormal.repeat.set(5, 5);
+    rippleNormal.colorSpace = THREE.NoColorSpace;
+    waterMat.normalMap = rippleNormal;
+    waterMat.normalScale.set(0.12, 0.12);
+    const wetSandMat = new THREE.MeshStandardMaterial({ color: cityWaterPalette.wet, roughness: 0.98 });
+    const dampBankMat = new THREE.MeshStandardMaterial({ color: cityWaterPalette.damp, roughness: 0.94 });
+    const dryShoreMat = new THREE.MeshStandardMaterial({ color: cityWaterPalette.dry, roughness: 0.96 });
+    const shoreWetCanvas = document.createElement('canvas');
+    shoreWetCanvas.width = 64; shoreWetCanvas.height = 64;
+    const shoreWetCtx = shoreWetCanvas.getContext('2d');
+    shoreWetCtx.fillStyle = '#808080'; shoreWetCtx.fillRect(0, 0, 64, 64);
+    for (let wetPatch = 0; wetPatch < 48; wetPatch++) {
+      shoreWetCtx.fillStyle = wetPatch % 3 ? '#686868' : '#9a9a9a';
+      shoreWetCtx.fillRect((wetPatch * 23) % 64, (wetPatch * 37) % 64, 2 + wetPatch % 5, 2 + wetPatch % 4);
+    }
+    const shoreWetMap = new THREE.CanvasTexture(shoreWetCanvas);
+    shoreWetMap.colorSpace = THREE.NoColorSpace;
+    shoreWetMap.wrapS = shoreWetMap.wrapT = THREE.RepeatWrapping;
+    shoreWetMap.repeat.set(2, 2);
+    wetSandMat.roughnessMap = shoreWetMap;
+    wetSandMat.roughness = 0.94;
+    wetSandMat.metalness = 0.025;
+    dampBankMat.roughness = 0.97;
+    dryShoreMat.roughness = 0.99;
+    const shoreColorCanvas = document.createElement('canvas');
+    shoreColorCanvas.width = 128; shoreColorCanvas.height = 128;
+    const shoreColorCtx = shoreColorCanvas.getContext('2d');
+    shoreColorCtx.fillStyle = '#808080'; shoreColorCtx.fillRect(0, 0, 128, 128);
+    for (let sediment = 0; sediment < 120; sediment++) {
+      const sx = (sediment * 17) % 128, sy = (sediment * 43) % 128;
+      shoreColorCtx.fillStyle = sediment % 4 ? '#777777' : '#a0a0a0';
+      shoreColorCtx.fillRect(sx, sy, 2 + sediment % 6, 1 + sediment % 4);
+    }
+    const shoreColorMap = new THREE.CanvasTexture(shoreColorCanvas);
+    shoreColorMap.colorSpace = THREE.NoColorSpace;
+    shoreColorMap.wrapS = shoreColorMap.wrapT = THREE.RepeatWrapping;
+    shoreColorMap.repeat.set(3, 3);
+    [wetSandMat, dampBankMat, dryShoreMat].forEach((material) => { material.roughnessMap = shoreColorMap; });
+    const shoreNormalCanvas = document.createElement('canvas');
+    shoreNormalCanvas.width = 64; shoreNormalCanvas.height = 64;
+    const shoreNormalCtx = shoreNormalCanvas.getContext('2d');
+    shoreNormalCtx.fillStyle = '#8080ff'; shoreNormalCtx.fillRect(0, 0, 64, 64);
+    for (let ripple = 0; ripple < 24; ripple++) {
+      shoreNormalCtx.strokeStyle = ripple % 2 ? '#8b8bff' : '#7777ff';
+      shoreNormalCtx.beginPath(); shoreNormalCtx.moveTo(0, ripple * 3);
+      shoreNormalCtx.lineTo(64, ripple * 3 + Math.sin(ripple) * 2); shoreNormalCtx.stroke();
+    }
+    const shoreNormal = new THREE.CanvasTexture(shoreNormalCanvas);
+    shoreNormal.colorSpace = THREE.NoColorSpace;
+    shoreNormal.wrapS = shoreNormal.wrapT = THREE.RepeatWrapping;
+    [wetSandMat, dampBankMat, dryShoreMat].forEach((material) => { material.normalMap = shoreNormal; material.normalScale.set(0.06, 0.06); });
+    const shorePebbleMat = new THREE.MeshStandardMaterial({ color: 0x756e5c, roughness: 0.98, vertexColors: true });
+    const shorePebbleGeometry = new THREE.DodecahedronGeometry(1, 0);
+    const shorePebblePositions = shorePebbleGeometry.attributes.position;
+    const shorePebbleColors = new Float32Array(shorePebblePositions.count * 3);
+    const shoreBaseColor = new THREE.Color(shorePebbleMat.color);
+    for (let vertex = 0; vertex < shorePebblePositions.count; vertex++) {
+      const slopeCue = Math.abs(shorePebblePositions.getY(vertex)) * 0.08;
+      const variation = 0.78 + slopeCue + ((vertex * 7) % 11) * 0.016;
+      const color = shoreBaseColor.clone().multiplyScalar(variation);
+      shorePebbleColors.set([color.r, color.g, color.b], vertex * 3);
+    }
+    shorePebbleGeometry.setAttribute('color', new THREE.BufferAttribute(shorePebbleColors, 3));
+    const shorePebbleBudget = quality === 'ultra' ? 1600 : quality === 'high' ? 1000 : 600;
+    const shorePebbles = new THREE.InstancedMesh(shorePebbleGeometry, shorePebbleMat, shorePebbleBudget);
+    const shorePebbleLodDistance = quality === 'ultra' ? 180 : quality === 'high' ? 140 : 100;
+    const shorePebbleSeed = (mapKey.length * 0x85ebca6b + 0x1f123bb5) >>> 0;
+    let shorePebbleRandomState = shorePebbleSeed;
+    const shorePebbleRandom = () => ((shorePebbleRandomState = (1664525 * shorePebbleRandomState + 1013904223) >>> 0) / 4294967296);
+    const shoreDummy = new THREE.Object3D();
+    let shorePebbleCount = 0;
+    for (const lake of LAKES) {
+      const bankBands = [
+        { inner: 0.90, outer: 1.04, material: wetSandMat, y: lake.level - 0.16 },
+        { inner: 1.04, outer: 1.19, material: dampBankMat, y: lake.level - 0.11 },
+        { inner: 1.19, outer: 1.36, material: dryShoreMat, y: lake.level - 0.07 }
+      ];
+      for (const band of bankBands) {
+        const shore = new THREE.Mesh(new THREE.RingGeometry(lake.radius * band.inner, lake.radius * band.outer, 96), band.material);
+        shore.rotation.x = -Math.PI / 2; shore.position.set(lake.x, band.y, lake.z); shore.receiveShadow = true; mapGroup.add(shore);
+      }
+      const water = new THREE.Mesh(waterLayerGeometry.clone().scale(lake.radius * 0.99, lake.radius * 0.99, 1), waterMat);
+      water.rotation.x = -Math.PI / 2; water.position.set(lake.x, lake.level - 0.025, lake.z); water.receiveShadow = true; mapGroup.add(water);
+      // Pebbles and gravel are concentrated at the wet edge, not scattered
+      // uniformly through the lake or across all terrain regions.
+      for (let i = 0; i < Math.min(400, Math.floor(shorePebbleBudget / LAKES.length)); i++) {
+        const angle = shorePebbleRandom() * Math.PI * 2;
+        const radius = lake.radius * (0.98 + shorePebbleRandom() * 0.17);
+        const px = lake.x + Math.cos(angle) * radius, pz = lake.z + Math.sin(angle) * radius;
+        const py = terrainHeight(px, pz, true, mapKey);
+        shoreDummy.position.set(px, py + 0.06, pz);
+        const pebble = 0.08 + shorePebbleRandom() * 0.28;
+        shoreDummy.scale.set(pebble * (0.8 + shorePebbleRandom()), pebble * 0.35, pebble * (0.65 + shorePebbleRandom()));
+        shoreDummy.rotation.set(shorePebbleRandom() * 0.2, shorePebbleRandom() * 6.28, shorePebbleRandom() * 0.2);
+        shoreDummy.updateMatrix(); shorePebbles.setMatrixAt(shorePebbleCount++, shoreDummy.matrix);
+      }
+    }
+    shorePebbles.count = shorePebbleCount; shorePebbles.instanceMatrix.needsUpdate = true;
+    shorePebbles.castShadow = true; shorePebbles.receiveShadow = true;
+    shorePebbles.userData.lodDistance = shorePebbleLodDistance;
+    mapGroup.add(shorePebbles);
+    // Procedural low-poly forest silhouettes remain a documented limitation.
+    // Use asymmetric multi-lobe crowns, varied crown rotations, and separate
+    // trunk/branch instances to break the old identical sphere-cluster look.
+    const leafMats = [0x376b3a, 0x467a43, 0x587d3c, 0x6c8050].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.94, vertexColors: true, side: THREE.DoubleSide }));
+    const leafColorGeometry = (geometry, variant) => {
+      const positions = geometry.attributes.position, normals = geometry.attributes.normal;
+      const colors = new Float32Array(positions.count * 3);
+      const color = new THREE.Color();
+      for (let i = 0; i < positions.count; i++) {
+        const heightCue = positions.getY(i) * 0.045;
+        const normalCue = normals ? Math.max(0, normals.getY(i)) * 0.06 : 0;
+        const variation = 0.86 + ((i * 17 + variant * 31) % 13) * 0.012 + heightCue + normalCue;
+        color.setHex(leafMats[variant].color.getHex()).multiplyScalar(variation);
+        colors.set([color.r, color.g, color.b], i * 3);
+      }
+      geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      return geometry;
+    };
+    const leafNormalCanvas = document.createElement('canvas');
+    leafNormalCanvas.width = 64; leafNormalCanvas.height = 64;
+    const leafNormalCtx = leafNormalCanvas.getContext('2d');
+    leafNormalCtx.fillStyle = '#8080ff'; leafNormalCtx.fillRect(0, 0, 64, 64);
+    leafNormalCtx.strokeStyle = '#8c8cff'; leafNormalCtx.lineWidth = 1;
+    for (let leafRow = 0; leafRow < 8; leafRow++) {
+      for (let leafCol = 0; leafCol < 8; leafCol++) {
+        leafNormalCtx.beginPath(); leafNormalCtx.moveTo(leafCol * 8 + 1, leafRow * 8 + 1);
+        leafNormalCtx.lineTo(leafCol * 8 + 6, leafRow * 8 + 6); leafNormalCtx.stroke();
+      }
+    }
+    const leafNormal = new THREE.CanvasTexture(leafNormalCanvas);
+    leafNormal.colorSpace = THREE.NoColorSpace;
+    leafNormal.wrapS = leafNormal.wrapT = THREE.RepeatWrapping;
+    const leafRoughnessCanvas = document.createElement('canvas');
+    leafRoughnessCanvas.width = 64; leafRoughnessCanvas.height = 64;
+    const leafRoughnessCtx = leafRoughnessCanvas.getContext('2d');
+    leafRoughnessCtx.fillStyle = '#bdbdbd'; leafRoughnessCtx.fillRect(0, 0, 64, 64);
+    for (let leafPatch = 0; leafPatch < 80; leafPatch++) {
+      leafRoughnessCtx.fillStyle = leafPatch % 2 ? '#a5a5a5' : '#d7d7d7';
+      leafRoughnessCtx.fillRect((leafPatch * 19) % 64, (leafPatch * 31) % 64, 2 + leafPatch % 4, 1 + leafPatch % 3);
+    }
+    const leafRoughness = new THREE.CanvasTexture(leafRoughnessCanvas);
+    leafRoughness.colorSpace = THREE.NoColorSpace;
+    leafRoughness.wrapS = leafRoughness.wrapT = THREE.RepeatWrapping;
+    leafMats.forEach((material) => { material.normalMap = leafNormal; material.normalScale.set(0.12, 0.12); material.roughnessMap = leafRoughness; });
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x60472f, roughness: 0.95, vertexColors: true });
+    const barkGeometry = new THREE.CylinderGeometry(0.38, 0.52, 3.5, 8, 8);
+    const barkPositions = barkGeometry.attributes.position;
+    const barkColors = new Float32Array(barkPositions.count * 3);
+    const barkBaseColor = new THREE.Color(trunkMat.color);
+    for (let vertex = 0; vertex < barkPositions.count; vertex++) {
+      const radial = Math.abs(barkPositions.getX(vertex)) + Math.abs(barkPositions.getZ(vertex));
+      const stripe = ((vertex * 11) % 17) * 0.012;
+      const color = barkBaseColor.clone().multiplyScalar(0.76 + radial * 0.12 + stripe);
+      barkColors.set([color.r, color.g, color.b], vertex * 3);
+    }
+    barkGeometry.setAttribute('color', new THREE.BufferAttribute(barkColors, 3));
     const treeCount = quality === 'ultra' ? 5600 : quality === 'high' ? 3600 : 2200;
-    const trees = [
-      new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), leafMats[0], treeCount),
-      new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), leafMats[1], treeCount),
-      new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), leafMats[2], treeCount * 2)
+    const treeDensityScale = quality === 'ultra' ? 1 : quality === 'high' ? 0.82 : 0.62;
+    const canopySeed = (mapKey.length * 0x9e3779b1 + 0x51f15e) >>> 0;
+    const canopySeedRandom = () => ((canopySeed = (1664525 * canopySeed + 1013904223) >>> 0) / 4294967296);
+    // Real representation switching is implemented as separate draw groups
+    // so distant forests can trade canopy complexity and density for silhouette.
+    const canopyNearMidFar = { near: 'irregular-crown-cluster', mid: 'sparse-irregular-crown', far: 'low-poly-horizon-silhouette' };
+    const foliageLodBands = [
+      { distance: 100, representation: 'near', densityScale: 1, crownScale: 1 },
+      { distance: 300, representation: 'mid', densityScale: 0.62, crownScale: 0.86 },
+      { distance: 620, representation: 'far', densityScale: 0.28, crownScale: 0.68 }
     ];
-    const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.38, 0.52, 3.5, 6), trunkMat, treeCount);
-    const branches = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.14, 0.24, 3.6, 6), trunkMat, treeCount * 2);
+    const treeShadowBudget = quality === 'ultra' ? 1 : quality === 'high' ? 0.65 : 0.35;
+    const treeScatterAttempts = treeCount * 4;
+    const forestCellSize = 180;
+    const forestCells = new Map();
+    const forestCellKey = (x, z) => `${Math.floor(x / forestCellSize)}:${Math.floor(z / forestCellSize)}`;
+    const reserveForestCell = (x, z, radius = 1) => {
+      const key = forestCellKey(x, z);
+      if (forestCells.has(key)) return false;
+      forestCells.set(key, radius);
+      return true;
+    };
+    const foliageLodDistance = quality === 'ultra' ? 480 : quality === 'high' ? 360 : 240;
+    // Deterministic world scatter makes map reviews and screenshot comparisons
+    // repeatable; city/map key seeds placement rather than using canopySeedRandom().
+    let forestSeed = (mapKey.length * 0x9e3779b1 + 0x51f15e) >>> 0;
+    const forestRandom = () => ((forestSeed = (1664525 * forestSeed + 1013904223) >>> 0) / 4294967296);
+    const makeCanopySet = (countScale, crownScale, suffix) => [
+      new THREE.InstancedMesh(leafColorGeometry(new THREE.IcosahedronGeometry(1, 1), 0), leafMats[0], Math.ceil(treeCount * countScale)),
+      new THREE.InstancedMesh(leafColorGeometry(new THREE.DodecahedronGeometry(1, 1), 1), leafMats[1], Math.ceil(treeCount * countScale)),
+      new THREE.InstancedMesh(leafColorGeometry(new THREE.IcosahedronGeometry(1, 1), 2), leafMats[2], Math.ceil(treeCount * countScale) * 2),
+      new THREE.InstancedMesh(leafColorGeometry(new THREE.DodecahedronGeometry(1, 1), 3), leafMats[3], Math.ceil(treeCount * countScale) * 2)
+    ];
+    const nearTrees = makeCanopySet(1, 1, 'near');
+    const midTrees = makeCanopySet(0.62, 0.86, 'mid');
+    const farTrees = makeCanopySet(0.28, 0.68, 'far');
+    const lodInstanceCounters = foliageLodBands.map(() => [0, 0, 0, 0]);
+    // LOD geometry sets are separate objects, and the renderer switches their
+    // visibility by camera distance. Each band keeps independent capacity and
+    // count; authored hero foliage remains a future art requirement.
+    const foliageLodGroups = [nearTrees, midTrees, farTrees];
+    foliageLodGroups.forEach((set, lodIndex) => set.forEach((mesh) => {
+      mesh.userData.geometryQuality = 'procedural-low-poly-canopy';
+      mesh.userData.nearHeroAsset = false;
+      mesh.userData.visualStatus = 'UNVERIFIED_PROCEDURAL_FOLIAGE';
+      mesh.userData.lodBand = foliageLodBands[lodIndex].representation;
+      mesh.userData.lodDistance = foliageLodBands[lodIndex].distance;
+    }));
+    const canopyWindSeed = (mapKey.length * 0x27d4eb2d + 0x165667b1) >>> 0;
+    const canopyWindPhase = (canopyWindSeed % 6283) / 1000;
+    const trunks = new THREE.InstancedMesh(barkGeometry, trunkMat, treeCount);
+    const branchGeometry = new THREE.CylinderGeometry(0.12, 0.24, 3.6, 7, 4);
+    const branchPositions = branchGeometry.attributes.position;
+    const branchColors = new Float32Array(branchPositions.count * 3);
+    const branchBaseColor = new THREE.Color(trunkMat.color);
+    for (let vertex = 0; vertex < branchPositions.count; vertex++) {
+      const radial = Math.abs(branchPositions.getX(vertex)) + Math.abs(branchPositions.getZ(vertex));
+      const variation = 0.78 + radial * 0.14 + ((vertex * 5) % 9) * 0.015;
+      const color = branchBaseColor.clone().multiplyScalar(variation);
+      branchColors.set([color.r, color.g, color.b], vertex * 3);
+    }
+    branchGeometry.setAttribute('color', new THREE.BufferAttribute(branchColors, 3));
+    const branches = new THREE.InstancedMesh(branchGeometry, trunkMat, treeCount * 2);
+    const counts = [0, 0, 0, 0];
     const dummy = new THREE.Object3D();
     let treeIndex = 0;
-    for (let i = 0; i < treeCount; i++) {
-      const x = (Math.random() - 0.5) * 7900, z = (Math.random() - 0.5) * 7900;
-      if (Math.hypot(x, z) < 180 || Math.random() < 0.12) continue;
-      const y = terrainHeight(x, z);
-      const scale = 0.7 + Math.random() * 0.8;
-      dummy.position.set(x, y + 6.2 * scale, z); dummy.scale.set(2.5 * scale, 2.25 * scale, 2.4 * scale); dummy.rotation.set(0, Math.random() * 6.28, 0); dummy.updateMatrix(); trees[0].setMatrixAt(treeIndex, dummy.matrix);
-      dummy.position.set(x - 1.1 * scale, y + 7.65 * scale, z + 0.35 * scale); dummy.scale.set(1.65 * scale, 1.6 * scale, 1.7 * scale); dummy.rotation.set(0, Math.random() * 6.28, 0); dummy.updateMatrix(); trees[1].setMatrixAt(treeIndex, dummy.matrix);
-      dummy.position.set(x + 1.05 * scale, y + 5.75 * scale, z - 0.35 * scale); dummy.scale.set(1.8 * scale, 1.55 * scale, 1.75 * scale); dummy.rotation.set(0, Math.random() * 6.28, 0); dummy.updateMatrix(); trees[2].setMatrixAt(treeIndex * 2, dummy.matrix);
-      dummy.position.set(x + 0.45 * scale, y + 8.25 * scale, z + 0.2 * scale); dummy.scale.set(1.25 * scale, 1.35 * scale, 1.3 * scale); dummy.rotation.set(0, Math.random() * 6.28, 0); dummy.updateMatrix(); trees[2].setMatrixAt(treeIndex * 2 + 1, dummy.matrix);
-      dummy.position.set(x, y + 1.75 * scale, z); dummy.scale.set(scale, scale, scale); dummy.updateMatrix(); trunks.setMatrixAt(treeIndex, dummy.matrix);
+    for (let i = 0; i < treeScatterAttempts && treeIndex < treeCount; i++) {
+      const x = (canopySeedRandom() - 0.5) * 7900, z = (canopySeedRandom() - 0.5) * 7900;
+      if (Math.hypot(x, z) < 180 || !reserveForestCell(x, z, 1)) continue;
+      const region = terrainRegionAt(x, z, mapKey);
+      const clumpKey = treeClumpKey(x, z);
+      if (treeClumpCells.has(clumpKey)) continue;
+      const density = ({
+        'granite-ridge': 0.12, 'rocky-plateau': 0.22, 'scrub-thicket': 0.68,
+        'cultivated-plain': 0.28, 'river-basin': 0.42, 'lake-margin': 0.62,
+        urban: 0.08, 'old-city': 0.06, industrial: 0.06
+      })[region] ?? 0.2;
+      if (canopySeedRandom() > density * treeDensityScale || waterAt(x, z, mapKey)) continue;
+      treeClumpCells.add(clumpKey);
+      const y = terrainHeight(x, z, true, mapKey);
+      const scale = (region === 'granite-ridge' ? 0.48 : 0.7) + canopySeedRandom() * (region === 'granite-ridge' ? 0.55 : 0.8);
+      const species = region === 'lake-margin' || region === 'river-basin'
+        ? (canopySeedRandom() < 0.72 ? 'broadleaf' : 'palm')
+        : region === 'cultivated-plain' || region === 'scrub-thicket'
+          ? (canopySeedRandom() < 0.58 ? 'broadleaf' : 'dry-canopy')
+          : region === 'granite-ridge' ? 'dry-canopy' : 'urban-tree';
+      const crownSpec = [
+        { dx: 0, dy: 6.2, dz: 0, sx: 2.5, sy: 2.25, sz: 2.4, family: 0 },
+        { dx: -1.1, dy: 7.65, dz: 0.35, sx: 1.65, sy: 1.6, sz: 1.7, family: 1 },
+        { dx: 1.05, dy: 5.75, dz: -0.35, sx: 1.8, sy: 1.55, sz: 1.75, family: 2 },
+        { dx: 0.45, dy: 8.25, dz: 0.2, sx: 1.25, sy: 1.35, sz: 1.3, family: 3 }
+      ];
+      for (const [lobe, spec] of crownSpec.entries()) {
+        const family = spec.family, index = counts[family]++;
+        const palmLike = species === 'palm' && lobe > 0;
+        const dryCanopy = species === 'dry-canopy';
+        const lobeScale = palmLike ? 0.52 : dryCanopy ? 0.78 : 1;
+        const crownY = palmLike ? 9.2 + lobe * 0.15 : dryCanopy ? 5.6 + lobe * 0.7 : spec.dy;
+        const crownX = palmLike ? x + Math.sin(lobe * 2.1) * 0.65 * scale : x + spec.dx * scale;
+        const crownZ = palmLike ? z + Math.cos(lobe * 2.1) * 0.65 * scale : z + spec.dz * scale;
+        const lobePosition = new THREE.Vector3(crownX, y + crownY * scale, crownZ);
+        const lobeSize = new THREE.Vector3(spec.sx * scale * lobeScale, spec.sy * scale * (palmLike ? 0.48 : dryCanopy ? 0.76 : 1), spec.sz * scale * lobeScale);
+        const lobeRotation = new THREE.Euler(palmLike ? (lobe - 2) * 0.24 : (canopySeedRandom() - 0.5) * 0.22, canopySeedRandom() * 6.28, palmLike ? (lobe - 2) * 0.22 : (canopySeedRandom() - 0.5) * 0.24);
+        // Populate independent mesh sets for real camera-driven LOD switching.
+        for (const lod of foliageLodBands) {
+          const lodGroup = lod.representation === 'near' ? nearTrees : lod.representation === 'mid' ? midTrees : farTrees;
+          const target = lodGroup[family];
+          target.userData.writeCount = target.userData.writeCount || 0;
+          const writeIndex = lodInstanceCounters[foliageLodBands.indexOf(lod)][family]++;
+          dummy.position.copy(lobePosition);
+          dummy.position.y = y + (crownY * scale * lod.crownScale);
+          dummy.position.x = x + (dummy.position.x - x) * lod.crownScale;
+          dummy.position.z = z + (dummy.position.z - z) * lod.crownScale;
+          dummy.scale.copy(lobeSize).multiplyScalar(lod.crownScale);
+          dummy.rotation.copy(lobeRotation);
+          dummy.updateMatrix(); target.setMatrixAt(writeIndex, dummy.matrix);
+          target.userData.windPhaseSeed = canopyWindPhase;
+          target.userData.windAmplitude = region === 'lake-margin' || region === 'river-basin' ? 0.12 : region === 'granite-ridge' ? 0.045 : 0.08;
+        }
+      }
+      dummy.position.set(x, y + 1.75 * scale, z); dummy.scale.set(scale, scale, scale); dummy.rotation.set(0, canopySeedRandom() * 6.28, 0); dummy.updateMatrix(); trunks.setMatrixAt(treeIndex, dummy.matrix);
+      // Main branch lengths and angles vary per tree; a modest lateral spread
+      // makes the procedural silhouette less like a vertical pole + ball.
       for (const [branchIndex, side] of [-1, 1].entries()) {
-        dummy.position.set(x + side * 0.62 * scale, y + 3.3 * scale, z);
-        dummy.scale.setScalar(scale);
-        dummy.rotation.set(0, 0, side * 0.55);
+        dummy.position.set(x + side * 0.62 * scale, y + 3.3 * scale, z + (canopySeedRandom() - 0.5) * 0.5 * scale);
+        dummy.scale.set(0.85 * scale, scale, 0.85 * scale); dummy.rotation.set(0, 0, side * (0.42 + canopySeedRandom() * 0.28));
         dummy.updateMatrix(); branches.setMatrixAt(treeIndex * 2 + branchIndex, dummy.matrix);
       }
       treeIndex++;
     }
-    trees[0].count = treeIndex; trees[1].count = treeIndex; trees[2].count = treeIndex * 2; trunks.count = treeIndex; branches.count = treeIndex * 2;
-    trees.forEach((mesh) => { mesh.castShadow = true; mesh.receiveShadow = true; mapGroup.add(mesh); });
-    trunks.castShadow = true; branches.castShadow = true; mapGroup.add(trunks, branches);
+    foliageLodGroups.forEach((set, lodIndex) => {
+      set.forEach((mesh, familyIndex) => {
+        mesh.count = lodInstanceCounters[lodIndex][familyIndex];
+        mesh.instanceMatrix.needsUpdate = true;
+        mesh.castShadow = quality !== 'medium' && lodIndex === 0;
+        mesh.receiveShadow = lodIndex === 0;
+        mesh.computeBoundingSphere(); mesh.frustumCulled = true;
+        mesh.userData.shadowBudget = treeShadowBudget;
+        mesh.userData.lodRepresentations = canopyNearMidFar;
+        mesh.userData.lodDistances = foliageLodBands.map((band) => band.distance);
+        mesh.userData.lodBands = foliageLodBands;
+        mesh.userData.lodIndex = lodIndex;
+        mesh.userData.lodDistance = foliageLodBands[lodIndex].distance;
+        mapGroup.add(mesh);
+      });
+    });
+    // Camera distance is updated by the map's existing render/update path.
+    // Start with near group enabled and mid/far disabled until the first update.
+    midTrees.forEach((mesh) => { mesh.visible = false; });
+    farTrees.forEach((mesh) => { mesh.visible = false; });
+    mapGroup.userData.foliageLodGroups = foliageLodGroups;
+    mapGroup.userData.foliageLodBands = foliageLodBands;
+    trunks.count = treeIndex; branches.count = treeIndex * 2;
+    trunks.instanceMatrix.needsUpdate = true; branches.instanceMatrix.needsUpdate = true;
+    trunks.computeBoundingSphere(); branches.computeBoundingSphere();
+    trunks.frustumCulled = true; branches.frustumCulled = true;
+    trunks.castShadow = quality !== 'medium'; branches.castShadow = quality !== 'medium';
+    trunks.userData.shadowBudget = treeShadowBudget; branches.userData.shadowBudget = treeShadowBudget;
+    trunks.userData.lodDistance = foliageLodDistance; branches.userData.lodDistance = foliageLodDistance;
+    mapGroup.add(trunks, branches);
     // Layer the forest floor with low shrubs and grass so the large terrain
     // reads as a lived-in landscape at ground level, without adding collision.
     const shrubMat = new THREE.MeshStandardMaterial({ color: 0x4b7838, roughness: 0.96 });
     const grassMats = [0x71864b, 0x879052, 0x5f7944].map((color) =>
-      new THREE.MeshStandardMaterial({ color, roughness: 1 })
+      new THREE.MeshStandardMaterial({ color, roughness: 1, vertexColors: true, side: THREE.DoubleSide })
     );
+    const groundCoverNormalCanvas = document.createElement('canvas');
+    groundCoverNormalCanvas.width = 64; groundCoverNormalCanvas.height = 64;
+    const groundCoverNormalCtx = groundCoverNormalCanvas.getContext('2d');
+    groundCoverNormalCtx.fillStyle = '#8080ff'; groundCoverNormalCtx.fillRect(0, 0, 64, 64);
+    groundCoverNormalCtx.strokeStyle = '#8a8aff'; groundCoverNormalCtx.lineWidth = 1;
+    for (let stripe = 0; stripe < 16; stripe++) {
+      groundCoverNormalCtx.beginPath(); groundCoverNormalCtx.moveTo(stripe * 4, 0);
+      groundCoverNormalCtx.lineTo(stripe * 4 + 2, 64); groundCoverNormalCtx.stroke();
+    }
+    const groundCoverNormal = new THREE.CanvasTexture(groundCoverNormalCanvas);
+    groundCoverNormal.colorSpace = THREE.NoColorSpace;
+    groundCoverNormal.wrapS = groundCoverNormal.wrapT = THREE.RepeatWrapping;
+    grassMats.forEach((material) => { material.normalMap = groundCoverNormal; material.normalScale.set(0.08, 0.08); });
     const detailCount = quality === 'ultra' ? 18000 : quality === 'high' ? 11000 : 6000;
-    const shrubs = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), shrubMat, Math.floor(detailCount * 0.28));
-    const grass = grassMats.map((mat) => new THREE.InstancedMesh(new THREE.ConeGeometry(0.22, 0.8, 4), mat, detailCount));
-    for (let i = 0; i < detailCount; i++) {
-      const x = (Math.random() - 0.5) * 7900, z = (Math.random() - 0.5) * 7900;
-      // Leave room around the main avenues and the small settlements.
+    const groundDensityScale = quality === 'ultra' ? 1 : quality === 'high' ? 0.78 : 0.55;
+    const groundScatterAttempts = detailCount * 2;
+    let grassBladePlaced = 0;
+    const groundCellSize = 24;
+    const groundCells = new Set();
+    let groundSeed = (mapKey.length * 0x85ebca6b + 0x1f123bb5) >>> 0;
+    const groundRandom = () => ((groundSeed = (1664525 * groundSeed + 1013904223) >>> 0) / 4294967296);
+    const groundCellKey = (x, z) => `${Math.floor(x / groundCellSize)}:${Math.floor(z / groundCellSize)}`;
+    const shrubGeometry = new THREE.IcosahedronGeometry(1, 0);
+    const shrubBudget = Math.floor(detailCount * 0.28);
+    const shrubPositions = shrubGeometry.attributes.position;
+    const shrubColors = new Float32Array(shrubPositions.count * 3);
+    const shrubNormalCanvas = document.createElement('canvas');
+    shrubNormalCanvas.width = 64; shrubNormalCanvas.height = 64;
+    const shrubNormalCtx = shrubNormalCanvas.getContext('2d');
+    shrubNormalCtx.fillStyle = '#8080ff'; shrubNormalCtx.fillRect(0, 0, 64, 64);
+    shrubNormalCtx.strokeStyle = '#8a8aff'; shrubNormalCtx.lineWidth = 1;
+    for (let row = 0; row < 16; row++) {
+      shrubNormalCtx.beginPath(); shrubNormalCtx.moveTo(0, row * 4);
+      shrubNormalCtx.lineTo(64, row * 4 + (row % 2) * 1.5); shrubNormalCtx.stroke();
+    }
+    const shrubNormal = new THREE.CanvasTexture(shrubNormalCanvas);
+    shrubNormal.colorSpace = THREE.NoColorSpace;
+    shrubNormal.wrapS = shrubNormal.wrapT = THREE.RepeatWrapping;
+    shrubMat.normalMap = shrubNormal; shrubMat.normalScale.set(0.1, 0.1);
+    const shrubBaseColor = new THREE.Color(shrubMat.color);
+    for (let vertex = 0; vertex < shrubPositions.count; vertex++) {
+      const heightCue = shrubPositions.getY(vertex) * 0.06;
+      const patchCue = ((vertex * 13) % 9) * 0.014;
+      const color = shrubBaseColor.clone().multiplyScalar(0.82 + heightCue + patchCue);
+      shrubColors.set([color.r, color.g, color.b], vertex * 3);
+    }
+    shrubGeometry.setAttribute('color', new THREE.BufferAttribute(shrubColors, 3));
+    shrubMat.vertexColors = true;
+    const shrubs = new THREE.InstancedMesh(shrubGeometry, shrubMat, shrubBudget);
+    const shrubLodDistance = quality === 'ultra' ? 220 : quality === 'high' ? 170 : 120;
+    const shrubShadowBudget = quality === 'ultra' ? 1 : quality === 'high' ? 0.6 : 0.25;
+    // Grass blades are crossed tapered blades rather than a single cone;
+    // geometry remains deliberately low-poly and is treated as far-field cover.
+    const grassBlade = new THREE.BufferGeometry();
+    const grassBladeBudget = detailCount * 3;
+    const grassWindSeed = (mapKey.length * 0x165667b1 + 0x9e3779b9) >>> 0;
+    const grassWindPhase = (grassWindSeed % 6283) / 1000;
+    const grassWindAmplitude = mapKey === 'mumbai' ? 0.1 : mapKey === 'hyderabad' ? 0.07 : 0.08;
+    const grassWindUniform = new THREE.Vector3(grassWindPhase, grassWindAmplitude, mapKey === 'mumbai' ? 1.15 : 0.9);
+    const grassWindDirection = mapKey === 'mumbai' ? new THREE.Vector2(1, 0.18) : mapKey === 'hyderabad' ? new THREE.Vector2(0.7, 0.4) : new THREE.Vector2(0.8, 0.3);
+    grassWindDirection.normalize();
+    const bladePositions = new Float32Array([
+      -0.08, 0, 0, 0.08, 0, 0, 0.01, 0.78, 0,
+      0, 0, -0.08, 0, 0, 0.08, 0, 0.01, 0.78,
+      -0.05, 0, -0.05, 0.05, 0, 0.05, -0.02, 0.64, 0.02,
+      0.05, 0, -0.05, -0.05, 0, 0.05, 0.02, 0.64, -0.02
+    ]);
+    grassBlade.setAttribute('position', new THREE.BufferAttribute(bladePositions, 3));
+    grassBlade.setIndex([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    grassBlade.computeVertexNormals();
+    const grass = grassMats.map((mat, variant) => {
+      const geometry = grassBlade.clone();
+      geometry.setAttribute('color', new THREE.BufferAttribute(grassBladeColors[variant], 3));
+      const bladeBounds = new THREE.Box3().setFromBufferAttribute(geometry.attributes.position);
+      geometry.boundingBox = bladeBounds;
+      geometry.boundingSphere = new THREE.Sphere(bladeBounds.getCenter(new THREE.Vector3()), bladeBounds.getSize(new THREE.Vector3()).length() * 0.5);
+      const mesh = new THREE.InstancedMesh(geometry, mat, grassBladeBudget);
+      mesh.userData.instanceLod = { near: 'crossed-blade-clump', mid: 'reduced-density', far: 'terrain-color-only' };
+      mesh.userData.lodDistances = [80, 180, 320];
+      mesh.userData.qualityVariant = quality;
+      mesh.userData.nearDetailBudget = quality === 'ultra' ? 1 : quality === 'high' ? 0.78 : 0.55;
+      mesh.userData.wind = { phase: grassWindPhase, amplitude: grassWindAmplitude, speed: mapKey === 'mumbai' ? 1.15 : 0.9, direction: grassWindDirection.clone() };
+      mesh.userData.geometryQuality = 'procedural-crossed-blade-grass';
+      mesh.userData.visualStatus = 'UNVERIFIED_PROCEDURAL_GROUND_COVER';
+      return mesh;
+    });
+    const grassCounts = [0, 0, 0];
+    let shrubCount = 0;
+    for (let i = 0; i < groundScatterAttempts && grassBladePlaced < detailCount * 3; i++) {
+      const x = (groundRandom() - 0.5) * 7900, z = (groundRandom() - 0.5) * 7900;
+      // Leave room around avenues and distribute ground cover by biome, not
+      // uniformly across roads, water, rock crests, and city hardscape.
       if (Math.abs(x) < 9 || Math.abs(z) < 9) continue;
-      const y = terrainHeight(x, z);
-      const scale = 0.35 + Math.random() * 0.6;
+      const region = terrainRegionAt(x, z, mapKey);
+      const cellKey = groundCellKey(x, z);
+      if (groundCells.has(cellKey)) continue;
+      const detailDensity = ({
+        'granite-ridge': 0.24, 'rocky-plateau': 0.48, 'scrub-thicket': 0.92,
+        'cultivated-plain': 0.34, 'river-basin': 0.62, 'lake-margin': 0.74,
+        'urban': 0.08, 'old-city': 0.06, 'industrial': 0.05
+      })[region] ?? 0.28;
+      if (groundRandom() > detailDensity * groundDensityScale || waterAt(x, z, mapKey)) continue;
+      groundCells.add(cellKey);
+      const y = terrainHeight(x, z, true, mapKey);
+      const scale = (region === 'granite-ridge' ? 0.22 : 0.35) + groundRandom() * 0.6;
       dummy.position.set(x, y + 0.25 * scale, z);
-      dummy.scale.set(scale, scale * (0.8 + Math.random() * 0.5), scale);
-      dummy.rotation.y = Math.random() * 6.28;
+      dummy.scale.set(scale, scale * (0.8 + groundRandom() * 0.5), scale);
+      dummy.rotation.y = groundRandom() * 6.28;
       dummy.updateMatrix();
-      grass[i % grass.length].setMatrixAt(i, dummy.matrix);
-      if (i % 4 === 0) {
-        const shrubIndex = Math.floor(i / 4);
-        dummy.position.set(x + (Math.random() - 0.5) * 2, y + 0.55 * scale, z + (Math.random() - 0.5) * 2);
-        dummy.scale.set(scale * 1.3, scale * 0.8, scale * 1.1);
+      for (let blade = 0; blade < 3; blade++) {
+        const grassType = (i + blade) % grass.length, grassIndex = grassCounts[grassType]++;
+        grassBladePlaced++;
+        dummy.position.set(x + (blade - 1) * 0.14 * scale, y + 0.25 * scale, z + (blade % 2 ? 0.11 : -0.11) * scale);
+        dummy.scale.set(scale * (0.5 + groundRandom() * 0.55), scale * (0.7 + groundRandom() * 0.6), scale * (0.5 + groundRandom() * 0.55));
+        dummy.rotation.y = groundRandom() * 6.28;
         dummy.updateMatrix();
-        shrubs.setMatrixAt(shrubIndex, dummy.matrix);
+        grass[grassType].setMatrixAt(grassIndex, dummy.matrix);
+      }
+      if (i % 4 === 0 && shrubCount < shrubs.instanceMatrix.count) {
+        dummy.position.set(x + (groundRandom() - 0.5) * 2, y + 0.55 * scale, z + (groundRandom() - 0.5) * 2);
+        dummy.scale.set(scale * 1.3, scale * 0.8, scale * 1.1);
+        dummy.rotation.set(groundRandom() * 0.2, groundRandom() * 6.28, groundRandom() * 0.2);
+        dummy.updateMatrix();
+        shrubs.setMatrixAt(shrubCount++, dummy.matrix);
       }
     }
-    grass.forEach((mesh) => { mesh.receiveShadow = true; mapGroup.add(mesh); });
+    grass.forEach((mesh, index) => {
+      mesh.count = grassCounts[index]; mesh.instanceMatrix.needsUpdate = true; mesh.receiveShadow = true;
+      mesh.frustumCulled = true;
+      mesh.userData.windPhaseSeed = grassWindPhase;
+      mesh.userData.windAmplitude = grassWindAmplitude;
+      mesh.userData.windSpeed = mapKey === 'mumbai' ? 1.15 : 0.9;
+      mesh.userData.windUniform = grassWindUniform.clone();
+      mesh.userData.windDirection = grassWindDirection.clone();
+      mapGroup.add(mesh);
+    });
+    shrubs.count = shrubCount; shrubs.instanceMatrix.needsUpdate = true;
+    shrubs.computeBoundingSphere(); shrubs.frustumCulled = true;
+    shrubs.castShadow = quality !== 'medium';
+    shrubs.userData.shadowBudget = shrubShadowBudget;
+    shrubs.userData.lodDistance = shrubLodDistance;
     mapGroup.add(shrubs);
 
-    const rockMat = new THREE.MeshStandardMaterial({ color: 0x77766c, roughness: 0.96 });
-    for (let i = 0; i < 520; i++) {
-      const x = (Math.random() - 0.5) * 7800, z = (Math.random() - 0.5) * 7800, s = 1 + Math.random() * 5;
-      const y = terrainHeight(x, z);
-      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), rockMat);
-      rock.position.set(x, y + s * 0.35, z); rock.scale.y = 0.55; rock.castShadow = true; mapGroup.add(rock);
-      solids.push([x - s, y, z - s, x + s, y + s, z + s]);
+    // Rock scatter is batched by silhouette/material and restricted to rocky
+    // terrain. Instancing avoids hundreds of individual draw calls; collider
+    // bounds stay independent from the render mesh and remain conservative.
+    const rockMaterials = [0x77766c, 0x8b8172, 0x686b66].map((color) =>
+      new THREE.MeshStandardMaterial({ color, roughness: 0.94, metalness: 0.015, vertexColors: true, flatShading: true })
+    );
+    const rockWeatherCanvas = document.createElement('canvas');
+    rockWeatherCanvas.width = 128; rockWeatherCanvas.height = 128;
+    const rockWeatherCtx = rockWeatherCanvas.getContext('2d');
+    rockWeatherCtx.fillStyle = '#808080'; rockWeatherCtx.fillRect(0, 0, 128, 128);
+    for (let stain = 0; stain < 90; stain++) {
+      const sx = (stain * 23) % 128, sy = (stain * 41) % 128;
+      rockWeatherCtx.fillStyle = stain % 3 ? '#727272' : '#969696';
+      rockWeatherCtx.fillRect(sx, sy, 2 + stain % 7, 2 + stain % 5);
     }
+    const rockWeatherMap = new THREE.CanvasTexture(rockWeatherCanvas);
+    rockWeatherMap.colorSpace = THREE.NoColorSpace;
+    rockWeatherMap.wrapS = rockWeatherMap.wrapT = THREE.RepeatWrapping;
+    rockWeatherMap.repeat.set(2.5, 2.5);
+    rockMaterials.forEach((material) => { material.roughnessMap = rockWeatherMap; material.roughness = 0.92; });
+    const rockNormalCanvas = document.createElement('canvas');
+    rockNormalCanvas.width = 64; rockNormalCanvas.height = 64;
+    const rockNormalCtx = rockNormalCanvas.getContext('2d');
+    rockNormalCtx.fillStyle = '#8080ff'; rockNormalCtx.fillRect(0, 0, 64, 64);
+    rockNormalCtx.strokeStyle = '#7777ff'; rockNormalCtx.lineWidth = 2;
+    for (let band = 0; band < 12; band++) {
+      rockNormalCtx.beginPath(); rockNormalCtx.moveTo(0, band * 6);
+      rockNormalCtx.lineTo(64, band * 6 + (band % 3) * 2); rockNormalCtx.stroke();
+    }
+    const rockNormal = new THREE.CanvasTexture(rockNormalCanvas);
+    rockNormal.colorSpace = THREE.NoColorSpace;
+    rockNormal.wrapS = rockNormal.wrapT = THREE.RepeatWrapping;
+    const rockRoughnessCanvas = document.createElement('canvas');
+    rockRoughnessCanvas.width = 64; rockRoughnessCanvas.height = 64;
+    const rockRoughnessCtx = rockRoughnessCanvas.getContext('2d');
+    rockRoughnessCtx.fillStyle = '#d0d0d0'; rockRoughnessCtx.fillRect(0, 0, 64, 64);
+    for (let patch = 0; patch < 48; patch++) {
+      const px = (patch * 29) % 64, py = (patch * 17) % 64;
+      rockRoughnessCtx.fillStyle = patch % 3 ? '#b5b5b5' : '#e2e2e2';
+      rockRoughnessCtx.fillRect(px, py, 3 + patch % 5, 2 + patch % 4);
+    }
+    const rockRoughness = new THREE.CanvasTexture(rockRoughnessCanvas);
+    rockRoughness.colorSpace = THREE.NoColorSpace;
+    rockRoughness.wrapS = rockRoughness.wrapT = THREE.RepeatWrapping;
+    rockMaterials.forEach((material) => { material.normalMap = rockNormal; material.normalScale.set(0.16, 0.16); material.roughnessMap = rockRoughness; });
+    // Jagged boulder forms: triangulated, flattened, asymmetrically scaled
+    // silhouettes with deterministic vertex displacement and per-face material
+    // breakup. Still procedural; intended as mid-distance rock LOD, not hero art.
+    function makeFracturedRockGeometry(seed, detail = 2) {
+      const geometry = new THREE.IcosahedronGeometry(1, detail);
+      const positions = geometry.attributes.position;
+      let state = seed >>> 0;
+      const random = () => ((state = (1664525 * state + 1013904223) >>> 0) / 4294967296);
+      const noise = new Float32Array(positions.count);
+      for (let i = 0; i < positions.count; i++) {
+        const p = new THREE.Vector3().fromBufferAttribute(positions, i);
+        const radial = 0.78 + random() * 0.28;
+        p.multiplyScalar(radial);
+        p.y *= 0.72 + random() * 0.2;
+        positions.setXYZ(i, p.x, p.y, p.z);
+        noise[i] = random();
+      }
+      geometry.setAttribute('rockNoise', new THREE.BufferAttribute(noise, 1));
+      positions.needsUpdate = true;
+      geometry.computeVertexNormals();
+      geometry.computeBoundingSphere();
+      return geometry;
+    }
+    const rockGeometries = [
+      makeFracturedRockGeometry(21 + rockGeometrySeed, 2),
+      makeFracturedRockGeometry(91 + rockGeometrySeed, 2),
+      makeFracturedRockGeometry(177 + rockGeometrySeed, 1)
+    ];
+    // Rock faces use a low-amplitude vertex-color palette variation. This
+    // provides strata/oxide hints at distance but is not an authored geology
+    // texture or a physically layered erosion material.
+    rockGeometries.forEach((geometry, type) => {
+      const positions = geometry.attributes.position;
+      const colors = new Float32Array(positions.count * 3);
+      const base = new THREE.Color(rockMaterials[type].color);
+      const normal = new THREE.Vector3();
+      for (let i = 0; i < positions.count; i++) {
+        normal.fromBufferAttribute(geometry.attributes.normal, i);
+        const heightBand = positions.getY(i) * 0.12;
+        const faceVariation = 0.88 + Math.abs(normal.y) * 0.08 + heightBand + (i % 7) * 0.006;
+        colors[i * 3] = THREE.MathUtils.clamp(base.r * faceVariation, 0, 1);
+        colors[i * 3 + 1] = THREE.MathUtils.clamp(base.g * faceVariation, 0, 1);
+        colors[i * 3 + 2] = THREE.MathUtils.clamp(base.b * faceVariation, 0, 1);
+      }
+      geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      rockMaterials[type].vertexColors = true;
+    });
+    const rockLodBands = [
+      { distance: 90, representation: 'near-fractured-boulder', densityScale: 1, scale: 1 },
+      { distance: 240, representation: 'mid-instanced-boulder', densityScale: 0.68, scale: 0.82 },
+      { distance: 480, representation: 'far-rock-silhouette', densityScale: 0.32, scale: 0.64 }
+    ];
+    const rockLodCounts = rockLodBands.map(() => [0, 0, 0]);
+    const rockLodGroups = rockLodBands.map((band) => rockGeometries.map((geometry, type) => {
+      const mesh = new THREE.InstancedMesh(geometry, rockMaterials[type], Math.ceil(520 * band.densityScale));
+      mesh.userData.geometryQuality = 'procedural-mid-distance-fractured-form';
+      mesh.userData.nearHeroAsset = false;
+      mesh.userData.visualStatus = 'UNVERIFIED_PROCEDURAL_ROCK';
+      mesh.userData.lodBand = band.representation;
+      mesh.userData.lodDistance = band.distance;
+      return mesh;
+    }));
+    const rockLodDistance = quality === 'ultra' ? 380 : quality === 'high' ? 300 : 220;
+    const rockNearMidFar = { near: 'fractured-boulder', mid: 'instanced-low-poly', far: 'terrain-silhouette' };
+    const rockWind = { phase: rockWindPhase, amplitude: 0.018, intendedEffect: 'attached-vegetation-only' };
+    const rockShadowBudget = quality === 'ultra' ? 1 : quality === 'high' ? 0.7 : 0.3;
+    const rockCellSize = 36;
+    const rockClumpBudget = quality === 'ultra' ? 520 : quality === 'high' ? 360 : 220;
+    const rockDensityScale = quality === 'ultra' ? 1 : quality === 'high' ? 0.78 : 0.55;
+    const rockGeometrySeed = (mapKey.length * 0x27d4eb2d + 0x165667b1) >>> 0;
+    const rockAttemptBudget = rockClumpBudget * 8;
+    const rockWindSeed = (mapKey.length * 0x51f15e + 0x27d4eb2d) >>> 0;
+    const rockWindPhase = (rockWindSeed % 6283) / 1000;
+    const rockCells = new Set();
+    const rockCellKey = (x, z) => `${Math.floor(x / rockCellSize)}:${Math.floor(z / rockCellSize)}`;
+    const rockGrassMats = [0x626e4e, 0x707b58, 0x8a8a68].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.98 }));
+    const rockGrassGeometry = new THREE.ConeGeometry(0.18, 0.72, 4);
+    const rockGrassPositions = rockGrassGeometry.attributes.position;
+    const rockGrassColors = new Float32Array(rockGrassPositions.count * 3);
+    const rockGrassBaseColor = new THREE.Color(rockGrassMats[0].color);
+    for (let vertex = 0; vertex < rockGrassPositions.count; vertex++) {
+      const heightCue = rockGrassPositions.getY(vertex) * 0.12;
+      const variation = 0.78 + heightCue + ((vertex * 7) % 9) * 0.016;
+      const color = rockGrassBaseColor.clone().multiplyScalar(variation);
+      rockGrassColors.set([color.r, color.g, color.b], vertex * 3);
+    }
+    rockGrassGeometry.setAttribute('color', new THREE.BufferAttribute(rockGrassColors, 3));
+    rockGrassMats.forEach((material) => { material.vertexColors = true; material.side = THREE.DoubleSide; });
+    const rockGrass = rockGrassMats.map((mat) => new THREE.InstancedMesh(rockGrassGeometry, mat, 1800));
+    const rockGrassCounts = [0, 0, 0];
+    let rockSeed = (mapKey.length * 0xc2b2ae35 + 0x6d2b79f5) >>> 0;
+    const rockRandom = () => ((rockSeed = (1664525 * rockSeed + 1013904223) >>> 0) / 4294967296);
+    let rockCounts = [0, 0, 0], rockPlaced = 0, rockAttempts = 0;
+    const rockDummy = new THREE.Object3D();
+    while (rockPlaced < rockClumpBudget && rockAttempts++ < rockAttemptBudget) {
+      const x = (rockRandom() - 0.5) * 7800, z = (rockRandom() - 0.5) * 7800;
+      const region = terrainRegionAt(x, z, mapKey);
+      const rockCell = rockCellKey(x, z);
+      if (rockCells.has(rockCell)) continue;
+      const rockDensity = region === 'granite-ridge' ? 0.82 : region === 'rocky-plateau' ? 0.2 : 0;
+      if (rockRandom() > rockDensity * rockDensityScale || waterAt(x, z, mapKey)) continue;
+      rockCells.add(rockCell);
+      const y = terrainHeight(x, z, true, mapKey), size = 1.2 + rockRandom() * 5.8;
+      const type = Math.floor(rockRandom() * rockGeometries.length);
+      rockCounts[type]++;
+      rockDummy.position.set(x, y + size * 0.24, z);
+      rockDummy.scale.set(size, size * (0.36 + rockRandom() * 0.3), size * (0.62 + rockRandom() * 0.42));
+      rockDummy.rotation.set(rockRandom() * 0.24, rockRandom() * Math.PI * 2, rockRandom() * 0.2);
+      rockDummy.updateMatrix();
+      // Populate the three rock LOD groups with the same authored scatter,
+      // progressively reduced scale and density for distant representation.
+      for (const [lodIndex, lodBand] of rockLodBands.entries()) {
+        if (rockRandom() > lodBand.densityScale) continue;
+        const target = rockLodGroups[lodIndex][type];
+        const writeIndex = rockLodCounts[lodIndex][type]++;
+        rockDummy.position.set(x, y + size * 0.24 * lodBand.scale, z);
+        rockDummy.scale.set(size * lodBand.scale, size * (0.36 + rockRandom() * 0.3) * lodBand.scale, size * (0.62 + rockRandom() * 0.42) * lodBand.scale);
+        rockDummy.rotation.set(rockRandom() * 0.24, rockRandom() * Math.PI * 2, rockRandom() * 0.2);
+        rockDummy.updateMatrix(); target.setMatrixAt(writeIndex, rockDummy.matrix);
+      }
+      // Small, sparse tufts collect in cracks and at the foot of outcrops.
+      if (region === 'rocky-plateau' || (region === 'granite-ridge' && size < 3.4)) {
+        for (let tuft = 0; tuft < 3; tuft++) {
+          const grassType = (type + tuft) % rockGrass.length, grassIndex = rockGrassCounts[grassType]++;
+          rockDummy.position.set(x + (rockRandom() - 0.5) * size * 1.2, y + 0.06, z + (rockRandom() - 0.5) * size * 1.2);
+          rockDummy.scale.set(0.45 + rockRandom() * 0.8, 0.45 + rockRandom() * 0.75, 0.45 + rockRandom() * 0.8);
+          rockDummy.rotation.set((rockRandom() - 0.5) * 0.25, rockRandom() * 6.28, (rockRandom() - 0.5) * 0.2);
+          rockDummy.updateMatrix(); rockGrass[grassType].setMatrixAt(grassIndex, rockDummy.matrix);
+        }
+      }
+      solids.push([x - size, y, z - size, x + size, y + size, z + size]);
+      rockPlaced++;
+    }
+    rockLodGroups.forEach((set, lodIndex) => set.forEach((mesh, type) => {
+      mesh.count = rockLodCounts[lodIndex][type];
+      mesh.castShadow = quality !== 'medium' && lodIndex === 0;
+      mesh.receiveShadow = lodIndex === 0;
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.computeBoundingSphere(); mesh.frustumCulled = true;
+      mesh.userData.lodDistance = rockLodBands[lodIndex].distance;
+      mesh.userData.lodRepresentations = rockNearMidFar;
+      mesh.userData.lodIndex = lodIndex;
+      mesh.userData.shadowBudget = rockShadowBudget;
+      mesh.userData.windPhaseSeed = rockWindPhase;
+      mesh.userData.windAmplitude = 0.018;
+      mesh.userData.wind = { ...rockWind };
+      mapGroup.add(mesh);
+    }));
+    rockLodGroups[1].forEach((mesh) => { mesh.visible = false; });
+    rockLodGroups[2].forEach((mesh) => { mesh.visible = false; });
+    mapGroup.userData.rockLodGroups = rockLodGroups;
+    mapGroup.userData.rockLodBands = rockLodBands;
+    rockGrass.forEach((mesh, type) => {
+      mesh.count = rockGrassCounts[type];
+      mesh.castShadow = false; mesh.receiveShadow = true;
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.computeBoundingSphere(); mesh.frustumCulled = true;
+      mapGroup.add(mesh);
+    });
     const paintMats = ['#bd9b70', '#c98969', '#829994', '#c2a76f', '#a88778', '#9da77c'].map((color) => assets.createPBRMaterial('facade', color, { repeat: [2, 2], roughness: 0.86 }));
     const windowMat = new THREE.MeshPhysicalMaterial({ color: 0x70a7b6, roughness: 0.16, metalness: 0.28, transparent: true, opacity: 0.54, clearcoat: 0.9 });
     const trimMat = new THREE.MeshStandardMaterial({ color: 0xe0cfaa, roughness: 0.72 });
@@ -409,9 +1129,41 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
         if (j === 3) medkitSpots.push([x + 0.45, z + 0.3, base]);
       }
     }
-    const roadMat = new THREE.MeshStandardMaterial({ color: 0x464746, roughness: 0.95 });
+    const roadCityPalette = {
+      hyderabad: { asphalt: 0x464746, base: 0x635c4e, shoulder: 0x827661 },
+      mumbai: { asphalt: 0x3c4548, base: 0x58635d, shoulder: 0x777e75 },
+      bengaluru: { asphalt: 0x434745, base: 0x615e4f, shoulder: 0x7c8066 },
+      delhi: { asphalt: 0x494844, base: 0x6b6253, shoulder: 0x8a7d67 }
+    }[mapKey] || { asphalt: 0x464746, base: 0x635c4e, shoulder: 0x827661 };
+    const roadMat = new THREE.MeshStandardMaterial({ color: roadCityPalette.asphalt, roughness: 0.95 });
+    const roadBaseMat = new THREE.MeshStandardMaterial({ color: roadCityPalette.base, roughness: 0.98 });
+    const shoulderMat = new THREE.MeshStandardMaterial({ color: roadCityPalette.shoulder, roughness: 0.98 });
+    const roadGrainCanvas = document.createElement('canvas');
+    roadGrainCanvas.width = 128; roadGrainCanvas.height = 128;
+    const roadGrainCtx = roadGrainCanvas.getContext('2d');
+    roadGrainCtx.fillStyle = '#808080'; roadGrainCtx.fillRect(0, 0, 128, 128);
+    for (let grain = 0; grain < 320; grain++) {
+      const gx = (grain * 37) % 128, gy = (grain * 19) % 128;
+      roadGrainCtx.fillStyle = grain % 2 ? '#727272' : '#929292';
+      roadGrainCtx.fillRect(gx, gy, 1 + grain % 3, 1);
+    }
+    const roadGrain = new THREE.CanvasTexture(roadGrainCanvas);
+    roadGrain.colorSpace = THREE.NoColorSpace;
+    roadGrain.wrapS = roadGrain.wrapT = THREE.RepeatWrapping;
+    roadGrain.repeat.set(36, 36);
+    roadMat.roughnessMap = roadGrain;
+    roadMat.normalMap = roadGrain; roadMat.normalScale.set(0.05, 0.05);
+    roadBaseMat.roughnessMap = roadGrain;
+    shoulderMat.roughnessMap = roadGrain;
     for (const [x, z, w, d] of [[0, 0, 16, 8000], [0, 0, 8000, 16], [-3000, 0, 10, 5200], [3000, 0, 10, 5200], [0, -2600, 5200, 10], [0, 2600, 5200, 10], [-1850, -1750, 3200, 10], [1900, 1600, 3000, 10]]) {
-      const road = new THREE.Mesh(new THREE.PlaneGeometry(w, d), roadMat); road.rotation.x = -Math.PI / 2; road.position.set(x, 0.07, z); road.receiveShadow = true; mapGroup.add(road);
+      // Layered road cross-section: compacted earth/gravel shoulders and a
+      // darker paved center. The ribbon remains code-generated map geometry.
+      const shoulder = new THREE.Mesh(new THREE.PlaneGeometry(w + 3.2, d + 3.2), shoulderMat);
+      shoulder.rotation.x = -Math.PI / 2; shoulder.position.set(x, 0.055, z); shoulder.receiveShadow = true; mapGroup.add(shoulder);
+      const base = new THREE.Mesh(new THREE.PlaneGeometry(w + 1.0, d + 1.0), roadBaseMat);
+      base.rotation.x = -Math.PI / 2; base.position.set(x, 0.062, z); base.receiveShadow = true; mapGroup.add(base);
+      const road = new THREE.Mesh(new THREE.PlaneGeometry(w, d), roadMat);
+      road.rotation.x = -Math.PI / 2; road.position.set(x, 0.07, z); road.receiveShadow = true; mapGroup.add(road);
     }
     // Faded lane dashes and roadside gravel make the road network legible from
     // the drop camera while keeping every decoration out of the collision list.
@@ -419,13 +1171,20 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const dashCount = 250;
     const zDashes = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.28, 12), laneMat, dashCount);
     const xDashes = new THREE.InstancedMesh(new THREE.PlaneGeometry(12, 0.28), laneMat, dashCount);
+    const edgeMat = new THREE.MeshStandardMaterial({ color: 0xe0d2aa, roughness: 0.92, transparent: true, opacity: 0.42 });
+    const zEdges = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.16, 8000), edgeMat, 2);
+    const xEdges = new THREE.InstancedMesh(new THREE.PlaneGeometry(8000, 0.16), edgeMat, 2);
     const dashTransform = new THREE.Object3D();
+    dashTransform.position.set(-7.4, 0.086, 0); dashTransform.rotation.set(-Math.PI / 2, 0, 0); dashTransform.updateMatrix(); zEdges.setMatrixAt(0, dashTransform.matrix);
+    dashTransform.position.set(7.4, 0.086, 0); dashTransform.updateMatrix(); zEdges.setMatrixAt(1, dashTransform.matrix);
+    dashTransform.position.set(0, 0.086, -7.4); dashTransform.updateMatrix(); xEdges.setMatrixAt(0, dashTransform.matrix);
+    dashTransform.position.set(0, 0.086, 7.4); dashTransform.updateMatrix(); xEdges.setMatrixAt(1, dashTransform.matrix);
     let dashIndex = 0;
     for (let p = -3980; p <= 3980 && dashIndex < dashCount; p += 32, dashIndex++) {
       dashTransform.position.set(0, 0.085, p); dashTransform.rotation.set(-Math.PI / 2, 0, 0); dashTransform.updateMatrix(); zDashes.setMatrixAt(dashIndex, dashTransform.matrix);
       dashTransform.position.set(p, 0.085, 0); dashTransform.updateMatrix(); xDashes.setMatrixAt(dashIndex, dashTransform.matrix);
     }
-    mapGroup.add(zDashes, xDashes);
+    mapGroup.add(zDashes, xDashes, zEdges, xEdges);
 
     // A few recognizable field structures break up the skyline and give
     // squads useful visual bearings across the open terrain.
@@ -798,6 +1557,21 @@ async function buildPlannedBattleRoyale(mapKey, scene, assets, quality, cfg) {
   const mapGroup = new THREE.Group();
   mapGroup.name = `open-world:${mapKey}:8km`;
   scene.add(mapGroup);
+  // Foliage LOD controller is called by the gameplay frame loop with its
+  // active camera. The origin-centered distance is a broad forest scale
+  // approximation; a per-cell LOD grid is still a higher fidelity follow-up.
+  mapGroup.userData.updateFoliageLOD = (camera) => {
+    if (!camera) return;
+    const distance = camera.position.distanceTo(mapGroup.userData.foliageLODOrigin || new THREE.Vector3(0, 0, 0));
+    const updateGroups = (groups, bands, key) => {
+      if (!groups || !bands) return;
+      const active = distance < bands[0].distance ? 0 : distance < bands[1].distance ? 1 : 2;
+      groups.forEach((set, index) => set.forEach((mesh) => { mesh.visible = index === active; }));
+      mapGroup.userData[key] = bands[active].representation;
+    };
+    updateGroups(mapGroup.userData.foliageLodGroups, mapGroup.userData.foliageLodBands, 'activeFoliageLOD');
+    updateGroups(mapGroup.userData.rockLodGroups, mapGroup.userData.rockLodBands, 'activeRockLOD');
+  };
   const solids = [], doors = [], pickups = [], vehicles = [];
   const [minX, maxX, minZ, maxZ] = [WORLD_BOUNDS.minX, WORLD_BOUNDS.maxX, WORLD_BOUNDS.minZ, WORLD_BOUNDS.maxZ];
   const oceanMaterial = new THREE.MeshPhysicalMaterial({ color: 0x347f91, roughness: 0.28, metalness: 0.08, clearcoat: 0.72, clearcoatRoughness: 0.22, side: THREE.DoubleSide });
