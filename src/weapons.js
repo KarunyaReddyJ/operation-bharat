@@ -11,6 +11,11 @@ export const WEAPONS = [
 
 const gunMetal = new THREE.MeshPhysicalMaterial({ color: 0x262b33, roughness: 0.32, metalness: 0.85, clearcoat: 0.25 });
 const gunAccent = new THREE.MeshStandardMaterial({ color: 0x4b5145, roughness: 0.65, metalness: 0.25 });
+const polymer = new THREE.MeshStandardMaterial({ color: 0x242b2c, roughness: 0.86, metalness: 0.04 });
+const rubber = new THREE.MeshStandardMaterial({ color: 0x111516, roughness: 0.94 });
+const wood = new THREE.MeshStandardMaterial({ color: 0x4d3a29, roughness: 0.8 });
+const muzzleDark = new THREE.MeshStandardMaterial({ color: 0x090c0e, roughness: 0.55, metalness: 0.3 });
+const railMat = new THREE.MeshStandardMaterial({ color: 0x353b3e, roughness: 0.52, metalness: 0.68 });
 const scopeGlass = new THREE.MeshPhysicalMaterial({ color: 0x2ec4b6, roughness: 0.1, metalness: 0.9, emissive: 0x0a302d });
 // Optional authored-skin sets for the procedural resilience mesh. They are
 // deliberately diagnostics-only until the weapon model is genuinely authored;
@@ -55,16 +60,25 @@ export function buildWeaponMesh(weaponIndex, assets) {
   if (weaponIndex === 0) {
     // Assault Rifle
     addBox(0.08, 0.12, 0.52, 0, 0, 0, gunMetal);
-    addBox(0.07, 0.10, 0.26, 0, -0.02, -0.34, gunAccent);
+    addBox(0.07, 0.10, 0.26, 0, -0.02, -0.34, polymer);
+    addBox(0.06, 0.12, 0.12, 0, -0.02, -0.2, rubber);
     addCyl(0.02, 0.022, 0.42, 0, 0.02, 0.42, gunMetal);
+    addCyl(0.023, 0.025, 0.055, 0, 0.02, 0.62, muzzleDark);
     addBox(0.055, 0.20, 0.09, 0, -0.14, 0.06, gunAccent).rotation.x = 0.2;
     addBox(0.05, 0.06, 0.14, 0, 0.09, 0.02, gunMetal);
+    addBox(0.045, 0.015, 0.35, 0, 0.075, 0.18, railMat);
+    addBox(0.025, 0.07, 0.045, 0, 0.11, 0.01, gunMetal);
+    addBox(0.03, 0.05, 0.035, 0, 0.1, 0.32, gunMetal);
+    addBox(0.018, 0.025, 0.04, 0, 0.12, 0.33, scopeGlass);
   } else if (weaponIndex === 1) {
     // Combat Shotgun
     addBox(0.09, 0.11, 0.48, 0, 0, 0, gunMetal);
     addCyl(0.028, 0.028, 0.48, 0, 0.03, 0.42, gunMetal);
+    addCyl(0.034, 0.034, 0.065, 0, 0.03, 0.65, muzzleDark);
     addCyl(0.022, 0.022, 0.36, 0, -0.025, 0.36, gunAccent);
-    addBox(0.08, 0.09, 0.28, 0, -0.04, -0.34, gunAccent);
+    addBox(0.08, 0.09, 0.28, 0, -0.04, -0.34, polymer);
+    addBox(0.04, 0.06, 0.22, 0, 0.075, 0.08, railMat);
+    addBox(0.035, 0.04, 0.08, 0, 0.09, 0.14, gunMetal);
   } else if (weaponIndex === 2) {
     // Sniper Rifle
     addBox(0.08, 0.12, 0.58, 0, 0, 0, gunAccent);
