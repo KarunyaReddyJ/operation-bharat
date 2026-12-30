@@ -248,3 +248,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Procedural fractured boulder materials use flat shading to preserve crisp faceted silhouettes, alongside geometry displacement, vertex color, normal, and roughness breakup. This is a stylized low-poly rock solution, not photoreal fractured geology or authored hero-rock art.
 
 - Fractured boulder materials add a coarse generated weathering-stain roughness map on top of faceted geometry and normal/vertex color. It suggests surface age at distance but remains procedural noise, not authored mineral stain, lichen, strata, or erosion PBR.
+
+- Wet/damp/dry lake bank materials now use a generated sediment-grain roughness map in addition to city color and shoreline normal detail. This is a static texture approximation, not real wet-silt/sediment PBR, waterline blending, or physically shaped shoreline.
