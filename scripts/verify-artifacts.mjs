@@ -367,3 +367,7 @@ else fail('Ground cover normal detail layer is missing.');
 if (brMapSource.includes('rockNormalCanvas') && brMapSource.includes('material.normalMap = rockNormal')
   && brMapSource.includes('material.normalScale.set(0.16, 0.16)')) pass('Instanced procedural boulders have low-strength fractured surface normal detail.');
 else fail('Rock normal detail layer is missing.');
+
+if (brMapSource.includes('shorePebbleGeometry') && brMapSource.includes('shorePebbleColors')
+  && brMapSource.includes('shorePebbleGeometry.setAttribute(\'color\'')) pass('Shoreline pebble geometry has per-face/vertex tonal variation for gravel breakup.');
+else fail('Shoreline pebble vertex color variation is missing.');
