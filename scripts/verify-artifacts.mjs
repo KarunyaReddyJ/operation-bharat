@@ -640,3 +640,9 @@ if (brMapSource.includes("geometryQuality = 'procedural-crossed-blade-grass'")
   && brMapSource.includes("visualStatus = 'UNVERIFIED_PROCEDURAL_GROUND_COVER'"))
   pass('Ground-cover grass batches expose explicit procedural, non-hero, unverified art quality status.');
 else fail('Procedural ground-cover quality diagnostics are missing.');
+
+if (buildingDetailSource.includes("UNVERIFIED_PROCEDURAL_INTERIOR_SHELL")
+  && buildingDetailSource.includes("UNVERIFIED_PROCEDURAL_ARCHITECTURE")
+  && buildingDetailSource.includes("nearHeroAsset = false"))
+  pass('Generated building prefab diagnostics distinguish authored base from procedural shell/interior and do not claim hero-art compliance.');
+else fail('Building visual quality status diagnostics are missing.');
