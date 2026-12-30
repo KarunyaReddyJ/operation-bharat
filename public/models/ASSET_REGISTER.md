@@ -39,3 +39,6 @@ Procedural interior shells now include ceiling finish, low-emissive ceiling fixt
 Lobby uses a responsive operation/map command-console presentation with four map identity cards and synchronized select controls. Map-scale fog and directional-light shadow frustum are adjusted for the BR map. Visual result and mobile viewport behavior are still UNVERIFIED until inspected in browser captures.
 
 Lake water and three shoreline color bands now have city-specific palette values. They remain procedural color/material layers over circular lake meshes, not depth-aware or photoreal shoreline systems.
+
+
+Character blockout now separates gear materials and small procedural details. The Rocketbox low operator remains UNVERIFIED as final human art; weapon hand socket and offhand grip are explicitly unverified, with no authored armed clip family or close-range human/face/finger detail pass.
