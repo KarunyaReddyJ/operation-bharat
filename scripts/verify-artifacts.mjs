@@ -561,3 +561,8 @@ if (brMapSource.includes("groundDensityScale = quality === 'ultra' ? 1 : quality
   && brMapSource.includes('detailDensity * groundDensityScale'))
   pass('Grass/shrub scatter density scales by graphics quality for mobile performance.');
 else fail('Quality-scaled ground-cover density is missing.');
+
+if (brMapSource.includes("instanceLod: { near: 'crossed-blade-clump', mid: 'reduced-density', far: 'terrain-color-only' }")
+  && brMapSource.includes('lodDistances = [80, 180, 320]'))
+  pass('Ground cover defines explicit near/mid/far representation metadata for future real LOD swaps.');
+else fail('Ground-cover near/mid/far LOD representation metadata is missing.');
