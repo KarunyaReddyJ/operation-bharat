@@ -651,7 +651,7 @@ if (buildingDetailSource.includes("exteriorQuality = sourceModel ? 'UNVERIFIED_A
   pass('Building prefab quality diagnostics separately track unverified authored exterior and procedural interior.');
 else fail('Separate building exterior/interior quality diagnostics are missing.');
 
-if (['helmetShellMat', 'helmetPadMat', 'helmetVisorSealMat', 'plateEdgeMat'].every((name) => new RegExp(`const\\s+${name}\\s*=`).test(actorSource))
+if (['helmetShellMat', 'helmetPadMat', 'helmetVisorSealMat', 'plateEdgeMat'].every((name) => new RegExp(`const\\s+${name}\\s*=`).test(actorSource)))
   pass('Procedural actor blockout has separated helmet shell, liner, visor seal, and plate edge material zones.');
 else fail('Layered helmet blockout material zones are missing.');
 
