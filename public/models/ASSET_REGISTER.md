@@ -163,3 +163,5 @@ Rock and rocky ground-cover instance batches compute bounds and enable frustum c
 Dense tree crown and branch shadows are disabled on Medium and enabled on High/Ultra. This quality/performance tradeoff needs lighting and contact-shadow review in browser.
 
 Shrub batches compute bounds and use frustum culling; cast shadows are disabled on Medium and enabled on High/Ultra. Browser edge and shadow transition review remains required.
+
+Procedural boulder cast shadows are disabled on Medium and enabled on High/Ultra; shadow/contact appearance and performance are not yet browser-verified.
