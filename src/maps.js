@@ -350,14 +350,44 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     grass.forEach((mesh) => { mesh.receiveShadow = true; mapGroup.add(mesh); });
     mapGroup.add(shrubs);
 
-    const rockMat = new THREE.MeshStandardMaterial({ color: 0x77766c, roughness: 0.96 });
-    for (let i = 0; i < 520; i++) {
-      const x = (Math.random() - 0.5) * 7800, z = (Math.random() - 0.5) * 7800, s = 1 + Math.random() * 5;
-      const y = terrainHeight(x, z);
-      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), rockMat);
-      rock.position.set(x, y + s * 0.35, z); rock.scale.y = 0.55; rock.castShadow = true; mapGroup.add(rock);
-      solids.push([x - s, y, z - s, x + s, y + s, z + s]);
+    // Rock scatter is batched by silhouette/material and restricted to rocky
+    // terrain. Instancing avoids hundreds of individual draw calls; collider
+    // bounds stay independent from the render mesh and remain conservative.
+    const rockMaterials = [0x77766c, 0x8b8172, 0x686b66].map((color) =>
+      new THREE.MeshStandardMaterial({ color, roughness: 0.94, metalness: 0.015 })
+    );
+    const rockGeometries = [
+      new THREE.DodecahedronGeometry(1, 0),
+      new THREE.IcosahedronGeometry(1, 1),
+      new THREE.OctahedronGeometry(1, 0)
+    ];
+    const rockInstances = rockGeometries.map((geometry, type) =>
+      new THREE.InstancedMesh(geometry, rockMaterials[type], 520)
+    );
+    let rockCounts = [0, 0, 0], rockPlaced = 0, rockAttempts = 0;
+    const rockDummy = new THREE.Object3D();
+    while (rockPlaced < 520 && rockAttempts++ < 4200) {
+      const x = (Math.random() - 0.5) * 7800, z = (Math.random() - 0.5) * 7800;
+      const region = terrainRegionAt(x, z, mapKey);
+      const rockDensity = region === 'granite-ridge' ? 0.82 : region === 'rocky-plateau' ? 0.2 : 0;
+      if (Math.random() > rockDensity || waterAt(x, z, mapKey)) continue;
+      const y = terrainHeight(x, z, true, mapKey), size = 1.2 + Math.random() * 5.8;
+      const type = Math.floor(Math.random() * rockInstances.length), instanceIndex = rockCounts[type]++;
+      rockDummy.position.set(x, y + size * 0.24, z);
+      rockDummy.scale.set(size, size * (0.36 + Math.random() * 0.3), size * (0.62 + Math.random() * 0.42));
+      rockDummy.rotation.set(Math.random() * 0.24, Math.random() * Math.PI * 2, Math.random() * 0.2);
+      rockDummy.updateMatrix();
+      rockInstances[type].setMatrixAt(instanceIndex, rockDummy.matrix);
+      solids.push([x - size, y, z - size, x + size, y + size, z + size]);
+      rockPlaced++;
     }
+    rockInstances.forEach((mesh, type) => {
+      mesh.count = rockCounts[type];
+      mesh.castShadow = true; mesh.receiveShadow = true;
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.computeBoundingSphere();
+      mapGroup.add(mesh);
+    });
     const paintMats = ['#bd9b70', '#c98969', '#829994', '#c2a76f', '#a88778', '#9da77c'].map((color) => assets.createPBRMaterial('facade', color, { repeat: [2, 2], roughness: 0.86 }));
     const windowMat = new THREE.MeshPhysicalMaterial({ color: 0x70a7b6, roughness: 0.16, metalness: 0.28, transparent: true, opacity: 0.54, clearcoat: 0.9 });
     const trimMat = new THREE.MeshStandardMaterial({ color: 0xe0cfaa, roughness: 0.72 });
