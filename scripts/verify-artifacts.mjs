@@ -261,3 +261,8 @@ else fail('Lobby map identity cards or redesigned layout are missing.');
 
 if (brMapSource.includes('cityWaterPalette') && ['hyderabad','mumbai','bengaluru','delhi'].every((city) => brMapSource.includes(`${city}: { water:`))) pass('Lake water and wet/damp/dry bank colors are city-specific.');
 else fail('City-specific lake/shore palette coverage is incomplete.');
+
+const actorSource = await readFile(path.join(root, 'src', 'actors.js'), 'utf8');
+if (actorSource.includes('helmetHardwareMat') && actorSource.includes('clothPanelMat') && actorSource.includes('pouchMat')
+  && actorSource.includes('UNVERIFIED_LOW_BASELINE_HAND_ALIGNMENT') && actorSource.includes('offhandGripVerified')) pass('Actor blockout has layered gear/material separation and explicitly exposes unverified weapon hand/offhand alignment.');
+else fail('Actor gear layering or hand/offhand alignment diagnostics are missing.');
