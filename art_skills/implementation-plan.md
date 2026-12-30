@@ -106,3 +106,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Procedural vegetation placement now chooses a broadleaf, palm-like, dry-canopy, or urban-tree silhouette profile by ecological region, alongside varied crown geometry and rotations. These are stylized procedural forms—not true species-authored assets, leaf-card systems, wind animation, or final foliage art.
 
 - Lake surface now receives a low-strength procedural ripple normal texture to break up highlights; city-specific water and bank palette remains. This is static, generated normal detail only, not dynamic wave simulation, shore depth blending, or physically based water optics.
+
+- Procedural fractured boulders now have restrained per-face vertex-color variation based on normal orientation, height, and stable vertex index to suggest mineral/strata breakup. This is a low-detail visual cue, not a geology texture or photoreal surface shader.
