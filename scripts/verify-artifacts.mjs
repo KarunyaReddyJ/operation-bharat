@@ -113,12 +113,30 @@ for (const city of ['hyderabad', 'mumbai', 'bengaluru', 'delhi']) {
   } catch { fail(`${city}: local SRTM crop is missing.`); }
 }
 
+const weaponIds = new Set();
+const weaponPaths = new Set();
 for (const weapon of WEAPONS) {
+  if (!weapon.id || weaponIds.has(weapon.id)) fail(`Weapon catalog has a missing or duplicate id: ${weapon.id || '<missing>'}.`);
+  else weaponIds.add(weapon.id);
   if (!weapon.glb) { fail(`${weapon.id}: authored weapon model path is missing.`); continue; }
-  const assetPath = path.join(root, 'public', weapon.glb.replace(/^\//, ''));
-  try { await readFile(assetPath); pass(`${weapon.id}: authored weapon asset is bundled.`); }
+  if (weaponPaths.has(weapon.glb)) fail(`${weapon.id}: duplicate authored weapon path ${weapon.glb}; each weapon needs its own silhouette.`);
+  else weaponPaths.add(weapon.glb);
+  const assetPath = path.join(root, 'public', weapon.glb.replace(/^\\//, ''));
+  try { await readFile(assetPath); pass(`${weapon.id}: authored weapon asset is bundled (${weapon.glb}); runtime diagnostics must still prove it loaded.`); }
   catch { fail(`${weapon.id}: missing authored weapon asset ${weapon.glb}.`); }
 }
+if (weaponIds.size !== WEAPONS.length) fail('Weapon catalog ids are not unique and complete.');
+else pass(`Weapon catalog contains ${weaponIds.size} unique entries with distinct authored asset paths.`);
+try {
+  const licenses = await readFile(path.join(root, 'public', 'models', 'rifles', 'LICENSES.md'), 'utf8');
+  for (const weapon of WEAPONS.filter((item) => !item.glb?.includes('/polyhaven/'))) {
+    const filename = path.basename(weapon.glb);
+    if (!licenses.includes(`\\`${filename}\\``)) fail(`${weapon.id}: weapon asset ${filename} is not listed in the local source/license register.`);
+  }
+  const credits = await readFile(path.join(root, 'public', 'ASSET_CREDITS.md'), 'utf8');
+  if (!credits.includes('bolt_action_rifle_7_62') || !credits.includes('Poly Haven, CC0')) fail('Sniper model source/license is missing from public asset credits.');
+  else pass('Weapon asset provenance is present in the local weapon license register and public sniper credits.');
+} catch (error) { fail(`Weapon source/license check failed: ${error.message}`); }
 
 try {
   const physics = await PhysicsQueries.create([[-1, -1, -1, 1, 1, 1]]);
