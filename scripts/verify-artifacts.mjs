@@ -542,3 +542,7 @@ if (brMapSource.includes('rockGrassGeometry') && brMapSource.includes('rockGrass
   && brMapSource.includes('rockGrassMats.forEach((material) => { material.vertexColors = true; material.side = THREE.DoubleSide; }'))
   pass('Rock crack grass tufts use vertex color breakup and double-sided material rendering.');
 else fail('Rock crack grass material detail is missing.');
+
+if (brMapSource.includes('shrubLodDistance') && brMapSource.includes('shrubs.userData.lodDistance = shrubLodDistance')
+  && brMapSource.includes("quality === 'ultra' ? 220")) pass('Shrub instances expose quality-aware intended LOD distance metadata.');
+else fail('Shrub intended LOD distance metadata is missing.');
