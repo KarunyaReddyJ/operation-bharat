@@ -129,3 +129,5 @@ Ground cover uses deterministic 24 m spacing cells to limit repeated local clump
 Forest placement reserves local 64 m clump cells and coarse 180 m cells to limit duplicate/overlapping tree patches. Density and natural forest grouping remain unverified.
 
 Rock scatter reserves local 36 m cells to reduce repeated/overlapping boulders. Size-aware collisions, natural outcrop groupings, and visual density remain unverified.
+
+Rock scatter count and attempts scale by graphics preset (Ultra/High/Medium: 520/360/220). Device performance and final visual density are unprofiled.
