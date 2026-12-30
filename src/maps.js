@@ -2058,8 +2058,11 @@ async function buildPlannedBattleRoyale(mapKey, scene, assets, quality, cfg) {
   aircraft.scale.setScalar(aircraftScale);
   aircraft.userData.boardingHeight = aircraftSize.y * aircraftScale * 0.5 + 0.2;
   aircraft.position.set(minX + 120, 210, 0);
-  aircraft.rotation.y = 0;
+  // The authored cargo-plane GLB points its nose along local +Z. Rotate the
+  // visual airframe to the same +X heading used by the BR flight path; leaving
+  // rotation at zero makes the aircraft appear to crab/fly sideways.
   aircraft.userData.flightHeading = Math.PI / 2;
+  aircraft.rotation.y = aircraft.userData.flightHeading;
   aircraft.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); mapGroup.add(aircraft);
   const border = new THREE.Mesh(new THREE.CylinderGeometry(5650, 5650, 260, 128, 1, true), new THREE.MeshBasicMaterial({ color: 0x2db8ff, transparent: true, opacity: 0.075, side: THREE.DoubleSide, depthWrite: false }));
   border.position.y = 42; mapGroup.add(border);
