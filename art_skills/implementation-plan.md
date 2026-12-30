@@ -110,3 +110,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Procedural fractured boulders now have restrained per-face vertex-color variation based on normal orientation, height, and stable vertex index to suggest mineral/strata breakup. This is a low-detail visual cue, not a geology texture or photoreal surface shader.
 
 - Generated building exteriors now add downspouts, a floor-course/expansion seam, window sill drip caps, and restrained plaster-weathering trim. These add scale cues and shadow-catching relief, but exterior GLB shells remain the authored base and all procedural additions still need in-game overlap/material review.
+
+- Replaced cone-only Battle Royale grass with crossed tapered blade geometry, instanced by material. This improves the ground-cover silhouette at distance while staying cheap; it is still low-poly procedural vegetation, not a textured grass/leaf asset system or close-up foliage.
