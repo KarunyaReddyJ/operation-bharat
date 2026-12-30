@@ -240,9 +240,14 @@ export function createActor(name, accentHex, isBot, scene, assets) {
   // Head, neck and helmet with a dark face shield and visible helmet hardware.
   addMesh(new THREE.CylinderGeometry(0.075, 0.085, 0.14, 10), skinMat, body, 0, 1.53, 0);
   addMesh(new THREE.SphereGeometry(0.155, 16, 12), skinMat, body, 0, 1.68, 0.015);
-  addMesh(new THREE.SphereGeometry(0.19, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), clothMat, body, 0, 1.73, -0.01);
+  addMesh(new THREE.SphereGeometry(0.19, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), helmetShellMat, body, 0, 1.73, -0.01);
   addMesh(new THREE.BoxGeometry(0.29, 0.045, 0.13), darkMat, body, 0, 1.66, 0.12);
   addMesh(new THREE.BoxGeometry(0.25, 0.075, 0.045), visorMat, body, 0, 1.67, 0.155);
+  // Separate helmet liner, visor seal and edge shell keep the blockout
+  // materials visually distinct rather than one flat tinted head piece.
+  addMesh(new THREE.BoxGeometry(0.26, 0.035, 0.18), helmetPadMat, body, 0, 1.70, -0.015);
+  addMesh(new THREE.BoxGeometry(0.24, 0.028, 0.055), helmetVisorSealMat, body, 0, 1.665, 0.13);
+  addMesh(new THREE.BoxGeometry(0.30, 0.018, 0.02), plateEdgeMat, body, 0, 1.62, 0.11);
   addMesh(new THREE.BoxGeometry(0.34, 0.035, 0.12), vestMat, body, 0, 1.60, 0.035);
   [-1, 1].forEach((side) => {
     addMesh(new THREE.CylinderGeometry(0.035, 0.035, 0.045, 10), darkMat, body, side * 0.18, 1.70, 0);
