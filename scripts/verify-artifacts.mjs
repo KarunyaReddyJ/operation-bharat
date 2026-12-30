@@ -428,3 +428,7 @@ else fail('Lake surface UV coordinates for material maps are missing.');
 if (brMapSource.includes('shoreNormalCanvas') && brMapSource.includes('material.normalMap = shoreNormal')
   && brMapSource.includes('material.normalScale.set(0.06, 0.06)')) pass('Wet/damp/dry lake bank bands have a shared low-strength rough shoreline normal detail.');
 else fail('Lake bank normal detail is missing.');
+
+if (brMapSource.includes('waterMat.envMapIntensity = 0.35') && brMapSource.includes('waterMat.specularIntensity = 0.5')
+  && brMapSource.includes('waterMat.specularColor = new THREE.Color(0x9bbec5)')) pass('Lake water environment/specular response is restrained and calibrated away from mirror-blue plastic.');
+else fail('Lake water specular/environment calibration is missing.');
