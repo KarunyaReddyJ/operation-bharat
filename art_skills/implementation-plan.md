@@ -182,3 +182,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Exterior downspouts now include a drain elbow and small splash pad at grade. This adds a construction/ground-contact cue, but the procedural geometry still needs close inspection for model bounds, overlap with the imported shell, and whether the pad sits on actual terrain.
 
 - Forest tree placement now uses deterministic coarse 180 m cell reservation to reduce same-cell overplanting and obvious overlapping clumps. This is a spacing heuristic, not full canopy collision/cluster ecology; browser captures are still needed to tune density and natural grouping.
+
+- Ground-cover scatter uses a deterministic 24 m local spacing cell to reduce duplicate grass/shrub placements and overly dense repeated clusters. This is a basic spacing heuristic, not terrain-aware plant collision or full ecological distribution; browser captures must tune it.
