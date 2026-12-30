@@ -213,3 +213,5 @@ Procedural crossed-blade grass batches carry `UNVERIFIED_PROCEDURAL_GROUND_COVER
 Building prefab diagnostics distinguish authored base with procedural detail from unverified procedural interior shell; final architecture art status remains unverified.
 
 Building quality status is split by exterior and interior; imported exterior models remain unverified, and generated interiors remain procedural/unverified.
+
+Procedural actor blockout adds distinct helmet shell, liner padding, visor seal, and edge trim. It remains a blockout; final human anatomy, face/neck/hands, rig, and authored animation still fail the art target.
