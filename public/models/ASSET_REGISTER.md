@@ -205,3 +205,5 @@ Ground-cover render batches consolidate wind phase/amplitude/speed/direction and
 Rock batches carry wind metadata explicitly scoped to attached vegetation only; rock geometry remains static and no shader consumes this metadata yet.
 
 Procedural boulder batches identify themselves as mid-distance forms and carry `UNVERIFIED_PROCEDURAL_ROCK`; they are not approved hero assets.
+
+Procedural canopy batches identify as low-poly non-hero foliage and carry `UNVERIFIED_PROCEDURAL_FOLIAGE` art status.
