@@ -546,3 +546,8 @@ else fail('Rock crack grass material detail is missing.');
 if (brMapSource.includes('shrubLodDistance') && brMapSource.includes('shrubs.userData.lodDistance = shrubLodDistance')
   && brMapSource.includes("quality === 'ultra' ? 220")) pass('Shrub instances expose quality-aware intended LOD distance metadata.');
 else fail('Shrub intended LOD distance metadata is missing.');
+
+if (brMapSource.includes("treeDensityScale = quality === 'ultra' ? 1 : quality === 'high' ? 0.82 : 0.62")
+  && brMapSource.includes('density * treeDensityScale'))
+  pass('Forest placement density scales by graphics quality (Ultra 100%, High 82%, Medium 62%) for mobile performance.');
+else fail('Quality-scaled forest density is missing.');
