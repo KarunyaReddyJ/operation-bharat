@@ -195,3 +195,5 @@ Lake bank materials include generated sediment-grain roughness breakup, alongsid
 Wet lake-bank material has patch roughness and a subtle low-sheen response distinct from damp/dry bands. No real wetness mask, puddle/reflection blend, or depth-aware waterline.
 
 Canopy species/profile and lobe variations use a dedicated map-key seeded stream separate from accepted tree placement for repeatable comparisons.
+
+Fractured rock geometry family is seeded by map key for repeatable city visual review; no authored geology assets are included.
