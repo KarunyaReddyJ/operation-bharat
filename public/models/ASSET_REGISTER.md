@@ -69,3 +69,5 @@ Lake water now uses a subdivided radial mesh with shallow-to-deep color gradient
 Battle Royale tree, ground-cover, and rock scatter use deterministic map-key seeded random streams for repeatable captures. Other procedural building/world placement is not fully seeded yet; no screenshot baseline has been captured.
 
 Road asphalt, compacted base, and shoulder colors vary by city. They remain procedural planar ribbons and require in-game material/terrain contact review.
+
+Shadow penumbra, bias, normal bias, and depth range are configured by graphics quality and Battle Royale map scale. No browser performance or shadow-artifact acceptance capture yet.
