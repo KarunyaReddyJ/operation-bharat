@@ -283,24 +283,23 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     }
     // CircleGeometry only emits perimeter vertices plus center; subdivide a
     // radial disk so the shallow/deep vertex tint has interior interpolation.
-    const waterGrid = [];
     const waterIndex = [];
-    waterGrid.push([0, 0, 0]);
+    const waterVertexCount = 1 + waterRings * waterSegments;
+    const waterGridPositions = new Float32Array(waterVertexCount * 3);
+    const waterGridColors = new Float32Array(waterVertexCount * 3);
+    const setWaterVertex = (index, x, z) => {
+      waterGridPositions.set([x, 0, z], index * 3);
+      const blend = THREE.MathUtils.smoothstep(Math.hypot(x, z), 0.05, 0.92);
+      const color = shallowColor.clone().lerp(deepColor, blend);
+      waterGridColors.set([color.r, color.g, color.b], index * 3);
+    };
+    setWaterVertex(0, 0, 0);
     for (let ring = 1; ring <= waterRings; ring++) {
       const radius = ring / waterRings;
       for (let segment = 0; segment < waterSegments; segment++) {
         const angle = segment / waterSegments * Math.PI * 2;
-        waterGrid.push([Math.cos(angle) * radius, Math.sin(angle) * radius, 0]);
+        setWaterVertex(1 + (ring - 1) * waterSegments + segment, Math.cos(angle) * radius, Math.sin(angle) * radius);
       }
-    }
-    const waterGridPositions = new Float32Array(waterGrid.length * 3);
-    const waterGridColors = new Float32Array(waterGrid.length * 3);
-    for (let i = 0; i < waterGrid.length; i++) {
-      const [wx, wz] = waterGrid[i];
-      waterGridPositions.set([wx, 0, wz], i * 3);
-      const blend = THREE.MathUtils.smoothstep(Math.hypot(wx, wz), 0.05, 0.92);
-      const color = shallowColor.clone().lerp(deepColor, blend);
-      waterGridColors.set([color.r, color.g, color.b], i * 3);
     }
     for (let segment = 0; segment < waterSegments; segment++) waterIndex.push(0, 1 + segment, 1 + ((segment + 1) % waterSegments));
     for (let ring = 1; ring < waterRings; ring++) {
