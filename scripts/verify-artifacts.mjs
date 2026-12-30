@@ -528,3 +528,8 @@ if (brMapSource.includes('treeShadowBudget = quality === \'ultra\' ? 1 : quality
   && brMapSource.includes("mesh.castShadow = false") && brMapSource.includes("trunks.castShadow = quality !== 'medium'"))
   pass('Vegetation shadow casting is reduced on Medium quality to preserve mobile fill-rate and shadow-map budget.');
 else fail('Quality-aware vegetation shadow budget is missing.');
+
+if (brMapSource.includes('shrubShadowBudget') && brMapSource.includes('shrubs.computeBoundingSphere(); shrubs.frustumCulled = true')
+  && brMapSource.includes("shrubs.castShadow = quality !== 'medium'"))
+  pass('Shrub batches update bounds, enable frustum culling, and avoid dense cast shadows on Medium quality.');
+else fail('Shrub culling or quality-aware shadow configuration is missing.');
