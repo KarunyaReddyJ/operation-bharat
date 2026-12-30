@@ -27,3 +27,8 @@ Battle Royale tree crowns use instanced low-poly icosahedron/dodecahedron lobes 
 ## Visual-pass-04 rock note
 
 Battle Royale boulder instances now use seeded displaced subdivided icosahedron geometry for irregular silhouettes. This is procedural mid-distance detail; no hand-authored fractured-rock asset pack, close-range geology, erosion/strata shader, or visual acceptance capture is provided yet.
+
+
+## Visual-pass building interior detail note
+
+Procedural interior shells now include ceiling finish, low-emissive ceiling fixtures, baseboard trims, service conduit/distribution boxes, and door hinge hardware. This is added dressing over the current generated interior; it is not authored photoreal interior architecture or a runtime acceptance pass.
