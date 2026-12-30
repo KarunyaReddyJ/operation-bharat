@@ -589,3 +589,7 @@ else fail('City-specific ground-cover wind direction metadata is missing.');
 if (brMapSource.includes('vertexColors: true, flatShading: true') && brMapSource.includes('makeFracturedRockGeometry'))
   pass('Procedural fractured boulder materials use flat shading to preserve crisp broken-rock facets.');
 else fail('Faceted rock shading configuration is missing.');
+
+if (brMapSource.includes('rockWeatherCanvas') && brMapSource.includes('material.roughnessMap = rockWeatherMap')
+  && brMapSource.includes('rockWeatherMap.repeat.set(2.5, 2.5)')) pass('Fractured boulder materials include coarse spatial weathering-stain roughness breakup.');
+else fail('Rock weathering roughness layer is missing.');
