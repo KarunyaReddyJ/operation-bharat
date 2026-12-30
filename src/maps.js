@@ -633,6 +633,9 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     // geometry remains deliberately low-poly and is treated as far-field cover.
     const grassBlade = new THREE.BufferGeometry();
     const grassBladeBudget = detailCount * 3;
+    const grassWindSeed = (mapKey.length * 0x165667b1 + 0x9e3779b9) >>> 0;
+    const grassWindPhase = (grassWindSeed % 6283) / 1000;
+    const grassWindAmplitude = mapKey === 'mumbai' ? 0.1 : mapKey === 'hyderabad' ? 0.07 : 0.08;
     const bladePositions = new Float32Array([
       -0.08, 0, 0, 0.08, 0, 0, 0.01, 0.78, 0,
       0, 0, -0.08, 0, 0, 0.08, 0, 0.01, 0.78,
@@ -687,7 +690,13 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
         shrubs.setMatrixAt(shrubCount++, dummy.matrix);
       }
     }
-    grass.forEach((mesh, index) => { mesh.count = grassCounts[index]; mesh.instanceMatrix.needsUpdate = true; mesh.receiveShadow = true; mapGroup.add(mesh); });
+    grass.forEach((mesh, index) => {
+      mesh.count = grassCounts[index]; mesh.instanceMatrix.needsUpdate = true; mesh.receiveShadow = true;
+      mesh.userData.windPhaseSeed = grassWindPhase;
+      mesh.userData.windAmplitude = grassWindAmplitude;
+      mesh.userData.windSpeed = mapKey === 'mumbai' ? 1.15 : 0.9;
+      mapGroup.add(mesh);
+    });
     shrubs.count = shrubCount; shrubs.instanceMatrix.needsUpdate = true;
     mapGroup.add(shrubs);
 
