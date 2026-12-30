@@ -358,6 +358,23 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const wetSandMat = new THREE.MeshStandardMaterial({ color: cityWaterPalette.wet, roughness: 0.98 });
     const dampBankMat = new THREE.MeshStandardMaterial({ color: cityWaterPalette.damp, roughness: 0.94 });
     const dryShoreMat = new THREE.MeshStandardMaterial({ color: cityWaterPalette.dry, roughness: 0.96 });
+    const shoreWetCanvas = document.createElement('canvas');
+    shoreWetCanvas.width = 64; shoreWetCanvas.height = 64;
+    const shoreWetCtx = shoreWetCanvas.getContext('2d');
+    shoreWetCtx.fillStyle = '#808080'; shoreWetCtx.fillRect(0, 0, 64, 64);
+    for (let wetPatch = 0; wetPatch < 48; wetPatch++) {
+      shoreWetCtx.fillStyle = wetPatch % 3 ? '#686868' : '#9a9a9a';
+      shoreWetCtx.fillRect((wetPatch * 23) % 64, (wetPatch * 37) % 64, 2 + wetPatch % 5, 2 + wetPatch % 4);
+    }
+    const shoreWetMap = new THREE.CanvasTexture(shoreWetCanvas);
+    shoreWetMap.colorSpace = THREE.NoColorSpace;
+    shoreWetMap.wrapS = shoreWetMap.wrapT = THREE.RepeatWrapping;
+    shoreWetMap.repeat.set(2, 2);
+    wetSandMat.roughnessMap = shoreWetMap;
+    wetSandMat.roughness = 0.94;
+    wetSandMat.metalness = 0.025;
+    dampBankMat.roughness = 0.97;
+    dryShoreMat.roughness = 0.99;
     const shoreColorCanvas = document.createElement('canvas');
     shoreColorCanvas.width = 128; shoreColorCanvas.height = 128;
     const shoreColorCtx = shoreColorCanvas.getContext('2d');
