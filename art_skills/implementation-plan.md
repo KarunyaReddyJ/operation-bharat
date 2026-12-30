@@ -168,3 +168,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Canopy instances expose deterministic wind-phase seed and biome-specific intended amplitude metadata (stronger on moist margins, lower on ridges). This is groundwork for a later GPU wind deformation pass only; no actual foliage animation is applied yet.
 
 - Canopy materials now include a generated roughness breakup layer in addition to vertex-color and normal detail, helping the procedural crowns avoid one uniform smooth response. This is stylized procedural material detail, not real leaf translucency, alpha cards, authored species PBR, or wind motion.
+
+- Lake water now has spatial roughness variation layered with city palette, shallow/deep vertex color, and low-strength ripple normal. This is a static generated material approximation; actual wave motion, refraction, depth buffer blending, and irregular hydrology outlines remain open.
