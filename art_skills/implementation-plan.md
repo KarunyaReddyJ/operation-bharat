@@ -202,3 +202,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Crossed grass blade instance capacity now scales explicitly with the quality-dependent ground-cover count, keeping the buffer budget bounded to accepted placement scale. This is a capacity/performance safeguard, not an LOD or density validation.
 
 - Shrub instance capacity is now an explicit 28% of the quality-dependent ground-cover count. This aligns buffer allocation with the configured budget, though actual placed shrubs are still fewer when masks reject candidates.
+
+- Instanced tree branches now use shared vertex-colored geometry with radial/stripe variation to reduce uniform cylinder appearance. Branch geometry remains procedural and is not a species-authored branch/root system.
