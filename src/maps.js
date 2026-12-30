@@ -785,6 +785,8 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const rockCellSize = 36;
     const rockClumpBudget = quality === 'ultra' ? 520 : quality === 'high' ? 360 : 220;
     const rockAttemptBudget = rockClumpBudget * 8;
+    const rockWindSeed = (mapKey.length * 0x51f15e + 0x27d4eb2d) >>> 0;
+    const rockWindPhase = (rockWindSeed % 6283) / 1000;
     const rockCells = new Set();
     const rockCellKey = (x, z) => `${Math.floor(x / rockCellSize)}:${Math.floor(z / rockCellSize)}`;
     const rockGrassMats = [0x626e4e, 0x707b58, 0x8a8a68].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.98 }));
@@ -828,6 +830,8 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       mesh.instanceMatrix.needsUpdate = true;
       mesh.computeBoundingSphere();
       mesh.userData.lodDistance = rockLodDistance;
+      mesh.userData.windPhaseSeed = rockWindPhase;
+      mesh.userData.windAmplitude = 0.018;
       mapGroup.add(mesh);
     });
     rockGrass.forEach((mesh, type) => {
