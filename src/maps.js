@@ -545,6 +545,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const nearTrees = makeCanopySet(1, 1, 'near');
     const midTrees = makeCanopySet(0.62, 0.86, 'mid');
     const farTrees = makeCanopySet(0.28, 0.68, 'far');
+    const lodInstanceCounters = foliageLodBands.map(() => [0, 0, 0, 0]);
     // LOD geometry sets are separate objects, and the renderer switches their
     // visibility by camera distance. Each band keeps independent capacity and
     // count; authored hero foliage remains a future art requirement.
@@ -616,7 +617,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
           const lodGroup = lod.representation === 'near' ? nearTrees : lod.representation === 'mid' ? midTrees : farTrees;
           const target = lodGroup[family];
           target.userData.writeCount = target.userData.writeCount || 0;
-          const writeIndex = target.userData.writeCount++;
+          const writeIndex = lodInstanceCounters[foliageLodBands.indexOf(lod)][family]++;
           dummy.position.copy(lobePosition);
           dummy.position.y = y + (crownY * scale * lod.crownScale);
           dummy.position.x = x + (dummy.position.x - x) * lod.crownScale;
@@ -640,7 +641,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     }
     foliageLodGroups.forEach((set, lodIndex) => {
       set.forEach((mesh, familyIndex) => {
-        mesh.count = mesh.userData.writeCount || 0;
+        mesh.count = lodInstanceCounters[lodIndex][familyIndex];
         mesh.instanceMatrix.needsUpdate = true;
         mesh.castShadow = quality !== 'medium' && lodIndex === 0;
         mesh.receiveShadow = lodIndex === 0;
