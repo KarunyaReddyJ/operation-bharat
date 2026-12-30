@@ -487,6 +487,8 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
         // effect without CPU-updating thousands of canopy transforms.
         dummy.userData.windPhase = canopyWindPhase + treeIndex * 0.17 + lobe * 0.09;
         dummy.updateMatrix(); trees[family].setMatrixAt(index, dummy.matrix);
+        trees[family].userData.windPhaseSeed = canopyWindPhase;
+        trees[family].userData.windAmplitude = region === 'lake-margin' || region === 'river-basin' ? 0.12 : region === 'granite-ridge' ? 0.045 : 0.08;
       }
       dummy.position.set(x, y + 1.75 * scale, z); dummy.scale.set(scale, scale, scale); dummy.rotation.set(0, forestRandom() * 6.28, 0); dummy.updateMatrix(); trunks.setMatrixAt(treeIndex, dummy.matrix);
       for (const [branchIndex, side] of [-1, 1].entries()) {
