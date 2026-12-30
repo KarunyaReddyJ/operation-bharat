@@ -199,3 +199,5 @@ Canopy species/profile and lobe variations use a dedicated map-key seeded stream
 Fractured rock geometry family is seeded by map key for repeatable city visual review; no authored geology assets are included.
 
 Shoreline pebble scatter uses a dedicated map-key deterministic seed stream for repeatable city captures; visual floating/intersection remains unverified.
+
+Ground-cover render batches consolidate wind phase/amplitude/speed/direction and intended LOD/quality metadata. No active wind deformation or LOD switching yet.
