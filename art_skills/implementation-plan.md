@@ -283,3 +283,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - The artifact verifier now checks for the new gear and weapon material zones, while visual quality remains UNVERIFIED pending browser captures and first-person review.
 
 - Forest now builds independent near/mid/far instanced canopy groups with progressively reduced lobe scale and instance density, and a camera-distance controller switches visibility from the main render loop. This is a global camera-distance approximation (not per-cell streaming/LOD); trunks and branches remain a single shared high-density group and foliage is still procedural low-poly. Browser capture and performance acceptance are still pending.
+
+- Rocky outcrops now also use separate near/mid/far instance groups populated from the same scatter and switched by the active camera through the shared LOD controller. Far bands reduce count and scale; the rock asset remains procedurally displaced low-poly geometry and the controller uses global distance from world origin rather than per-cell visibility. Visual captures and performance tests remain required.
