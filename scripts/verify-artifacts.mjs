@@ -324,3 +324,7 @@ if (brMapSource.includes('waterRings = 12') && brMapSource.includes('waterLayerG
   && brMapSource.includes('shallowColor.clone().lerp(deepColor, blend)')
   && brMapSource.includes('waterLayerGeometry.clone().scale(lake.radius * 0.99')) pass('Lake water has a subdivided radial surface and shallow-to-deep vertex color interpolation.');
 else fail('Subdivided shallow-to-deep lake surface gradient is missing.');
+
+if (brMapSource.includes('const forestRandom = ()') && brMapSource.includes('const groundRandom = ()')
+  && brMapSource.includes('const rockRandom = ()') && !brMapSource.slice(brMapSource.indexOf('const forestRandom'), brMapSource.indexOf('const paintMats')).includes('Math.random()')) pass('Battle Royale vegetation and rock scatter use deterministic map-seeded random streams for repeatable visual testing.');
+else fail('Battle Royale visual scatter is not fully deterministic.');
