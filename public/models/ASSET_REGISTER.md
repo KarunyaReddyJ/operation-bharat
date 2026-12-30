@@ -49,3 +49,5 @@ Weapon skin tracking lists Indian service, arid, urban-night, and ceremonial tar
 Vegetation profiles now vary procedurally by wet bank, cultivated/scrub, ridge, and urban zones (broadleaf/palm-like/dry canopy). No authored species pack, PBR leaf cards, wind, or visual LOD acceptance is included.
 
 Lake meshes have a low-amplitude generated ripple normal for highlight breakup. It is static procedural surface detail, not a dynamic water or depth-aware shoreline system.
+
+Procedural boulder meshes have subtle vertex-color face breakup for mineral/strata cues. No authored geology texture or close-range rock material pass yet.
