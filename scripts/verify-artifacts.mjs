@@ -518,3 +518,8 @@ if (brMapSource.includes('mesh.computeBoundingSphere(); mesh.frustumCulled = tru
   && brMapSource.includes('trunks.computeBoundingSphere(); branches.computeBoundingSphere()')
   && brMapSource.includes('mesh.instanceMatrix.needsUpdate = true')) pass('Instanced tree crown, trunk, and branch batches update bounds and enable frustum culling.');
 else fail('Tree/branch instance bounds or frustum culling is missing.');
+
+if (brMapSource.includes('mesh.computeBoundingSphere(); mesh.frustumCulled = true')
+  && brMapSource.includes('rockGrass.forEach((mesh, type)') && brMapSource.includes('rockGrass[grassType].setMatrixAt'))
+  pass('Instanced rock and rock-edge vegetation batches update bounds and enable frustum culling.');
+else fail('Rock and rocky ground-cover frustum culling is missing.');
