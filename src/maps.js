@@ -270,6 +270,19 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       delhi: { water: 0x477b8a, wet: 0x665b47, damp: 0x817660, dry: 0xa49a7d }
     }[mapKey] || { water: 0x3f8795, wet: 0x625b48, damp: 0x81765d, dry: 0x9b916f };
     const waterMat = new THREE.MeshPhysicalMaterial({ color: cityWaterPalette.water, roughness: 0.22, metalness: 0.04, clearcoat: 0.7, clearcoatRoughness: 0.2 });
+    const waterRoughnessCanvas = document.createElement('canvas');
+    waterRoughnessCanvas.width = 128; waterRoughnessCanvas.height = 128;
+    const waterRoughnessCtx = waterRoughnessCanvas.getContext('2d');
+    waterRoughnessCtx.fillStyle = '#bdbdbd'; waterRoughnessCtx.fillRect(0, 0, 128, 128);
+    for (let ripple = 0; ripple < 96; ripple++) {
+      waterRoughnessCtx.fillStyle = ripple % 2 ? '#a4a4a4' : '#d2d2d2';
+      waterRoughnessCtx.fillRect((ripple * 31) % 128, (ripple * 17) % 128, 5 + ripple % 7, 1 + ripple % 2);
+    }
+    const waterRoughness = new THREE.CanvasTexture(waterRoughnessCanvas);
+    waterRoughness.colorSpace = THREE.NoColorSpace;
+    waterRoughness.wrapS = waterRoughness.wrapT = THREE.RepeatWrapping;
+    waterRoughness.repeat.set(4, 4);
+    waterMat.roughnessMap = waterRoughness;
     // Gentle shore-to-deep gradient on the circular lake surface. It is a
     // vertex-color approximation and not a depth-buffer shoreline shader.
     const shallowColor = new THREE.Color(cityWaterPalette.water).lerp(new THREE.Color(0x6d9d9a), 0.24);
