@@ -19,6 +19,37 @@ function loadOsmMajorRoads() {
   return osmRoadsPromise;
 }
 
+// Region-driven albedo breakup layered over the shared Poly Haven PBR micro-surface.
+// This is a color mask, not a claim that each biome has its own authored texture set.
+const TERRAIN_REGION_PALETTES = {
+  hyderabad: { 'granite-ridge': '#83796b', 'rocky-plateau': '#a08a6b', 'scrub-thicket': '#68744b', 'cultivated-plain': '#85834c', 'river-basin': '#716b55', 'lake-margin': '#71825b' },
+  mumbai: { 'granite-ridge': '#777b78', 'rocky-plateau': '#8d8875', 'scrub-thicket': '#4f7653', 'cultivated-plain': '#6f895a', 'river-basin': '#667d71', 'lake-margin': '#54836d' },
+  bengaluru: { 'granite-ridge': '#77776b', 'rocky-plateau': '#8b876d', 'scrub-thicket': '#597b4d', 'cultivated-plain': '#78905b', 'river-basin': '#697d61', 'lake-margin': '#688a68' },
+  delhi: { 'granite-ridge': '#8a7965', 'rocky-plateau': '#a08b70', 'scrub-thicket': '#72794e', 'cultivated-plain': '#8c8b59', 'river-basin': '#77745d', 'lake-margin': '#788263' }
+};
+
+function addTerrainRegionColors(geometry, cityKey) {
+  const positions = geometry.attributes.position;
+  const colors = new Float32Array(positions.count * 3);
+  const palette = TERRAIN_REGION_PALETTES[cityKey] || TERRAIN_REGION_PALETTES.hyderabad;
+  const color = new THREE.Color();
+  for (let i = 0; i < positions.count; i++) {
+    const x = positions.getX(i), z = -positions.getY(i), y = positions.getZ(i);
+    const region = terrainRegionAt(x, z, cityKey);
+    color.set(palette[region] || '#827b68');
+    // Stable low-frequency breakup prevents large region masks reading as flat paint.
+    const broadNoise = Math.sin(x * 0.0017 + cityKey.length * 9.1) * Math.cos(z * 0.0013 - 4.7);
+    const fineNoise = Math.sin(x * 0.014 + z * 0.011) * 0.035;
+    let variation = 0.91 + (broadNoise * 0.055) + fineNoise;
+    // Exposed high ground leans slightly cooler and darker; no steepness is inferred
+    // from the DEM alone, so this is only a restrained elevation cue.
+    if (region === 'granite-ridge' && y > 45) variation *= 0.94;
+    color.multiplyScalar(variation);
+    colors[i * 3] = color.r; colors[i * 3 + 1] = color.g; colors[i * 3 + 2] = color.b;
+  }
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+}
+
 function getBattleRoyaleGroundMaterial(assets) {
   if (!battleRoyaleGroundMaterialPromise) {
     battleRoyaleGroundMaterialPromise = (async () => {
@@ -218,9 +249,17 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const pos = land.geometry.attributes.position;
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i), z = -pos.getY(i);
-      pos.setZ(i, terrainHeight(x, z));
+      pos.setZ(i, terrainHeight(x, z, true, mapKey));
     }
     land.geometry.computeVertexNormals();
+    addTerrainRegionColors(land.geometry, mapKey);
+    land.userData.terrainVisualLayers = {
+      macro: 'city terrain height field + authored ridge/hydrology shaping',
+      meso: 'city-specific terrainRegionAt color mask with deterministic low-frequency breakup',
+      micro: 'shared Poly Haven aerial grass-rock PBR texture set',
+      authoredBiomeTextureBlend: false,
+      visualQuality: 'procedural region tint pass; requires in-engine review; not final photoreal terrain'
+    };
     mapGroup.add(land);
     const waterMat = new THREE.MeshPhysicalMaterial({ color: 0x4a9bb0, roughness: 0.13, metalness: 0.08, clearcoat: 0.9, clearcoatRoughness: 0.12, transparent: true, opacity: 0.86 });
     const shoreMat = new THREE.MeshStandardMaterial({ color: 0x9e9470, roughness: 0.96 });
