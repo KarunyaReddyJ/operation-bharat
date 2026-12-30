@@ -154,3 +154,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Rock materials now include generated roughness breakup patches in addition to displaced geometry, vertex colors, and low-strength normal detail. This adds small highlight variation, but is still a generated procedural texture rather than authored mineral/strata PBR and may alias at distance; browser review needed.
 
 - Road materials now include a generated asphalt-grain roughness/low-strength normal map shared with the compacted base and shoulder. This is micro-detail over planar road ribbons and is not a physically layered road asset, crack/puddle system, camber, or terrain-conforming authored mesh.
+
+- Building interiors now include contrasting tiled floor bands and entry/wall-edge details in addition to ceiling, lighting, trim, and service dressing. These are procedural shell embellishments; the real interior art still needs authored furniture/room kits, proper materials, and camera/collision acceptance.
