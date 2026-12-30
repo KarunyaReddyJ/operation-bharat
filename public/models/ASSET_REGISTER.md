@@ -12,3 +12,8 @@ Use this file with the family-specific skill and each model folder's license rec
 | Terrain / materials | Four compact 30 m SRTM elevation crops blended with authored gameplay landforms; OSM water feeds water rendering and surface queries; ground is textured geometry with generated scatter, not a terrain model | SRTM source notes in `terrain-dem/README.md`; OSM ODbL in `maps/LICENSES.md`; Poly Haven CC0 in `textures/README.txt` | Mixed data, authored code geometry, and texture art. Water level is sampled from terrain. Inspect banks, regional transitions, and terrain/road contact in-game. |
 
 Do not treat this inventory as a realism pass. Mark visual fidelity `UNVERIFIED` until the browser review records gameplay-distance and close views under the actual lighting.
+
+
+## Visual-pass-02 shoreline note
+
+Battle Royale lakes currently use three procedural material rings for wet, damp, and dry bank coloration around circular water meshes. This is a useful color/material cue but not shoreline mesh shaping, depth blending, or a photoreal water solution. Rivers and OSM waterway banks still require a dedicated visual treatment and in-engine inspection.
