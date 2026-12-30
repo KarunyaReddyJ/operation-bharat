@@ -862,9 +862,13 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
       rockMaterials[type].vertexColors = true;
     });
-    const rockInstances = rockGeometries.map((geometry, type) =>
-      new THREE.InstancedMesh(geometry, rockMaterials[type], 520)
-    );
+    const rockInstances = rockGeometries.map((geometry, type) => {
+      const mesh = new THREE.InstancedMesh(geometry, rockMaterials[type], 520);
+      mesh.userData.geometryQuality = 'procedural-mid-distance-fractured-form';
+      mesh.userData.nearHeroAsset = false;
+      mesh.userData.visualStatus = 'UNVERIFIED_PROCEDURAL_ROCK';
+      return mesh;
+    });
     const rockLodDistance = quality === 'ultra' ? 380 : quality === 'high' ? 300 : 220;
     const rockNearMidFar = { near: 'fractured-boulder', mid: 'instanced-low-poly', far: 'terrain-silhouette' };
     const rockWind = { phase: rockWindPhase, amplitude: 0.018, intendedEffect: 'attached-vegetation-only' };
