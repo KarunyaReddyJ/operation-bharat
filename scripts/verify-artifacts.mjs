@@ -440,3 +440,7 @@ else fail('Interior floor joint or wall material breakup is missing.');
 if (buildingDetailSource.includes('Drain outlet elbow') && buildingDetailSource.includes('splash pad')
   && buildingDetailSource.includes('new THREE.TorusGeometry(0.12, 0.045, 6, 10')) pass('Building exterior downspouts include drain elbows and splash pads at grade.');
 else fail('Downspout drain outlet and splash pad details are missing.');
+
+if (brMapSource.includes('forestCellSize = 180') && brMapSource.includes('reserveForestCell(x, z, 1)')
+  && brMapSource.includes('forestCells.has(key)')) pass('Tree placement uses deterministic coarse cell reservation to reduce excessive overlapping trunks/clumps.');
+else fail('Coarse forest clump spacing contract is missing.');
