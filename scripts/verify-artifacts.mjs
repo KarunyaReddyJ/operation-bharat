@@ -230,3 +230,8 @@ const mapSource = await readFile(path.join(root, 'src', 'maps.js'), 'utf8');
 if (mapSource.includes('wetSandMat') && mapSource.includes('dampBankMat') && mapSource.includes('dryShoreMat')
   && mapSource.includes('lake.radius * 0.99') && mapSource.includes('clearcoatRoughness: 0.2')) pass('Battle Royale lakes define wet/damp/dry shore material bands and restrained water roughness.');
 else fail('Battle Royale lake shore transition materials are incomplete.');
+
+const worldSource = await readFile(path.join(root, 'src', 'maps.js'), 'utf8');
+if (worldSource.includes('IcosahedronGeometry(1, 1)') && worldSource.includes('DodecahedronGeometry(1, 1)')
+  && worldSource.includes('wetSandMat') && worldSource.includes('dampBankMat') && worldSource.includes('dryShoreMat')) pass('World pass has varied instanced crown silhouettes and three authored lake-bank material bands.');
+else fail('World crown variation or lake-bank material layers are missing.');
