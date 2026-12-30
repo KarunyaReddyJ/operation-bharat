@@ -355,6 +355,19 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const wetSandMat = new THREE.MeshStandardMaterial({ color: cityWaterPalette.wet, roughness: 0.98 });
     const dampBankMat = new THREE.MeshStandardMaterial({ color: cityWaterPalette.damp, roughness: 0.94 });
     const dryShoreMat = new THREE.MeshStandardMaterial({ color: cityWaterPalette.dry, roughness: 0.96 });
+    const shoreNormalCanvas = document.createElement('canvas');
+    shoreNormalCanvas.width = 64; shoreNormalCanvas.height = 64;
+    const shoreNormalCtx = shoreNormalCanvas.getContext('2d');
+    shoreNormalCtx.fillStyle = '#8080ff'; shoreNormalCtx.fillRect(0, 0, 64, 64);
+    for (let ripple = 0; ripple < 24; ripple++) {
+      shoreNormalCtx.strokeStyle = ripple % 2 ? '#8b8bff' : '#7777ff';
+      shoreNormalCtx.beginPath(); shoreNormalCtx.moveTo(0, ripple * 3);
+      shoreNormalCtx.lineTo(64, ripple * 3 + Math.sin(ripple) * 2); shoreNormalCtx.stroke();
+    }
+    const shoreNormal = new THREE.CanvasTexture(shoreNormalCanvas);
+    shoreNormal.colorSpace = THREE.NoColorSpace;
+    shoreNormal.wrapS = shoreNormal.wrapT = THREE.RepeatWrapping;
+    [wetSandMat, dampBankMat, dryShoreMat].forEach((material) => { material.normalMap = shoreNormal; material.normalScale.set(0.06, 0.06); });
     const shorePebbleMat = new THREE.MeshStandardMaterial({ color: 0x756e5c, roughness: 0.98, vertexColors: true });
     const shorePebbleGeometry = new THREE.DodecahedronGeometry(1, 0);
     const shorePebblePositions = shorePebbleGeometry.attributes.position;
