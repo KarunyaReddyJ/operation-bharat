@@ -510,7 +510,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     barkGeometry.setAttribute('color', new THREE.BufferAttribute(barkColors, 3));
     const treeCount = quality === 'ultra' ? 5600 : quality === 'high' ? 3600 : 2200;
     const treeDensityScale = quality === 'ultra' ? 1 : quality === 'high' ? 0.82 : 0.62;
-    const canopySeed = (mapKey.length * 0x9e3779b1 + 0x51f15e) >>> 0;
+    let canopySeed = (mapKey.length * 0x9e3779b1 + 0x51f15e) >>> 0;
     const canopySeedRandom = () => ((canopySeed = (1664525 * canopySeed + 1013904223) >>> 0) / 4294967296);
     // Real representation switching is implemented as separate draw groups
     // so distant forests can trade canopy complexity and density for silhouette.
