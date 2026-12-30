@@ -328,3 +328,6 @@ else fail('Subdivided shallow-to-deep lake surface gradient is missing.');
 if (brMapSource.includes('const forestRandom = ()') && brMapSource.includes('const groundRandom = ()')
   && brMapSource.includes('const rockRandom = ()') && !brMapSource.slice(brMapSource.indexOf('const forestRandom'), brMapSource.indexOf('const paintMats')).includes('Math.random()')) pass('Battle Royale vegetation and rock scatter use deterministic map-seeded random streams for repeatable visual testing.');
 else fail('Battle Royale visual scatter is not fully deterministic.');
+
+if (brMapSource.includes('roadCityPalette') && ['hyderabad','mumbai','bengaluru','delhi'].every((city) => brMapSource.includes(`${city}: { asphalt:`))) pass('Road asphalt/base/shoulder palettes vary by city.');
+else fail('City-specific road material palette coverage is incomplete.');
