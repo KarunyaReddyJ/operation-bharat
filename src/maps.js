@@ -504,6 +504,19 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const shrubGeometry = new THREE.IcosahedronGeometry(1, 0);
     const shrubPositions = shrubGeometry.attributes.position;
     const shrubColors = new Float32Array(shrubPositions.count * 3);
+    const shrubNormalCanvas = document.createElement('canvas');
+    shrubNormalCanvas.width = 64; shrubNormalCanvas.height = 64;
+    const shrubNormalCtx = shrubNormalCanvas.getContext('2d');
+    shrubNormalCtx.fillStyle = '#8080ff'; shrubNormalCtx.fillRect(0, 0, 64, 64);
+    shrubNormalCtx.strokeStyle = '#8a8aff'; shrubNormalCtx.lineWidth = 1;
+    for (let row = 0; row < 16; row++) {
+      shrubNormalCtx.beginPath(); shrubNormalCtx.moveTo(0, row * 4);
+      shrubNormalCtx.lineTo(64, row * 4 + (row % 2) * 1.5); shrubNormalCtx.stroke();
+    }
+    const shrubNormal = new THREE.CanvasTexture(shrubNormalCanvas);
+    shrubNormal.colorSpace = THREE.NoColorSpace;
+    shrubNormal.wrapS = shrubNormal.wrapT = THREE.RepeatWrapping;
+    shrubMat.normalMap = shrubNormal; shrubMat.normalScale.set(0.1, 0.1);
     const shrubBaseColor = new THREE.Color(shrubMat.color);
     for (let vertex = 0; vertex < shrubPositions.count; vertex++) {
       const heightCue = shrubPositions.getY(vertex) * 0.06;
