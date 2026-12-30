@@ -67,3 +67,9 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 
 - Replaced the BR tree crown's identical low-segment sphere instances with low-poly icosahedron/dodecahedron crown variants and varied lobe rotations, while keeping trunks and branches instanced. This improves silhouette irregularity and draw-call efficiency but remains procedural low-poly vegetation, not creator-authored tree assets or photoreal leaf cards.
 - The existing map's procedural foliage now has a less uniform silhouette family. No claim is made for close-range leaf geometry, species-authentic branch structure, wind animation, or LOD transitions; those remain open.
+
+
+## Visual world pass 04 — irregular boulder geometry
+
+- Battle Royale mid-distance boulders now use seeded displaced subdivided icosahedron geometry with asymmetric radial/vertical distortion and per-vertex variation, instanced across three geometry/material families. This adds a less regular broken-rock silhouette and keeps scatter hydrology-gated; the gameplay collision bounds remain conservative AABBs. These are procedural mid-distance forms, not hand-authored hero rock meshes or a true geological material/erosion pipeline.
+- Current World work improves region color, canopy silhouette variation, mid-distance rock form, and lake shore color bands. The remaining large gaps still include authored photoreal character/weapon material skin families, authored foliage, true blended biome texture sets, shoreline mesh/depth transitions, interior architecture realism, aircraft cabin, and verified in-engine captures.
