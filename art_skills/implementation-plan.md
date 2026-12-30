@@ -73,3 +73,8 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 
 - Battle Royale mid-distance boulders now use seeded displaced subdivided icosahedron geometry with asymmetric radial/vertical distortion and per-vertex variation, instanced across three geometry/material families. This adds a less regular broken-rock silhouette and keeps scatter hydrology-gated; the gameplay collision bounds remain conservative AABBs. These are procedural mid-distance forms, not hand-authored hero rock meshes or a true geological material/erosion pipeline.
 - Current World work improves region color, canopy silhouette variation, mid-distance rock form, and lake shore color bands. The remaining large gaps still include authored photoreal character/weapon material skin families, authored foliage, true blended biome texture sets, shoreline mesh/depth transitions, interior architecture realism, aircraft cabin, and verified in-engine captures.
+
+
+## Building visual pass 01 — interior finish layer
+
+- `src/buildings.js` now adds ceiling soffits, restrained ceiling diffuser fixtures, baseboard trims, vertical service conduits/distribution boxes, and door hinge cylinders to the generated interior shell. These are presentation details over the existing navigable shell and are not a replacement for authored interior architecture, room-specific prop kits, physically correct light baking, or collision/visual browser review. Treat them as a near-term interior readability improvement, not a photoreal building pass.
