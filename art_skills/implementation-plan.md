@@ -240,3 +240,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Rock instances now record near/mid/far target representations (fractured boulder, instanced low-poly, terrain silhouette) and distance thresholds. This is planning metadata only; actual LOD asset transitions and terrain silhouette rendering remain unimplemented.
 
 - Tree crown batches record intended near/mid/far representations (irregular crown cluster, reduced instance density, horizon silhouette) and distances. This is metadata only; no actual mesh density swap, horizon billboard, or LOD transition is implemented.
+
+- Ground-cover batches now expose quality-specific near-detail budget metadata in addition to intended LOD representations, so future mesh-density switching can follow the current graphics preset. No actual LOD switch is implemented and the metadata has no runtime rendering effect.
