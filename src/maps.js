@@ -649,6 +649,9 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const grass = grassMats.map((mat, variant) => {
       const geometry = grassBlade.clone();
       geometry.setAttribute('color', new THREE.BufferAttribute(grassBladeColors[variant], 3));
+      const bladeBounds = new THREE.Box3().setFromBufferAttribute(geometry.attributes.position);
+      geometry.boundingBox = bladeBounds;
+      geometry.boundingSphere = new THREE.Sphere(bladeBounds.getCenter(new THREE.Vector3()), bladeBounds.getSize(new THREE.Vector3()).length() * 0.5);
       return new THREE.InstancedMesh(geometry, mat, grassBladeBudget);
     });
     const grassCounts = [0, 0, 0];
@@ -693,6 +696,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     }
     grass.forEach((mesh, index) => {
       mesh.count = grassCounts[index]; mesh.instanceMatrix.needsUpdate = true; mesh.receiveShadow = true;
+      mesh.frustumCulled = true;
       mesh.userData.windPhaseSeed = grassWindPhase;
       mesh.userData.windAmplitude = grassWindAmplitude;
       mesh.userData.windSpeed = mapKey === 'mumbai' ? 1.15 : 0.9;
