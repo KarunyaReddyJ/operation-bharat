@@ -483,10 +483,12 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const grassBlade = new THREE.BufferGeometry();
     const bladePositions = new Float32Array([
       -0.08, 0, 0, 0.08, 0, 0, 0.01, 0.78, 0,
-      0, 0, -0.08, 0, 0, 0.08, 0, 0.01, 0.78
+      0, 0, -0.08, 0, 0, 0.08, 0, 0.01, 0.78,
+      -0.05, 0, -0.05, 0.05, 0, 0.05, -0.02, 0.64, 0.02,
+      0.05, 0, -0.05, -0.05, 0, 0.05, 0.02, 0.64, -0.02
     ]);
     grassBlade.setAttribute('position', new THREE.BufferAttribute(bladePositions, 3));
-    grassBlade.setIndex([0, 1, 2, 3, 4, 5]);
+    grassBlade.setIndex([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
     grassBlade.computeVertexNormals();
     const grass = grassMats.map((mat) => new THREE.InstancedMesh(grassBlade, mat, detailCount));
     const grassCounts = [0, 0, 0];
