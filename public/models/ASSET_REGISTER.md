@@ -93,3 +93,5 @@ Procedural shrubs use a low-strength generated normal detail and per-vertex colo
 Procedural tree trunks use vertex-color bark variation on shared instanced geometry. No authored bark texture, knots, roots, or species-specific trunk asset yet.
 
 Procedural rock instances use generated roughness breakup plus normal and vertex-color layers. This is not an authored geology texture or final close-range rock art; visual result unverified.
+
+Road surfaces have generated asphalt grain roughness/low-strength normal detail layered over city-specific ribbon bands. They remain planar code-generated ribbons and need in-engine material and terrain contact review.
