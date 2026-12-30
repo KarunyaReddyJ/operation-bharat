@@ -15,6 +15,17 @@ const scopeGlass = new THREE.MeshPhysicalMaterial({ color: 0x2ec4b6, roughness: 
 
 export function buildWeaponMesh(weaponIndex, assets) {
   const g = new THREE.Group();
+  const cfg = WEAPONS[weaponIndex];
+  if (!cfg) throw new RangeError(`Unknown weapon catalog index: ${weaponIndex}`);
+  // The primitive mesh is deliberately a resilience blockout, never final art.
+  // Expose its state so QA can distinguish it from the authored GLB at runtime.
+  g.userData.assetDiagnostics = {
+    weaponId: cfg.id,
+    expectedAsset: cfg.glb || null,
+    status: 'procedural-fallback',
+    fallbackActive: true,
+    qualityStatus: 'UNVERIFIED_BLOCKOUT'
+  };
 
   const addBox = (w, h, d, x, y, z, mat = gunMetal) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -70,11 +81,18 @@ export function buildWeaponMesh(weaponIndex, assets) {
     addCyl(0.017, 0.017, 0.16, 0, 0.015, 0.18, gunMetal);
   }
 
-  // The authored model is the visible weapon; primitives remain a load-failure fallback.
-  const cfg = WEAPONS[weaponIndex];
+  // The authored model replaces the blockout only after successful load.
+  // Missing assets remain explicitly reported instead of silently passing as art.
   if (assets && cfg.glb) {
+    g.userData.assetDiagnostics.status = 'loading-authored';
     assets.tryLoadGLB(cfg.glb, { scale: 1 }).then((loaded) => {
-      if (!loaded) return;
+      if (!loaded) {
+        g.userData.assetDiagnostics.status = 'procedural-fallback';
+        g.userData.assetDiagnostics.fallbackActive = true;
+        g.userData.assetDiagnostics.qualityStatus = 'UNVERIFIED_BLOCKOUT';
+        console.warn(`[Operation Bharat] ${cfg.id}: authored weapon asset failed to load (${cfg.glb}); procedural blockout is visible.`);
+        return;
+      }
       g.clear();
       const box = new THREE.Box3().setFromObject(loaded.model);
       const size = box.getSize(new THREE.Vector3());
@@ -89,6 +107,27 @@ export function buildWeaponMesh(weaponIndex, assets) {
       loaded.model.position.y -= (fitted.min.y + fitted.max.y) * 0.5;
       loaded.model.position.z -= (fitted.min.z + fitted.max.z) * 0.5;
       g.add(loaded.model);
+      g.userData.assetDiagnostics.status = 'authored-model-loaded';
+      g.userData.assetDiagnostics.fallbackActive = false;
+      g.userData.assetDiagnostics.qualityStatus = 'UNVERIFIED_VISUAL_REVIEW';
+      let meshCount = 0, materialCount = 0, triangleCount = 0;
+      loaded.model.traverse((object) => {
+        if (!object.isMesh || !object.geometry) return;
+        meshCount++;
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        materialCount += materials.filter(Boolean).length;
+        const indexCount = object.geometry.index?.count || object.geometry.attributes.position?.count || 0;
+        triangleCount += Math.floor(indexCount / 3);
+      });
+      g.userData.assetDiagnostics.meshCount = meshCount;
+      g.userData.assetDiagnostics.materialCount = materialCount;
+      g.userData.assetDiagnostics.triangleCount = triangleCount;
+    }).catch((error) => {
+      g.userData.assetDiagnostics.status = 'procedural-fallback';
+      g.userData.assetDiagnostics.fallbackActive = true;
+      g.userData.assetDiagnostics.qualityStatus = 'UNVERIFIED_BLOCKOUT';
+      g.userData.assetDiagnostics.loadError = error?.message || String(error);
+      console.warn(`[Operation Bharat] ${cfg.id}: authored weapon load errored (${cfg.glb}); procedural blockout is visible.`, error);
     });
   }
 
