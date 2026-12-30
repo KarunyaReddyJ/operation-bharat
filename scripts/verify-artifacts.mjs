@@ -469,3 +469,7 @@ else fail('Forest scatter attempt budget is missing.');
 if (brMapSource.includes('groundScatterAttempts = detailCount * 2') && brMapSource.includes('grassBladePlaced < detailCount * 3')
   && brMapSource.includes('grassBladePlaced++')) pass('Ground-cover scatter has bounded attempts and direct accepted blade count tracking.');
 else fail('Ground-cover scatter attempt budget is missing.');
+
+if (brMapSource.includes('rockAttemptBudget = rockClumpBudget * 8') && brMapSource.includes('rockAttempts++ < rockAttemptBudget'))
+  pass('Rock scatter attempt cap is explicit and quality-scaled.');
+else fail('Explicit quality-scaled rock attempt cap is missing.');
