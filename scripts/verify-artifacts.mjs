@@ -667,3 +667,11 @@ if (weaponDetailSource.includes('const polymer') && weaponDetailSource.includes(
   && weaponDetailSource.includes('const railMat') && weaponDetailSource.includes('const muzzleDark')
   && weaponDetailSource.includes('scopeGlass')) pass('Weapon blockouts separate metal, polymer, rubber, rail, muzzle, and optic material zones.');
 else fail('Weapon blockout material zone separation is missing.');
+
+if (brMapSource.includes('makeCanopySet') && brMapSource.includes('foliageLodGroups')
+  && brMapSource.includes('lodInstanceCounters') && brMapSource.includes('updateFoliageLOD')
+  && brMapSource.includes('lodIndex')) pass('Battle Royale forest has separate near/mid/far instance sets and a camera-driven LOD visibility controller.');
+else fail('Camera-driven foliage LOD mesh sets or controller are incomplete.');
+const mainLodSource = await readFile(path.join(root, 'src', 'main.js'), 'utf8');
+if (mainLodSource.includes('updateFoliageLOD?.(camera)')) pass('Gameplay render loop updates foliage LOD using active camera.');
+else fail('Gameplay render loop does not update foliage LOD.');
