@@ -141,3 +141,5 @@ Rock scatter uses an explicit quality-scaled candidate attempt cap of eight time
 Shoreline gravel instance budget scales by quality preset (1600/1000/600) and caps per-lake scatter; device performance and edge density remain unprofiled.
 
 Crossed grass blade instance capacity is sized from the quality preset's ground-cover count to avoid a fixed oversized buffer on mobile.
+
+Shrub instance capacity is explicitly 28% of the quality-dependent ground-cover sample budget, rather than a separate fixed maximum.
