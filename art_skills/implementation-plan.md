@@ -142,3 +142,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Crossed grass blades now have per-vertex height/tonal variation across material variants, helping the clumps read less like uniform flat green triangles. This remains generated low-poly grass, not a texture/alpha-card or authored plant asset pipeline.
 
 - Grass material has a subtle generated normal stripe texture at low strength to break specular uniformity, paired with vertex color breakup and crossed blade geometry. This is still an art approximation and not authored grass/leaf PBR textures; visual effect and aliasing remain unverified.
+
+- Irregular procedural boulders now have a low-strength generated normal stripe detail in addition to displaced geometry and vertex-color variation. This adds a restrained micro-surface cue but is not real fractured-rock PBR/strata texturing or close-range geology art.
