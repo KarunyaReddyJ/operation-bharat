@@ -475,6 +475,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     }
     barkGeometry.setAttribute('color', new THREE.BufferAttribute(barkColors, 3));
     const treeCount = quality === 'ultra' ? 5600 : quality === 'high' ? 3600 : 2200;
+    const treeDensityScale = quality === 'ultra' ? 1 : quality === 'high' ? 0.82 : 0.62;
     const treeShadowBudget = quality === 'ultra' ? 1 : quality === 'high' ? 0.65 : 0.35;
     const treeScatterAttempts = treeCount * 4;
     const forestCellSize = 180;
@@ -526,7 +527,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
         'cultivated-plain': 0.28, 'river-basin': 0.42, 'lake-margin': 0.62,
         urban: 0.08, 'old-city': 0.06, industrial: 0.06
       })[region] ?? 0.2;
-      if (forestRandom() > density || waterAt(x, z, mapKey)) continue;
+      if (forestRandom() > density * treeDensityScale || waterAt(x, z, mapKey)) continue;
       treeClumpCells.add(clumpKey);
       const y = terrainHeight(x, z, true, mapKey);
       const scale = (region === 'granite-ridge' ? 0.48 : 0.7) + forestRandom() * (region === 'granite-ridge' ? 0.55 : 0.8);
