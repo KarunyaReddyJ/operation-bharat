@@ -65,3 +65,5 @@ Rocky plateau and smaller ridge outcrops receive sparse low-poly instanced grass
 Lake banks include sparse low-poly pebble/gravel instancing near the shore band. The placement is procedural and not coupled to authored shoreline geology or erosion geometry; floating/overlap remains visually unverified.
 
 Lake water now uses a subdivided radial mesh with shallow-to-deep color gradient and low-strength static ripple normal. It remains circular and does not provide true depth-aware shoreline geometry, irregular water outlines, animated waves, or refraction; visual quality unverified.
+
+Battle Royale tree, ground-cover, and rock scatter use deterministic map-key seeded random streams for repeatable captures. Other procedural building/world placement is not fully seeded yet; no screenshot baseline has been captured.
