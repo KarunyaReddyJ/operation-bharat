@@ -95,3 +95,8 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Added separate low-detail material zones for plate panels, webbing, pouch fabric, helmet hardware, boot sole/laces, and attached kit details to the procedural fallback. These improve readability of the gear silhouette but do not turn the Rocketbox low model or capsule fallback into a high-fidelity final operator.
 - The loaded operator weapon mount now exposes `UNVERIFIED_LOW_BASELINE_HAND_ALIGNMENT` and `offhandGripVerified: false`; a right-hand bone parent is not sufficient evidence that all weapon-class grips, offhand foregrips, muzzle direction, or animation posture are correct.
 - Full character compliance still requires a better licensed human model, authored armed clips/weapon-class coverage, true finger/face detail, and in-engine hand/grip captures.
+
+
+## Weapon skin production tracking
+
+- `src/weapons.js` now exports `WEAPON_SKIN_STATUS` inventory for Indian service, arid, urban night, and ceremonial material-zone targets. Every target is explicitly `UNVERIFIED_MATERIAL_BLOCKOUT`; this does not imply the current GLB meshes already support four complete skins. Actual weapon compliance still needs a distinct authored material set per gun, fixed verified muzzle/sight/hand sockets, close/gameplay views, and a skin selector that applies those materials.
