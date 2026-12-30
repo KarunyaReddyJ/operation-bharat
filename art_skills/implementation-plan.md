@@ -260,3 +260,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Shoreline gravel and pebble scatter now uses a dedicated map-key seed stream so wet/dry shore dressing stays stable across captures. The placement is still procedural and needs screenshot-based floating/overlap review.
 
 - Consolidated ground-cover wind parameters (phase, amplitude, speed, direction) and LOD/quality metadata on each render batch for future shader integration. These values are still inert metadata; the vegetation remains static and no actual near/mid/far switching exists.
+
+- Rock batches now consolidate wind-phase metadata and explicitly mark the intended effect as attached-vegetation-only, avoiding a false implication that boulders themselves move. The metadata remains inactive until a future vegetation shader/animation uses it.
