@@ -58,11 +58,18 @@ export class AssetManager {
   async tryLoadGLB(path, { scale = 1, castShadow = true, receiveShadow = true } = {}) {
     // Catalog paths intentionally remain /models/...; Vite's BASE_URL adds
     // /operation-bharat/ for GitHub Pages and / for local/Vercel deployment.
-    const assetUrl = path.startsWith('/') ? `${import.meta.env.BASE_URL}${path.slice(1)}` : path;
+    const localAssetUrl = path.startsWith('/') ? `${import.meta.env.BASE_URL}${path.slice(1)}` : path;
+    // All catalog GLBs are mirrored in Cloudinary raw storage; try the cloud copy
+    // first and retain Vite's local asset as a resilient fallback.
+    const cloudinaryAssetUrl = path.startsWith('/models/') && path.toLowerCase().endsWith('.glb')
+      ? `https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/${path.slice('/models/'.length).split('/').map(encodeURIComponent).join('/')}`
+      : null;
+    const assetUrls = cloudinaryAssetUrl ? [cloudinaryAssetUrl, localAssetUrl] : [localAssetUrl];
     if (this.modelCache.has(path)) {
       const cached = this.modelCache.get(path);
       if (!cached) return null;
       const model = cloneSkinnedModel(cached.model);
+      model.traverse((obj) => { if (obj.isMesh) obj.userData.sharedAssetResources = true; });
       model.scale.setScalar(scale);
       return { model, animations: cached.animations };
     }
@@ -70,9 +77,25 @@ export class AssetManager {
     if (!pending) {
       pending = (async () => {
         try {
-          const head = await fetch(assetUrl, { method: 'HEAD' });
-          if (!head.ok) { this.modelCache.set(path, null); return null; }
-          const res = await this.gltf.loadAsync(assetUrl);
+          let res = null;
+          let lastError = null;
+          for (const assetUrl of assetUrls) {
+            try {
+              const head = await fetch(assetUrl, { method: 'HEAD' });
+              if (!head.ok) continue;
+              res = await this.gltf.loadAsync(assetUrl);
+              console.info(`[Operation Bharat] Loaded model ${path} from ${assetUrl.startsWith('https://res.cloudinary.com/') ? 'Cloudinary' : 'local Vite assets'}`);
+              break;
+            } catch (error) {
+              lastError = error;
+              console.warn(`[Operation Bharat] Model source failed, trying fallback: ${assetUrl}`, error);
+            }
+          }
+          if (!res) {
+            if (lastError) console.warn(`[Operation Bharat] All model sources failed for ${path}`, lastError);
+            this.modelCache.set(path, null);
+            return null;
+          }
           const model = res.scene;
           model.traverse((obj) => {
             if (obj.isMesh) {
@@ -95,6 +118,7 @@ export class AssetManager {
     const cached = await pending;
     if (!cached) return null;
     const model = cloneSkinnedModel(cached.model);
+    model.traverse((obj) => { if (obj.isMesh) obj.userData.sharedAssetResources = true; });
     model.scale.setScalar(scale);
     return { model, animations: cached.animations };
   }
