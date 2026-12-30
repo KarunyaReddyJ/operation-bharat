@@ -232,3 +232,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Tree acceptance density now scales by quality (Ultra 100%, High 82%, Medium 62%) to reduce foliage cost on mobile. Visual density and the intended quality differences require runtime capture and device profiling; this does not replace per-region masks or LODs.
 
 - Rocky outcrop scatter density scales by quality (Ultra 100%, High 78%, Medium 55%) to reduce mobile render load. Visual density/rock readability must be reviewed at each preset; no actual performance profile has been captured yet.
+
+- Ground-cover scatter density scales by graphics quality (Ultra 100%, High 78%, Medium 55%) alongside tree/rock density budgets. This should reduce mobile workload but the look of each preset and actual frame-time must be checked in browser/device.
