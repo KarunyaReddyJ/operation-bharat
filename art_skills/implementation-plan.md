@@ -136,3 +136,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Canopy crowns now have deterministic vertex-color variation by crown family and height/normal cues, alongside the subtle generated normal map. This is still stylized procedural foliage and not a proper leaf atlas or authored species model.
 
 - Ground-cover clump geometry now has four crossed tapered blade planes rather than two, with seeded placement and compact instanced counts. This helps volume at a distance but remains low-poly procedural grass and has not been judged at close range.
+
+- Shrub instances now use vertex-color tonal breakup based on height and stable vertex pattern, reducing the uniform single-color low-poly appearance. This remains a procedural shrub mesh and does not replace authored branch/leaf geometry or a foliage material atlas.
