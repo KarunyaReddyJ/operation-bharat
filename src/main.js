@@ -1626,6 +1626,7 @@ if (isE2ETest) {
           legPose: me.rig ? ['UpperLeg.L', 'UpperLeg.R', 'LowerLeg.L', 'LowerLeg.R'].map((key) => me.rig.bones[key]?.bone.quaternion.toArray() || null) : null,
           animationFailure: me.animationFailure,
           modelDiagnostics: me.modelDiagnostics,
+          weaponAssetDiagnostics: me.weaponMeshes.map((mesh) => ({ ...mesh.userData.assetDiagnostics })),
           rigControls: me.rig ? Object.keys(me.rig.bones).filter((key) => key.includes('.')) : [],
           weaponSocketName: me.weaponSocketName,
           weaponMountIsHandChild: Boolean(me.rig?.bones['Hand.R']?.bone && me.weaponMount?.parent === me.rig.bones['Hand.R'].bone),
