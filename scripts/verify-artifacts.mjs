@@ -680,3 +680,8 @@ if (brMapSource.includes('rockLodBands') && brMapSource.includes('rockLodGroups'
   && brMapSource.includes('activeRockLOD') && brMapSource.includes('rockLodGroups[1].forEach')
   && brMapSource.includes('makeFracturedRockGeometry')) pass('Rock scatter uses irregular geometry and separate camera-driven near/mid/far instance groups.');
 else fail('Rock geometry or camera-driven rock LOD groups are incomplete.');
+
+if (brMapSource.includes('rockLodCounts') && brMapSource.includes('rockLodGroups')
+  && brMapSource.includes('rockLodBands') && brMapSource.includes('activeRockLOD')
+  && brMapSource.includes('updateFoliageLOD')) pass('Rock scatter has independent near/mid/far mesh counts and shares camera LOD controller.');
+else fail('Rock LOD group counters or camera switching is missing.');
