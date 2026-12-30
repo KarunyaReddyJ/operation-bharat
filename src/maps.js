@@ -636,13 +636,20 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const dashCount = 250;
     const zDashes = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.28, 12), laneMat, dashCount);
     const xDashes = new THREE.InstancedMesh(new THREE.PlaneGeometry(12, 0.28), laneMat, dashCount);
+    const edgeMat = new THREE.MeshStandardMaterial({ color: 0xe0d2aa, roughness: 0.92, transparent: true, opacity: 0.42 });
+    const zEdges = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.16, 8000), edgeMat, 2);
+    const xEdges = new THREE.InstancedMesh(new THREE.PlaneGeometry(8000, 0.16), edgeMat, 2);
     const dashTransform = new THREE.Object3D();
+    dashTransform.position.set(-7.4, 0.086, 0); dashTransform.rotation.set(-Math.PI / 2, 0, 0); dashTransform.updateMatrix(); zEdges.setMatrixAt(0, dashTransform.matrix);
+    dashTransform.position.set(7.4, 0.086, 0); dashTransform.updateMatrix(); zEdges.setMatrixAt(1, dashTransform.matrix);
+    dashTransform.position.set(0, 0.086, -7.4); dashTransform.updateMatrix(); xEdges.setMatrixAt(0, dashTransform.matrix);
+    dashTransform.position.set(0, 0.086, 7.4); dashTransform.updateMatrix(); xEdges.setMatrixAt(1, dashTransform.matrix);
     let dashIndex = 0;
     for (let p = -3980; p <= 3980 && dashIndex < dashCount; p += 32, dashIndex++) {
       dashTransform.position.set(0, 0.085, p); dashTransform.rotation.set(-Math.PI / 2, 0, 0); dashTransform.updateMatrix(); zDashes.setMatrixAt(dashIndex, dashTransform.matrix);
       dashTransform.position.set(p, 0.085, 0); dashTransform.updateMatrix(); xDashes.setMatrixAt(dashIndex, dashTransform.matrix);
     }
-    mapGroup.add(zDashes, xDashes);
+    mapGroup.add(zDashes, xDashes, zEdges, xEdges);
 
     // A few recognizable field structures break up the skyline and give
     // squads useful visual bearings across the open terrain.
