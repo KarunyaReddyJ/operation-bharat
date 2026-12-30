@@ -152,3 +152,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Instanced tree trunks now use a shared bark geometry with restrained vertex-color stripe/radial variation, so the generated cylinder trunks are less uniform. It remains procedural bark detail and does not add authored bark UV textures, knots, roots, or species-specific trunk forms.
 
 - Rock materials now include generated roughness breakup patches in addition to displaced geometry, vertex colors, and low-strength normal detail. This adds small highlight variation, but is still a generated procedural texture rather than authored mineral/strata PBR and may alias at distance; browser review needed.
+
+- Road materials now include a generated asphalt-grain roughness/low-strength normal map shared with the compacted base and shoulder. This is micro-detail over planar road ribbons and is not a physically layered road asset, crack/puddle system, camber, or terrain-conforming authored mesh.
