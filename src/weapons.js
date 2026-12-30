@@ -116,6 +116,52 @@ export function buildWeaponMesh(weaponIndex, assets) {
     addBox(0.025, 0.04, 0.06, 0, 0.08, 0.015, railMat);
   }
 
+  // Secondary detail pass improves the silhouette/material read of each
+  // fallback weapon. These are still primitive blockouts, not authored final art.
+  if (weaponIndex === 0) {
+    // Rifle: curved magazine, handguard vent slots, charging handle and sling loops.
+    addBox(0.055, 0.24, 0.12, 0, -0.17, -0.04, polymer).rotation.x = -0.18;
+    for (let vent = 0; vent < 5; vent++) addBox(0.012, 0.018, 0.055, 0, 0.01, 0.18 + vent * 0.055, muzzleDark);
+    addBox(0.045, 0.025, 0.08, 0.055, 0.035, -0.06, railMat);
+    addCyl(0.009, 0.009, 0.08, -0.045, -0.04, -0.25, railMat);
+    addCyl(0.009, 0.009, 0.08, 0.045, -0.04, -0.25, railMat);
+  } else if (weaponIndex === 1) {
+    // Shotgun: separate pump grip, shell carrier and receiver controls.
+    addBox(0.10, 0.08, 0.23, 0, -0.02, 0.24, rubber);
+    for (let shell = 0; shell < 4; shell++) addCyl(0.012, 0.012, 0.085, 0.055, 0.02, -0.16 + shell * 0.045, gunAccent);
+    addBox(0.022, 0.03, 0.06, 0.05, 0.055, -0.02, railMat);
+    addBox(0.025, 0.018, 0.10, -0.045, 0.045, 0.04, gunMetal);
+  } else if (weaponIndex === 2) {
+    // Sniper: cheek rest, bipod legs and distinct bolt/trigger housing.
+    addBox(0.06, 0.075, 0.24, 0, 0.075, -0.34, rubber);
+    for (const side of [-1, 1]) {
+      addCyl(0.009, 0.014, 0.34, side * 0.055, -0.12, 0.46, railMat, 0.28);
+      addBox(0.035, 0.02, 0.07, side * 0.055, -0.26, 0.48, rubber);
+    }
+    addCyl(0.012, 0.012, 0.075, 0.06, 0.04, -0.06, gunMetal);
+    addBox(0.04, 0.025, 0.09, 0, -0.055, 0.02, muzzleDark);
+  } else if (weaponIndex === 3) {
+    // SMG: compact folded stock, larger box magazine and receiver vent pattern.
+    addBox(0.055, 0.12, 0.24, 0, -0.01, -0.39, railMat);
+    addBox(0.06, 0.20, 0.13, 0, -0.18, -0.02, polymer);
+    for (let vent = 0; vent < 4; vent++) addBox(0.012, 0.018, 0.045, 0, 0.015, 0.04 + vent * 0.045, muzzleDark);
+    addBox(0.04, 0.025, 0.07, 0.045, 0.035, -0.03, gunMetal);
+  } else if (weaponIndex === 4) {
+    // Launcher: shoulder pad, grip, optic and warning band material zones.
+    addBox(0.18, 0.10, 0.22, 0, -0.08, -0.38, rubber);
+    addBox(0.055, 0.15, 0.08, 0, -0.11, 0.08, polymer);
+    addBox(0.07, 0.055, 0.14, 0, 0.13, 0.18, railMat);
+    addBox(0.075, 0.035, 0.07, 0, 0.13, 0.27, scopeGlass);
+    addCyl(0.078, 0.078, 0.04, 0, 0.04, 0.48, gunAccent);
+  } else {
+    // Sidearm: trigger guard, textured grip panels, slide serrations and sights.
+    addBox(0.07, 0.025, 0.11, 0, -0.07, 0.03, railMat);
+    addBox(0.012, 0.09, 0.035, -0.028, -0.14, -0.02, rubber);
+    addBox(0.012, 0.09, 0.035, 0.028, -0.14, -0.02, rubber);
+    for (let serration = 0; serration < 4; serration++) addBox(0.012, 0.018, 0.025, 0, 0.035, -0.04 + serration * 0.035, railMat);
+    addBox(0.02, 0.035, 0.035, 0, 0.075, 0.09, gunMetal);
+  }
+
   // The authored model replaces the blockout only after successful load.
   // Missing assets remain explicitly reported instead of silently passing as art.
   if (assets && cfg.glb) {
