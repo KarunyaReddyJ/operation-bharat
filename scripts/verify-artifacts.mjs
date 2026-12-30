@@ -284,3 +284,7 @@ else fail('Ecological tree silhouette variation is missing.');
 if (brMapSource.includes('rippleCanvas') && brMapSource.includes('rippleNormal') && brMapSource.includes('normalScale.set(0.12, 0.12)')
   && brMapSource.includes('cityWaterPalette')) pass('Lake water uses city palettes and a subdued procedural ripple normal for specular breakup.');
 else fail('City water palette or ripple normal layer is missing.');
+
+if (brMapSource.includes('rockMaterials[type].vertexColors = true') && brMapSource.includes('faceVariation')
+  && brMapSource.includes('makeFracturedRockGeometry')) pass('Irregular instanced rocks include per-face vertex-color breakup.');
+else fail('Rock geometry displacement or face-color breakup is missing.');
