@@ -399,3 +399,7 @@ else fail('Interior conduit clamp detail is missing.');
 if (brMapSource.includes('foliageLodDistance') && brMapSource.includes('mesh.userData.lodDistance = foliageLodDistance')
   && brMapSource.includes("quality === 'ultra' ? 480")) pass('Foliage instances expose quality-aware intended LOD distances for runtime/profiling review.');
 else fail('Foliage LOD distance metadata is missing.');
+
+if (brMapSource.includes('rockLodDistance') && brMapSource.includes('mesh.userData.lodDistance = rockLodDistance')
+  && brMapSource.includes("quality === 'ultra' ? 380")) pass('Rock instances expose quality-aware intended LOD distances for future mesh transitions/profiling.');
+else fail('Rock LOD distance metadata is missing.');
