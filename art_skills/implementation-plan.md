@@ -262,3 +262,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Consolidated ground-cover wind parameters (phase, amplitude, speed, direction) and LOD/quality metadata on each render batch for future shader integration. These values are still inert metadata; the vegetation remains static and no actual near/mid/far switching exists.
 
 - Rock batches now consolidate wind-phase metadata and explicitly mark the intended effect as attached-vegetation-only, avoiding a false implication that boulders themselves move. The metadata remains inactive until a future vegetation shader/animation uses it.
+
+- Procedural rock batches now carry an explicit `UNVERIFIED_PROCEDURAL_ROCK` status and identify themselves as mid-distance forms, not hero assets. This keeps source diagnostics honest while the authored geology pack and close-up capture remain open.
