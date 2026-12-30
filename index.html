@@ -154,122 +154,92 @@
   </div>
 
   <!-- Main Menu -->
-  <div id="menu">
-    <div class="menu-card">
-      <div class="menu-head">
-        <div class="eyebrow">TACTICAL JETPACK ARENA • THREE.JS WEBGPU</div>
-        <h1>Operation Bharat</h1>
-        <p id="menu-msg">Choose a mode. In Battle Royale, ride the visible cargo plane, then press Space or tap ↓ to drop into an 8 × 8 km wilderness.</p>
-      </div>
-
-      <div class="mode-cards" role="group" aria-label="Choose game mode">
-        <button type="button" class="mode-card" data-mode="battle-royale"><strong>Battle Royale</strong><span>Drop in · loot · survive</span></button>
-        <button type="button" class="mode-card" data-mode="clash-squad"><strong>Clash Squad</strong><span>4 vs 4 · first to four</span></button>
-        <button type="button" class="mode-card" data-mode="arena"><strong>City Arena</strong><span>Quick respawn matches</span></button>
-      </div>
-      <select id="sel-mode" class="visually-hidden" aria-label="Game mode">
-        <option value="arena">City Arena</option><option value="battle-royale">Battle Royale</option><option value="clash-squad">Clash Squad</option>
-      </select>
-
-      <div class="menu-grid menu-primary">
-        <label class="field">
-          <span id="map-label">MAP</span>
-          <select id="sel-map">
-            <option value="hyderabad">Hyderabad — Old City &amp; Charminar</option>
-            <option value="mumbai">Mumbai — Gateway &amp; Marine Drive</option>
-            <option value="bengaluru">Bengaluru — Vidhana &amp; Namma Metro</option>
-            <option value="delhi">Delhi — India Gate &amp; Kartavya Path</option>
-          </select>
-        </label>
-
-        <label class="field hidden" id="buy-field">
-          <span>CLASH SQUAD BUY · STARTING CREDITS 500</span>
-          <select id="buy-weapon">
-            <option value="0">Rifle · free</option><option value="3">SMG · 350 credits</option><option value="5">Pistol (200 credits)</option>
-            <option value="1">Shotgun · 400 credits</option><option value="2">Sniper · 600 credits</option><option value="4">Launcher · 900 credits</option>
-          </select>
-        </label>
-      </div>
-
-      <details class="advanced-settings">
-        <summary>More settings <span>Loadout · difficulty · graphics · atmosphere</span></summary>
-        <div class="menu-grid">
-        <label class="field">
-          <span>CAMERA VIEW</span>
-          <select id="sel-camera"><option value="third" selected>Third person</option><option value="first">First person</option></select>
-        </label>
-        <label class="field">
-          <span>PRIMARY LOADOUT</span>
-          <select id="sel-weapon">
-            <option value="0">Assault Rifle (Balanced)</option>
-            <option value="1">Combat Shotgun (Close Quarters)</option>
-            <option value="2">AWP Sniper (High Power + Scope)</option>
-            <option value="3">Tactical SMG (Rapid Fire)</option>
-            <option value="4">Rocket Launcher (Splash Damage)</option>
-            <option value="5">Service Pistol (Sidearm)</option>
-          </select>
-        </label>
-
-        <label class="field">
-          <span>AI DIFFICULTY</span>
-          <select id="sel-diff">
-            <option value="0" selected>Recruit Bots</option>
-            <option value="1">Veteran Bots</option>
-            <option value="2">Elite Bots</option>
-          </select>
-        </label>
-
-        <label class="field">
-          <span>GRAPHICS QUALITY</span>
-          <select id="sel-quality">
-            <option value="ultra">Ultra (2048 Shadows + High Density)</option>
-            <option value="high">High (1536 Shadows + Balanced)</option>
-            <option value="medium" selected>Medium (1024 Shadows + Mobile Boost)</option>
-          </select>
-        </label>
-
-        <label class="field">
-          <span>ATMOSPHERE</span>
-          <select id="sel-atmo">
-            <option value="clear" selected>Crystal Clear (Zero Fog)</option>
-            <option value="haze">Light Distance Haze</option>
-          </select>
-        </label>
-      </div>
-      </details>
-
-      <div class="menu-footer">
-        <div class="controls-hint">
-          <b>Desktop:</b> WASD move · hold Sprint or Shift · Space drop / jet · E interact · R reload<br />
-          <b>Mobile:</b> Left stick + look drag · ⤴ jump / drop · hold runner to sprint · ⋯ for stances and weapons
+  <div id="menu" data-art-status="preview-unverified">
+    <div class="menu-shell">
+      <aside class="menu-rail">
+        <div class="brand-mark">OB<span>///</span></div>
+        <div class="rail-line"></div>
+        <span class="rail-label">TACTICAL<br/>SIMULATION</span>
+        <div class="rail-line"></div>
+        <span class="rail-index">INDIA<br/>ARENA</span>
+      </aside>
+      <div class="menu-card">
+        <div class="menu-head">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> OPERATIONS COMMAND · WEBGPU / WEBGL</div>
+          <h1>Operation <em>Bharat</em></h1>
+          <p id="menu-msg">Choose your operation and deployment zone. Battle Royale begins aboard the cargo aircraft; deploy when the drop lane is clear.</p>
+          <div class="menu-metrics"><span><b>04</b> REGIONS</span><span><b>03</b> GAME MODES</span><span><b>08×08</b> KM BATTLE ROYALE</span></div>
         </div>
-        <small class="asset-credit">Terrain, rifle and Battle Royale HDRI: Poly Haven (CC0)</small>
-        <small class="asset-credit">Major road geometry © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a> · ODbL 1.0</small>
-        <button id="btn-deploy">DEPLOY TO ARENA</button>
+        <div class="menu-section-head"><span>01 / OPERATION</span><span>SELECT MODE</span></div>
+        <div class="mode-cards" role="group" aria-label="Choose game mode">
+          <button type="button" class="mode-card" data-mode="battle-royale"><span class="mode-num">01</span><strong>Battle Royale</strong><span>Drop · loot · survive</span><i>↗</i></button>
+          <button type="button" class="mode-card" data-mode="clash-squad"><span class="mode-num">02</span><strong>Clash Squad</strong><span>4 vs 4 · first to four</span><i>↗</i></button>
+          <button type="button" class="mode-card" data-mode="arena"><span class="mode-num">03</span><strong>City Arena</strong><span>Quick respawn combat</span><i>↗</i></button>
+        </div>
+        <select id="sel-mode" class="visually-hidden" aria-label="Game mode">
+          <option value="arena">City Arena</option><option value="battle-royale">Battle Royale</option><option value="clash-squad">Clash Squad</option>
+        </select>
+        <div class="menu-section-head"><span>02 / DEPLOYMENT ZONE</span><span>MAP SELECTION</span></div>
+        <div class="map-cards" role="group" aria-label="Choose deployment map">
+          <button type="button" class="map-card selected" data-map="hyderabad"><span class="map-code">HYD / 01</span><strong>Hyderabad</strong><small>Deccan · Old City</small><i>◆</i></button>
+          <button type="button" class="map-card" data-map="mumbai"><span class="map-code">BOM / 02</span><strong>Mumbai</strong><small>Coast · Harbour</small><i>◆</i></button>
+          <button type="button" class="map-card" data-map="bengaluru"><span class="map-code">BLR / 03</span><strong>Bengaluru</strong><small>Plateau · Garden City</small><i>◆</i></button>
+          <button type="button" class="map-card" data-map="delhi"><span class="map-code">DEL / 04</span><strong>Delhi</strong><small>Ridge · Capital</small><i>◆</i></button>
+        </div>
+        <label class="field map-fallback"><span id="map-label">MAP</span><select id="sel-map"><option value="hyderabad">Hyderabad — Old City &amp; Charminar</option><option value="mumbai">Mumbai — Gateway &amp; Marine Drive</option><option value="bengaluru">Bengaluru — Vidhana &amp; Namma Metro</option><option value="delhi">Delhi — India Gate &amp; Kartavya Path</option></select></label>
+        <label class="field hidden" id="buy-field"><span>CLASH SQUAD BUY · STARTING CREDITS 500</span><select id="buy-weapon"><option value="0">Rifle · free</option><option value="3">SMG · 350 credits</option><option value="5">Pistol (200 credits)</option><option value="1">Shotgun · 400 credits</option><option value="2">Sniper · 600 credits</option><option value="4">Launcher · 900 credits</option></select></label>
+        <details class="advanced-settings">
+          <summary>LOADOUT &amp; SIMULATION SETTINGS <span>CAMERA · AI · GRAPHICS · ATMOSPHERE</span></summary>
+          <div class="menu-grid">
+            <label class="field"><span>CAMERA VIEW</span><select id="sel-camera"><option value="third" selected>Third person</option><option value="first">First person</option></select></label>
+            <label class="field"><span>PRIMARY LOADOUT</span><select id="sel-weapon"><option value="0">Assault Rifle (Balanced)</option><option value="1">Combat Shotgun (Close Quarters)</option><option value="2">AWP Sniper (High Power + Scope)</option><option value="3">Tactical SMG (Rapid Fire)</option><option value="4">Rocket Launcher (Splash Damage)</option><option value="5">Service Pistol (Sidearm)</option></select></label>
+            <label class="field"><span>AI DIFFICULTY</span><select id="sel-diff"><option value="0" selected>Recruit Bots</option><option value="1">Veteran Bots</option><option value="2">Elite Bots</option></select></label>
+            <label class="field"><span>GRAPHICS QUALITY</span><select id="sel-quality"><option value="ultra">Ultra (2048 Shadows + High Density)</option><option value="high">High (1536 Shadows + Balanced)</option><option value="medium" selected>Medium (1024 Shadows + Mobile Boost)</option></select></label>
+            <label class="field"><span>ATMOSPHERE</span><select id="sel-atmo"><option value="clear" selected>Crystal Clear (Zero Fog)</option><option value="haze">Light Distance Haze</option></select></label>
+          </div>
+        </details>
+        <div class="menu-footer">
+          <div class="controls-hint"><b>DESKTOP</b> WASD move · Shift sprint · Space jump/drop/jet · E interact · R reload<br/><b>MOBILE</b> Left stick + look drag · jump/drop · hold sprint · ⋯ stances/weapons</div>
+          <small class="asset-credit">Visual quality is in active development; this preview is not a final hyperrealism claim.</small>
+          <small class="asset-credit">Terrain, rifle and Battle Royale HDRI: Poly Haven (CC0) · Major roads © OpenStreetMap contributors (ODbL 1.0)</small>
+          <button id="btn-deploy">DEPLOY TO ARENA <span>→</span></button>
+        </div>
       </div>
     </div>
   </div>
-
   <script>
     const modeSelect = document.getElementById('sel-mode');
     const buyField = document.getElementById('buy-field');
     const deployButton = document.getElementById('btn-deploy');
     const cards = [...document.querySelectorAll('.mode-card')];
     const mapLabel = document.getElementById('map-label');
+    const mapSelect = document.getElementById('sel-map');
+    const mapCards = [...document.querySelectorAll('.map-card')];
     cards.forEach((card) => card.addEventListener('click', () => {
       modeSelect.value = card.dataset.mode;
       modeSelect.dispatchEvent(new Event('change'));
     }));
+    mapCards.forEach((card) => card.addEventListener('click', () => {
+      mapSelect.value = card.dataset.map;
+      mapSelect.dispatchEvent(new Event('change'));
+    }));
+    mapSelect.addEventListener('change', () => {
+      mapCards.forEach((card) => {
+        const selected = card.dataset.map === mapSelect.value;
+        card.classList.toggle('selected', selected);
+        card.setAttribute('aria-pressed', String(selected));
+      });
+    });
     modeSelect.addEventListener('change', () => {
       const names = { arena: 'DEPLOY TO ARENA', 'battle-royale': 'BOARD AIRCRAFT', 'clash-squad': 'ENTER CLASH SQUAD' };
-      deployButton.textContent = names[modeSelect.value];
+      deployButton.firstChild.textContent = names[modeSelect.value] + ' ';
       buyField.classList.toggle('hidden', modeSelect.value !== 'clash-squad');
       cards.forEach((card) => { const selected = card.dataset.mode === modeSelect.value; card.classList.toggle('selected', selected); card.setAttribute('aria-pressed', String(selected)); });
       mapLabel.textContent = modeSelect.value === 'battle-royale' ? 'REGION' : 'MAP';
     });
     modeSelect.dispatchEvent(new Event('change'));
+    mapSelect.dispatchEvent(new Event('change'));
   </script>
-
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>
