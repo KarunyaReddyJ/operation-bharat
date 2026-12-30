@@ -226,3 +226,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Procedural boulder cast shadows are disabled on Medium and retained at High/Ultra, with explicit quality shadow-budget metadata. This trades some contact fidelity for mobile performance; actual lighting and rock grounding must be captured and reviewed.
 
 - Rocky crack grass now uses vertex-color breakup and double-sided rendering to keep sparse tufts visible around boulder edges. It remains a low-poly procedural cone tuft and not a true crack vegetation model/asset.
+
+- Shrub instances expose intended LOD distance metadata (120/170/220 m by quality). No actual shrub LOD swap or culling distance transition is wired yet; this is profiling/implementation groundwork only.
