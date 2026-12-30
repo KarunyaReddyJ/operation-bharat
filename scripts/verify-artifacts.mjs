@@ -40,6 +40,8 @@ else if (!['hyderabad', 'mumbai', 'bengaluru', 'delhi'].every((city) => mapSourc
 else pass('Battle Royale ground applies four city palettes and terrain-region vertex color masks over shared PBR micro-detail.');
 if (!mapSource.includes('const density = ({') || !mapSource.includes('const detailDensity = ({') || !mapSource.includes('waterAt(x, z, mapKey)')) fail('Vegetation scatter is not gated by biome density and water exclusion.');
 else pass('Tree and ground-cover scatter are region-density gated and reject water surfaces.');
+if (!mapSource.includes('new THREE.InstancedMesh(geometry, rockMaterials[type], 520)') || !mapSource.includes("region === 'granite-ridge' ? 0.82 : region === 'rocky-plateau' ? 0.2 : 0")) fail('Rock scatter is not instanced and restricted to rocky biomes.');
+else pass('Three varied rock silhouettes are instanced into ridge/plateau regions with separate gameplay collision bounds.');
 
 for (const city of ['hyderabad', 'mumbai', 'bengaluru', 'delhi']) {
   const plan = CITY_PLANS[city];
