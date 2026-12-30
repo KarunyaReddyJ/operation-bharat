@@ -523,3 +523,8 @@ if (brMapSource.includes('mesh.computeBoundingSphere(); mesh.frustumCulled = tru
   && brMapSource.includes('rockGrass.forEach((mesh, type)') && brMapSource.includes('rockGrass[grassType].setMatrixAt'))
   pass('Instanced rock and rock-edge vegetation batches update bounds and enable frustum culling.');
 else fail('Rock and rocky ground-cover frustum culling is missing.');
+
+if (brMapSource.includes('treeShadowBudget = quality === \'ultra\' ? 1 : quality === \'high\' ? 0.65 : 0.35')
+  && brMapSource.includes("mesh.castShadow = false") && brMapSource.includes("trunks.castShadow = quality !== 'medium'"))
+  pass('Vegetation shadow casting is reduced on Medium quality to preserve mobile fill-rate and shadow-map budget.');
+else fail('Quality-aware vegetation shadow budget is missing.');
