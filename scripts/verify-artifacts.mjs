@@ -533,3 +533,7 @@ if (brMapSource.includes('shrubShadowBudget') && brMapSource.includes('shrubs.co
   && brMapSource.includes("shrubs.castShadow = quality !== 'medium'"))
   pass('Shrub batches update bounds, enable frustum culling, and avoid dense cast shadows on Medium quality.');
 else fail('Shrub culling or quality-aware shadow configuration is missing.');
+
+if (brMapSource.includes('rockShadowBudget') && brMapSource.includes("if (quality === 'medium') mesh.castShadow = false"))
+  pass('Procedural boulder cast shadows are reduced on Medium quality with explicit shadow budget metadata.');
+else fail('Rock quality-aware shadow budget is missing.');
