@@ -505,12 +505,15 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       const x = (forestRandom() - 0.5) * 7900, z = (forestRandom() - 0.5) * 7900;
       if (Math.hypot(x, z) < 180 || !reserveForestCell(x, z, 1)) continue;
       const region = terrainRegionAt(x, z, mapKey);
+      const clumpKey = treeClumpKey(x, z);
+      if (treeClumpCells.has(clumpKey)) continue;
       const density = ({
         'granite-ridge': 0.12, 'rocky-plateau': 0.22, 'scrub-thicket': 0.68,
         'cultivated-plain': 0.28, 'river-basin': 0.42, 'lake-margin': 0.62,
         urban: 0.08, 'old-city': 0.06, industrial: 0.06
       })[region] ?? 0.2;
       if (forestRandom() > density || waterAt(x, z, mapKey)) continue;
+      treeClumpCells.add(clumpKey);
       const y = terrainHeight(x, z, true, mapKey);
       const scale = (region === 'granite-ridge' ? 0.48 : 0.7) + forestRandom() * (region === 'granite-ridge' ? 0.55 : 0.8);
       const species = region === 'lake-margin' || region === 'river-basin'
