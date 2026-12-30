@@ -420,3 +420,7 @@ else fail('Canopy roughness breakup layer is missing.');
 if (brMapSource.includes('waterRoughnessCanvas') && brMapSource.includes('waterMat.roughnessMap = waterRoughness')
   && brMapSource.includes('waterRoughness.repeat.set(4, 4)')) pass('Lake water has spatial roughness variation to complement shallow/deep tint and ripple normal.');
 else fail('Lake water roughness breakup is missing.');
+
+if (brMapSource.includes('waterGridUvs') && brMapSource.includes('waterLayerGeometry.setAttribute(\'uv\'')
+  && brMapSource.includes('waterGridUvs.set')) pass('Subdivided lake surface provides UV coordinates for its generated roughness/normal material maps.');
+else fail('Lake surface UV coordinates for material maps are missing.');
