@@ -113,3 +113,5 @@ Canopy crown materials use generated roughness breakup with vertex colors and no
 Lake water uses generated spatial roughness variation with city color, shallow/deep gradient, and static ripple normal. No wave simulation, depth-aware shore blending, refraction, or irregular outline rendering.
 
 Subdivided radial lake surface includes UV coordinates for generated water roughness/normal maps; dynamic waves, refraction, and depth-aware shoreline blend remain absent.
+
+Wet/damp/dry lake bank bands use a generated low-strength normal detail map. It remains static procedural material, not authored wet-silt or sediment PBR; shoreline shape and visual seams unverified.
