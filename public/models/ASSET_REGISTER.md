@@ -157,3 +157,5 @@ Ground cover carries shared wind parameters for a future shader pass; no actual 
 Ground-cover geometry includes explicit local bounds and uses instanced frustum culling. Verify foliage does not pop at camera edges in browser.
 
 Instanced tree crowns, trunks, and branches compute bounds and enable frustum culling; browser view-edge/shadow popping needs review.
+
+Rock and rocky ground-cover instance batches compute bounds and enable frustum culling; view-edge/shadow pop behavior still needs browser review.
