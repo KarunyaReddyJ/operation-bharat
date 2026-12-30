@@ -656,3 +656,14 @@ if (actorSource.includes('helmetShellMat') && actorSource.includes('helmetPadMat
   && actorSource.includes('helmetVisorSealMat') && actorSource.includes('plateEdgeMat'))
   pass('Procedural actor blockout has separated helmet shell, liner, visor seal, and plate edge material zones.');
 else fail('Layered helmet blockout material zones are missing.');
+
+const actorDetailSource = await readFile(path.join(root, 'src', 'actors.js'), 'utf8');
+if (actorDetailSource.includes('clothPanelMat') && actorDetailSource.includes('pouchMat')
+  && actorDetailSource.includes('helmetHardwareMat') && actorDetailSource.includes('bootMat')
+  && actorDetailSource.includes('MOLLE webbing')) pass('Procedural operator blockout has layered plate, pouch, helmet hardware, strap, and boot material zones.');
+else fail('Procedural operator equipment material breakup is missing.');
+const weaponDetailSource = await readFile(path.join(root, 'src', 'weapons.js'), 'utf8');
+if (weaponDetailSource.includes('const polymer') && weaponDetailSource.includes('const rubber')
+  && weaponDetailSource.includes('const railMat') && weaponDetailSource.includes('const muzzleDark')
+  && weaponDetailSource.includes('scopeGlass')) pass('Weapon blockouts separate metal, polymer, rubber, rail, muzzle, and optic material zones.');
+else fail('Weapon blockout material zone separation is missing.');
