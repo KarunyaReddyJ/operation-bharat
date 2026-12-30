@@ -194,3 +194,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Forest scatter now bounds candidate attempts to four times the requested tree count and exits once the accepted instance budget is reached. This prevents an unbounded loop in sparse/urban regions; density distribution still needs visual tuning.
 
 - Ground-cover scatter now bounds candidate attempts to twice the requested sample count and tracks accepted blade placements directly, preventing excessive generation when water/urban masks reject candidates. This is a generation-work bound, not a guarantee that the target density is reached.
+
+- Rock scatter now has an explicit quality-scaled candidate attempt cap (8× accepted budget), improving predictability in sparse terrain. Density still depends on region masks and will need visual tuning and runtime profiling.
