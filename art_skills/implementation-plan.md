@@ -230,3 +230,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Shrub instances expose intended LOD distance metadata (120/170/220 m by quality). No actual shrub LOD swap or culling distance transition is wired yet; this is profiling/implementation groundwork only.
 
 - Tree acceptance density now scales by quality (Ultra 100%, High 82%, Medium 62%) to reduce foliage cost on mobile. Visual density and the intended quality differences require runtime capture and device profiling; this does not replace per-region masks or LODs.
+
+- Rocky outcrop scatter density scales by quality (Ultra 100%, High 78%, Medium 55%) to reduce mobile render load. Visual density/rock readability must be reviewed at each preset; no actual performance profile has been captured yet.
