@@ -314,3 +314,8 @@ else fail('Road edge marking layer is missing.');
 if (brMapSource.includes('rockGrassMats') && brMapSource.includes('rockGrassCounts')
   && brMapSource.includes('region === \'rocky-plateau\'') && brMapSource.includes('rockGrass[grassType].setMatrixAt')) pass('Rocky biome includes sparse, compacted crack/edge grass instancing around boulders.');
 else fail('Rocky outcrop ground-cover layer is missing.');
+
+if (brMapSource.includes('shorePebbles') && brMapSource.includes('shorePebbleCount')
+  && brMapSource.includes('lake.radius * (0.98 + Math.random() * 0.17)')
+  && brMapSource.includes('shorePebbles.count = shorePebbleCount')) pass('Shoreline gravel/pebble instances are constrained to lake edge bands and use compact counts.');
+else fail('Shoreline gravel/pebble band scatter is missing.');
