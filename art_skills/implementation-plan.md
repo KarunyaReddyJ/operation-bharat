@@ -166,3 +166,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Shoreline pebble instances expose intended LOD distance metadata by graphics preset (100/140/180 m) for future culling and performance work. No actual pebble LOD swap or culling is implemented yet.
 
 - Canopy instances expose deterministic wind-phase seed and biome-specific intended amplitude metadata (stronger on moist margins, lower on ridges). This is groundwork for a later GPU wind deformation pass only; no actual foliage animation is applied yet.
+
+- Canopy materials now include a generated roughness breakup layer in addition to vertex-color and normal detail, helping the procedural crowns avoid one uniform smooth response. This is stylized procedural material detail, not real leaf translucency, alpha cards, authored species PBR, or wind motion.
