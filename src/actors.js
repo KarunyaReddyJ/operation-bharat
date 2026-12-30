@@ -163,6 +163,14 @@ export function createActor(name, accentHex, isBot, scene, assets) {
   const rubberMat = new THREE.MeshStandardMaterial({ color: 0x080b0e, roughness: 0.92 });
   const fabricSeamMat = new THREE.MeshStandardMaterial({ color: 0x41484a, roughness: 0.95 });
   const visorMat = new THREE.MeshPhysicalMaterial({ color: 0x162432, roughness: 0.12, metalness: 0.9, clearcoat: 1.0 });
+  const skinHighlightMat = new THREE.MeshStandardMaterial({ color: 0xb78363, roughness: 0.7 });
+  const skinShadowMat = new THREE.MeshStandardMaterial({ color: 0x654b3b, roughness: 0.84 });
+  const faceDetailMat = new THREE.MeshStandardMaterial({ color: 0x8b624d, roughness: 0.76 });
+  const helmetHardwareMat = new THREE.MeshStandardMaterial({ color: 0x343b3f, roughness: 0.48, metalness: 0.5 });
+  const clothPanelMat = new THREE.MeshStandardMaterial({ color: 0x353d36, roughness: 0.92 });
+  const pouchMat = new THREE.MeshStandardMaterial({ color: 0x4b5145, roughness: 0.88 });
+  const bootMat = new THREE.MeshStandardMaterial({ color: 0x161b1d, roughness: 0.86, metalness: 0.03 });
+  const strapMat = new THREE.MeshStandardMaterial({ color: 0x252b2b, roughness: 0.94 });
 
   const body = new THREE.Group();
   // Keep the crude geometric fallback out of view during async GLB loading.
@@ -182,7 +190,11 @@ export function createActor(name, accentHex, isBot, scene, assets) {
   // Layered torso, plate carrier and field gear give the operator a readable silhouette.
   addMesh(new THREE.CapsuleGeometry(0.22, 0.42, 6, 12), clothMat, body, 0, 1.19, 0);
   addMesh(new THREE.BoxGeometry(0.43, 0.44, 0.28), vestMat, body, 0, 1.20, 0.035);
-  addMesh(new THREE.BoxGeometry(0.29, 0.25, 0.045), accentMat, body, 0, 1.25, 0.19);
+  // Separate plate panels, edge bindings and MOLLE webbing create a layered
+  // fallback silhouette; these remain clearly procedural blockout components.
+  addMesh(new THREE.BoxGeometry(0.28, 0.30, 0.045), clothPanelMat, body, 0, 1.24, 0.19);
+  addMesh(new THREE.BoxGeometry(0.29, 0.25, 0.045), accentMat, body, 0, 1.25, 0.23);
+  [-0.12, -0.04, 0.04, 0.12].forEach((x) => addMesh(new THREE.BoxGeometry(0.018, 0.32, 0.02), strapMat, body, x, 1.22, 0.245));
   addMesh(new THREE.BoxGeometry(0.12, 0.035, 0.025), fabricSeamMat, body, 0, 1.11, 0.22);
   // Shoulder straps and webbing
   [-1, 1].forEach((side) => {
@@ -194,8 +206,9 @@ export function createActor(name, accentHex, isBot, scene, assets) {
   addMesh(new THREE.BoxGeometry(0.13, 0.07, 0.035), fabricSeamMat, body, 0, 0.89, 0.18);
   // MOLLE pouches, radio and utility pouch
   [-0.15, 0, 0.15].forEach((x) => {
-    addMesh(new THREE.BoxGeometry(0.105, 0.15, 0.085), vestMat, body, x, 1.04, 0.19);
+    addMesh(new THREE.BoxGeometry(0.105, 0.15, 0.085), pouchMat, body, x, 1.04, 0.19);
     addMesh(new THREE.BoxGeometry(0.075, 0.018, 0.012), fabricSeamMat, body, x, 1.09, 0.24);
+    addMesh(new THREE.BoxGeometry(0.085, 0.018, 0.02), strapMat, body, x, 1.02, 0.242);
   });
   addMesh(new THREE.BoxGeometry(0.10, 0.19, 0.075), darkMat, body, -0.24, 1.08, 0.015);
   addMesh(new THREE.CylinderGeometry(0.018, 0.018, 0.12, 8), rubberMat, body, -0.24, 1.23, 0.035);
@@ -229,13 +242,25 @@ export function createActor(name, accentHex, isBot, scene, assets) {
   // Head, neck and helmet with a dark face shield and visible helmet hardware.
   addMesh(new THREE.CylinderGeometry(0.075, 0.085, 0.14, 10), skinMat, body, 0, 1.53, 0);
   addMesh(new THREE.SphereGeometry(0.155, 16, 12), skinMat, body, 0, 1.68, 0.015);
-  addMesh(new THREE.SphereGeometry(0.19, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), clothMat, body, 0, 1.73, -0.01);
+  // Face/neck forms are explicitly only blockout cues: skin tone, jaw shadow,
+  // and neck separation. This is not facial anatomy or a final human head.
+  addMesh(new THREE.SphereGeometry(0.075, 12, 8), skinShadowMat, body, 0, 1.62, 0.07);
+  addMesh(new THREE.BoxGeometry(0.08, 0.035, 0.03), faceDetailMat, body, -0.045, 1.69, 0.11);
+  addMesh(new THREE.BoxGeometry(0.08, 0.035, 0.03), faceDetailMat, body, 0.045, 1.69, 0.11);
+  addMesh(new THREE.SphereGeometry(0.19, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), helmetShellMat, body, 0, 1.73, -0.01);
   addMesh(new THREE.BoxGeometry(0.29, 0.045, 0.13), darkMat, body, 0, 1.66, 0.12);
   addMesh(new THREE.BoxGeometry(0.25, 0.075, 0.045), visorMat, body, 0, 1.67, 0.155);
+  // Separate helmet liner, visor seal and edge shell keep the blockout
+  // materials visually distinct rather than one flat tinted head piece.
+  addMesh(new THREE.BoxGeometry(0.26, 0.035, 0.18), helmetPadMat, body, 0, 1.70, -0.015);
+  addMesh(new THREE.BoxGeometry(0.24, 0.028, 0.055), helmetVisorSealMat, body, 0, 1.665, 0.13);
+  addMesh(new THREE.BoxGeometry(0.30, 0.018, 0.02), plateEdgeMat, body, 0, 1.62, 0.11);
   addMesh(new THREE.BoxGeometry(0.34, 0.035, 0.12), vestMat, body, 0, 1.60, 0.035);
   [-1, 1].forEach((side) => {
     addMesh(new THREE.CylinderGeometry(0.035, 0.035, 0.045, 10), darkMat, body, side * 0.18, 1.70, 0);
     addMesh(new THREE.BoxGeometry(0.045, 0.08, 0.055), vestMat, body, side * 0.17, 1.69, -0.045);
+    addMesh(new THREE.BoxGeometry(0.045, 0.045, 0.035), helmetHardwareMat, body, side * 0.18, 1.76, -0.05);
+    addMesh(new THREE.BoxGeometry(0.035, 0.11, 0.045), strapMat, body, side * 0.13, 1.59, 0.08);
   });
 
   // Articulated legs
@@ -252,6 +277,8 @@ export function createActor(name, accentHex, isBot, scene, assets) {
     addMesh(new THREE.BoxGeometry(0.17, 0.15, 0.055), vestMat, knee, 0, -0.10, 0.085);
     addMesh(new THREE.BoxGeometry(0.18, 0.13, 0.32), rubberMat, knee, 0, -0.37, 0.06);
     addMesh(new THREE.BoxGeometry(0.19, 0.045, 0.30), darkMat, knee, 0, -0.43, 0.06);
+    addMesh(new THREE.BoxGeometry(0.20, 0.035, 0.12), bootMat, knee, 0, -0.48, 0.12);
+    for (let lace = 0; lace < 3; lace++) addMesh(new THREE.BoxGeometry(0.11, 0.012, 0.015), fabricSeamMat, knee, 0, -0.40 - lace * 0.025, 0.14);
     hip.knee = knee;
     return hip;
   });
@@ -389,16 +416,23 @@ export function createActor(name, accentHex, isBot, scene, assets) {
     // absent or unusable; the GLB remains the active character in either mode.
     const rightHand = bones['Bip01_R_Hand']?.bone || bones['Bip01 R Hand']?.bone || bones['DEF-hand.R']?.bone;
     if (rightHand) {
+      // The low-baseline hand socket is not yet verified for every weapon's
+      // grip and muzzle orientation. Keep the attachment stable and expose
+      // that this does not establish a correctly posed off-hand foregrip.
       weaponMount.position.set(0.045, -0.015, 0.015);
       weaponMount.rotation.set(-0.12, 0, -0.10);
       rightHand.add(weaponMount);
       weaponSocketName = rightHand.name;
       weaponMountBasePosition.copy(weaponMount.position);
+      weaponMount.userData.socketQuality = 'UNVERIFIED_LOW_BASELINE_HAND_ALIGNMENT';
+      weaponMount.userData.offhandGripVerified = false;
     } else {
       weaponMount.position.set(0.22, 1.18, 0.42);
       root.add(weaponMount);
       weaponSocketName = 'procedural-body-mount';
       weaponMountBasePosition.copy(weaponMount.position);
+      weaponMount.userData.socketQuality = 'UNVERIFIED_BLOCKOUT_BODY_MOUNT';
+      weaponMount.userData.offhandGripVerified = false;
     }
 
     if (animationBank?.animations?.length) {

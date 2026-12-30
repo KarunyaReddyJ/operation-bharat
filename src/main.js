@@ -889,10 +889,27 @@ async function startMatch() {
   hemiLight.groundColor.setHex(cfg.hemiGround);
   scene.background = new THREE.Color(cfg.skyHorizon);
   scene.environment = null;
-  // Even the clear preset retains subtle aerial perspective at long range.
-  scene.fog = atmo === 'haze'
-    ? new THREE.Fog(cfg.fogColor, gameMode === 'battle-royale' ? 6500 : 95, gameMode === 'battle-royale' ? 14000 : 245)
-    : new THREE.Fog(cfg.fogColor, gameMode === 'battle-royale' ? 4300 : 185, gameMode === 'battle-royale' ? 11500 : 365);
+  // Aerial perspective separates the horizon while keeping the close
+  // combat area crisp. The clear preset still has physically plausible distance
+  // haze rather than an abrupt 8 km hard cutoff.
+  const hazeStart = gameMode === 'battle-royale' ? (atmo === 'haze' ? 4400 : 5200) : (atmo === 'haze' ? 75 : 130);
+  const hazeEnd = gameMode === 'battle-royale' ? (atmo === 'haze' ? 11800 : 13800) : (atmo === 'haze' ? 205 : 285);
+  scene.fog = new THREE.Fog(cfg.fogColor, hazeStart, hazeEnd);
+  // Contact-shadow quality remains scene-level; avoid broad shadow maps that
+  // waste precision across the full 8 km map.
+  sunLight.shadow.camera.left = gameMode === 'battle-royale' ? -105 : -52;
+  sunLight.shadow.camera.right = gameMode === 'battle-royale' ? 105 : 52;
+  sunLight.shadow.camera.top = gameMode === 'battle-royale' ? 105 : 52;
+  sunLight.shadow.camera.bottom = gameMode === 'battle-royale' ? -105 : -52;
+  sunLight.shadow.camera.updateProjectionMatrix();
+  // Keep the shadow map aligned to a meaningful area and tune the light's
+  // directional penumbra to the chosen device quality without changing scene
+  // geometry or gameplay physics.
+  sunLight.shadow.radius = quality === 'ultra' ? 2.8 : quality === 'high' ? 2.2 : 1.6;
+  sunLight.shadow.normalBias = quality === 'ultra' ? 0.014 : quality === 'high' ? 0.018 : 0.024;
+  sunLight.shadow.bias = quality === 'ultra' ? -0.00025 : -0.0004;
+  sunLight.shadow.camera.far = gameMode === 'battle-royale' ? 360 : 190;
+  sunLight.shadow.camera.updateProjectionMatrix();
 
   const hdriPath = gameMode === 'battle-royale' ? '/hdri/je_gray_park_1k.hdr' : `/hdri/${mapKey}.hdr`;
   const hasHDR = await assets.tryLoadHDRI(hdriPath, scene);
@@ -1586,6 +1603,10 @@ renderer.setAnimationLoop(() => {
     drawRadar();
   }
 
+  // Battle Royale foliage uses three separate instanced mesh groups. Switch
+  // the active group each frame using the gameplay camera; metadata alone is
+  // not treated as an LOD implementation.
+  world?.mapGroup?.userData?.updateFoliageLOD?.(camera);
   renderer.render(scene, camera);
 });
 
@@ -1618,6 +1639,9 @@ if (isE2ETest) {
         player: me ? {
           position: me.p.toArray(), visible: me.root.visible, yaw: me.yaw,
           animationMode: me.animationMode,
+          actorQuality: me.modelDiagnostics?.qualityStatus || 'UNVERIFIED',
+          weaponSocketQuality: me.weaponMount?.userData?.socketQuality || 'UNVERIFIED',
+          offhandGripVerified: me.weaponMount?.userData?.offhandGripVerified ?? false,
           animationState: me.animationState || 'idle',
           activeClipName: me.activeClipName,
           animationClock: me.animationClock,
