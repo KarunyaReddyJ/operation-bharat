@@ -283,9 +283,18 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     let treeIndex = 0;
     for (let i = 0; i < treeCount; i++) {
       const x = (Math.random() - 0.5) * 7900, z = (Math.random() - 0.5) * 7900;
-      if (Math.hypot(x, z) < 180 || Math.random() < 0.12) continue;
-      const y = terrainHeight(x, z);
-      const scale = 0.7 + Math.random() * 0.8;
+      if (Math.hypot(x, z) < 180) continue;
+      const region = terrainRegionAt(x, z, mapKey);
+      // Ecology-shaped density: upland scrub and moist margins carry more tree
+      // cover; rocky crests, cultivated fields, and urban pads stay more open.
+      const density = ({
+        'granite-ridge': 0.12, 'rocky-plateau': 0.22, 'scrub-thicket': 0.68,
+        'cultivated-plain': 0.28, 'river-basin': 0.42, 'lake-margin': 0.62,
+        'urban': 0.08, 'industrial': 0.06
+      })[region] ?? 0.2;
+      if (Math.random() > density || waterAt(x, z, mapKey)) continue;
+      const y = terrainHeight(x, z, true, mapKey);
+      const scale = (region === 'granite-ridge' ? 0.48 : 0.7) + Math.random() * (region === 'granite-ridge' ? 0.55 : 0.8);
       dummy.position.set(x, y + 6.2 * scale, z); dummy.scale.set(2.5 * scale, 2.25 * scale, 2.4 * scale); dummy.rotation.set(0, Math.random() * 6.28, 0); dummy.updateMatrix(); trees[0].setMatrixAt(treeIndex, dummy.matrix);
       dummy.position.set(x - 1.1 * scale, y + 7.65 * scale, z + 0.35 * scale); dummy.scale.set(1.65 * scale, 1.6 * scale, 1.7 * scale); dummy.rotation.set(0, Math.random() * 6.28, 0); dummy.updateMatrix(); trees[1].setMatrixAt(treeIndex, dummy.matrix);
       dummy.position.set(x + 1.05 * scale, y + 5.75 * scale, z - 0.35 * scale); dummy.scale.set(1.8 * scale, 1.55 * scale, 1.75 * scale); dummy.rotation.set(0, Math.random() * 6.28, 0); dummy.updateMatrix(); trees[2].setMatrixAt(treeIndex * 2, dummy.matrix);
@@ -313,10 +322,18 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const grass = grassMats.map((mat) => new THREE.InstancedMesh(new THREE.ConeGeometry(0.22, 0.8, 4), mat, detailCount));
     for (let i = 0; i < detailCount; i++) {
       const x = (Math.random() - 0.5) * 7900, z = (Math.random() - 0.5) * 7900;
-      // Leave room around the main avenues and the small settlements.
+      // Leave room around avenues and distribute ground cover by biome, not
+      // uniformly across roads, water, rock crests, and city hardscape.
       if (Math.abs(x) < 9 || Math.abs(z) < 9) continue;
-      const y = terrainHeight(x, z);
-      const scale = 0.35 + Math.random() * 0.6;
+      const region = terrainRegionAt(x, z, mapKey);
+      const detailDensity = ({
+        'granite-ridge': 0.24, 'rocky-plateau': 0.48, 'scrub-thicket': 0.92,
+        'cultivated-plain': 0.34, 'river-basin': 0.62, 'lake-margin': 0.74,
+        'urban': 0.08, 'industrial': 0.05
+      })[region] ?? 0.28;
+      if (Math.random() > detailDensity || waterAt(x, z, mapKey)) continue;
+      const y = terrainHeight(x, z, true, mapKey);
+      const scale = (region === 'granite-ridge' ? 0.22 : 0.35) + Math.random() * 0.6;
       dummy.position.set(x, y + 0.25 * scale, z);
       dummy.scale.set(scale, scale * (0.8 + Math.random() * 0.5), scale);
       dummy.rotation.y = Math.random() * 6.28;
