@@ -379,3 +379,7 @@ else fail('Shrub normal detail layer is missing.');
 if (brMapSource.includes('barkGeometry') && brMapSource.includes('barkColors')
   && brMapSource.includes('new THREE.InstancedMesh(barkGeometry, trunkMat, treeCount)')) pass('Instanced tree trunks use a vertex-colored bark geometry rather than uniform cylinder material.');
 else fail('Tree trunk bark geometry/color breakup is missing.');
+
+if (brMapSource.includes('rockRoughnessCanvas') && brMapSource.includes('material.roughnessMap = rockRoughness')
+  && brMapSource.includes('rockRoughnessCtx.fillRect')) pass('Procedural rock material has spatial roughness breakup in addition to normal and vertex-color detail.');
+else fail('Rock roughness breakup layer is missing.');
