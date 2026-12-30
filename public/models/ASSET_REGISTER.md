@@ -179,3 +179,5 @@ Grass/shrub scatter density scales by quality (Ultra 100%, High 78%, Medium 55%)
 Ground cover declares intended near/mid/far representation and distances, but no actual mesh/material LOD switch is implemented.
 
 Rock batches declare intended near/mid/far representation and distances; no actual rock LOD asset switching is active.
+
+Tree crown batches declare near/mid/far LOD representation and distance metadata; actual mesh density/horizon silhouette transitions are not implemented.
