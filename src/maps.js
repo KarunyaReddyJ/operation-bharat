@@ -270,6 +270,27 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       delhi: { water: 0x477b8a, wet: 0x665b47, damp: 0x817660, dry: 0xa49a7d }
     }[mapKey] || { water: 0x3f8795, wet: 0x625b48, damp: 0x81765d, dry: 0x9b916f };
     const waterMat = new THREE.MeshPhysicalMaterial({ color: cityWaterPalette.water, roughness: 0.22, metalness: 0.04, clearcoat: 0.7, clearcoatRoughness: 0.2 });
+    // Small ripple normal is procedural and subdued; it adds specular breakup
+    // without claiming a physically depth-aware or animated water simulation.
+    const rippleCanvas = document.createElement('canvas');
+    rippleCanvas.width = 128; rippleCanvas.height = 128;
+    const rippleCtx = rippleCanvas.getContext('2d');
+    rippleCtx.fillStyle = '#808080'; rippleCtx.fillRect(0, 0, 128, 128);
+    rippleCtx.strokeStyle = '#a0a0a0'; rippleCtx.lineWidth = 1.2;
+    for (let row = 0; row < 9; row++) {
+      rippleCtx.beginPath();
+      for (let col = 0; col <= 32; col++) {
+        const x = col * 4, y = row * 14 + Math.sin(col * 0.58 + row * 0.9) * 2.3;
+        if (col === 0) rippleCtx.moveTo(x, y); else rippleCtx.lineTo(x, y);
+      }
+      rippleCtx.stroke();
+    }
+    const rippleNormal = new THREE.CanvasTexture(rippleCanvas);
+    rippleNormal.wrapS = rippleNormal.wrapT = THREE.RepeatWrapping;
+    rippleNormal.repeat.set(5, 5);
+    rippleNormal.colorSpace = THREE.NoColorSpace;
+    waterMat.normalMap = rippleNormal;
+    waterMat.normalScale.set(0.12, 0.12);
     const wetSandMat = new THREE.MeshStandardMaterial({ color: cityWaterPalette.wet, roughness: 0.98 });
     const dampBankMat = new THREE.MeshStandardMaterial({ color: cityWaterPalette.damp, roughness: 0.94 });
     const dryShoreMat = new THREE.MeshStandardMaterial({ color: cityWaterPalette.dry, roughness: 0.96 });
