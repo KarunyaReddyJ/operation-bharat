@@ -138,7 +138,7 @@ try {
   const licenses = await readFile(path.join(root, 'public', 'models', 'rifles', 'LICENSES.md'), 'utf8');
   for (const weapon of WEAPONS.filter((item) => !item.glb?.includes('/polyhaven/'))) {
     const filename = path.basename(weapon.glb);
-    if (!licenses.includes(`\\`${filename}\\``)) fail(`${weapon.id}: weapon asset ${filename} is not listed in the local source/license register.`);
+    if (!licenses.includes(`\`${filename}\`)) fail(`${weapon.id}: weapon asset ${filename} is not listed in the local source/license register.`);
   }
   const credits = await readFile(path.join(root, 'public', 'ASSET_CREDITS.md'), 'utf8');
   if (!credits.includes('bolt_action_rifle_7_62') || !credits.includes('Poly Haven, CC0')) fail('Sniper model source/license is missing from public asset credits.');
