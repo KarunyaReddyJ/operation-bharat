@@ -236,3 +236,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Ground-cover scatter density scales by graphics quality (Ultra 100%, High 78%, Medium 55%) alongside tree/rock density budgets. This should reduce mobile workload but the look of each preset and actual frame-time must be checked in browser/device.
 
 - Ground cover now records intended near/mid/far representations (crossed blade clump, reduced density, terrain-color-only) and transition distances. These are metadata only; actual LOD meshes/material switching or culling is not implemented yet.
+
+- Rock instances now record near/mid/far target representations (fractured boulder, instanced low-poly, terrain silhouette) and distance thresholds. This is planning metadata only; actual LOD asset transitions and terrain silhouette rendering remain unimplemented.
