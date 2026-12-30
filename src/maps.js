@@ -507,6 +507,8 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     barkGeometry.setAttribute('color', new THREE.BufferAttribute(barkColors, 3));
     const treeCount = quality === 'ultra' ? 5600 : quality === 'high' ? 3600 : 2200;
     const treeDensityScale = quality === 'ultra' ? 1 : quality === 'high' ? 0.82 : 0.62;
+    const canopySeed = (mapKey.length * 0x9e3779b1 + 0x51f15e) >>> 0;
+    const canopySeedRandom = () => ((canopySeed = (1664525 * canopySeed + 1013904223) >>> 0) / 4294967296);
     const canopyNearMidFar = { near: 'irregular-crown-cluster', mid: 'reduced-instance-density', far: 'horizon-tree-silhouette' };
     const treeShadowBudget = quality === 'ultra' ? 1 : quality === 'high' ? 0.65 : 0.35;
     const treeScatterAttempts = treeCount * 4;
@@ -521,7 +523,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     };
     const foliageLodDistance = quality === 'ultra' ? 480 : quality === 'high' ? 360 : 240;
     // Deterministic world scatter makes map reviews and screenshot comparisons
-    // repeatable; city/map key seeds placement rather than using forestRandom().
+    // repeatable; city/map key seeds placement rather than using canopySeedRandom().
     let forestSeed = (mapKey.length * 0x9e3779b1 + 0x51f15e) >>> 0;
     const forestRandom = () => ((forestSeed = (1664525 * forestSeed + 1013904223) >>> 0) / 4294967296);
     const trees = [
@@ -549,7 +551,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const dummy = new THREE.Object3D();
     let treeIndex = 0;
     for (let i = 0; i < treeScatterAttempts && treeIndex < treeCount; i++) {
-      const x = (forestRandom() - 0.5) * 7900, z = (forestRandom() - 0.5) * 7900;
+      const x = (canopySeedRandom() - 0.5) * 7900, z = (canopySeedRandom() - 0.5) * 7900;
       if (Math.hypot(x, z) < 180 || !reserveForestCell(x, z, 1)) continue;
       const region = terrainRegionAt(x, z, mapKey);
       const clumpKey = treeClumpKey(x, z);
@@ -559,14 +561,14 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
         'cultivated-plain': 0.28, 'river-basin': 0.42, 'lake-margin': 0.62,
         urban: 0.08, 'old-city': 0.06, industrial: 0.06
       })[region] ?? 0.2;
-      if (forestRandom() > density * treeDensityScale || waterAt(x, z, mapKey)) continue;
+      if (canopySeedRandom() > density * treeDensityScale || waterAt(x, z, mapKey)) continue;
       treeClumpCells.add(clumpKey);
       const y = terrainHeight(x, z, true, mapKey);
-      const scale = (region === 'granite-ridge' ? 0.48 : 0.7) + forestRandom() * (region === 'granite-ridge' ? 0.55 : 0.8);
+      const scale = (region === 'granite-ridge' ? 0.48 : 0.7) + canopySeedRandom() * (region === 'granite-ridge' ? 0.55 : 0.8);
       const species = region === 'lake-margin' || region === 'river-basin'
-        ? (forestRandom() < 0.72 ? 'broadleaf' : 'palm')
+        ? (canopySeedRandom() < 0.72 ? 'broadleaf' : 'palm')
         : region === 'cultivated-plain' || region === 'scrub-thicket'
-          ? (forestRandom() < 0.58 ? 'broadleaf' : 'dry-canopy')
+          ? (canopySeedRandom() < 0.58 ? 'broadleaf' : 'dry-canopy')
           : region === 'granite-ridge' ? 'dry-canopy' : 'urban-tree';
       const crownSpec = [
         { dx: 0, dy: 6.2, dz: 0, sx: 2.5, sy: 2.25, sz: 2.4, family: 0 },
@@ -584,7 +586,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
         const crownZ = palmLike ? z + Math.cos(lobe * 2.1) * 0.65 * scale : z + spec.dz * scale;
         dummy.position.set(crownX, y + crownY * scale, crownZ);
         dummy.scale.set(spec.sx * scale * lobeScale, spec.sy * scale * (palmLike ? 0.48 : dryCanopy ? 0.76 : 1), spec.sz * scale * lobeScale);
-        dummy.rotation.set(palmLike ? (lobe - 2) * 0.24 : (forestRandom() - 0.5) * 0.22, forestRandom() * 6.28, palmLike ? (lobe - 2) * 0.22 : (forestRandom() - 0.5) * 0.24);
+        dummy.rotation.set(palmLike ? (lobe - 2) * 0.24 : (canopySeedRandom() - 0.5) * 0.22, canopySeedRandom() * 6.28, palmLike ? (lobe - 2) * 0.22 : (canopySeedRandom() - 0.5) * 0.24);
         // Stable per-instance phase can drive a future vertex-shader wind
         // effect without CPU-updating thousands of canopy transforms.
         dummy.userData.windPhase = canopyWindPhase + treeIndex * 0.17 + lobe * 0.09;
@@ -592,7 +594,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
         trees[family].userData.windPhaseSeed = canopyWindPhase;
         trees[family].userData.windAmplitude = region === 'lake-margin' || region === 'river-basin' ? 0.12 : region === 'granite-ridge' ? 0.045 : 0.08;
       }
-      dummy.position.set(x, y + 1.75 * scale, z); dummy.scale.set(scale, scale, scale); dummy.rotation.set(0, forestRandom() * 6.28, 0); dummy.updateMatrix(); trunks.setMatrixAt(treeIndex, dummy.matrix);
+      dummy.position.set(x, y + 1.75 * scale, z); dummy.scale.set(scale, scale, scale); dummy.rotation.set(0, canopySeedRandom() * 6.28, 0); dummy.updateMatrix(); trunks.setMatrixAt(treeIndex, dummy.matrix);
       for (const [branchIndex, side] of [-1, 1].entries()) {
         dummy.position.set(x + side * 0.62 * scale, y + 3.3 * scale, z);
         dummy.scale.setScalar(scale); dummy.rotation.set(0, 0, side * 0.55);
