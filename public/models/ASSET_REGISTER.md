@@ -51,3 +51,5 @@ Vegetation profiles now vary procedurally by wet bank, cultivated/scrub, ridge, 
 Lake meshes have a low-amplitude generated ripple normal for highlight breakup. It is static procedural surface detail, not a dynamic water or depth-aware shoreline system.
 
 Procedural boulder meshes have subtle vertex-color face breakup for mineral/strata cues. No authored geology texture or close-range rock material pass yet.
+
+Generated exterior shells have added drainage/downspout, expansion-course, window sill drip-cap, and plaster-weathering detail. Visual overlap and material response remain unverified; this is not a final authored architecture pack.
