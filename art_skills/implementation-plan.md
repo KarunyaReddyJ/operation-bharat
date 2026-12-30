@@ -206,3 +206,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Instanced tree branches now use shared vertex-colored geometry with radial/stripe variation to reduce uniform cylinder appearance. Branch geometry remains procedural and is not a species-authored branch/root system.
 
 - Ground-cover instances now expose deterministic wind phase and city-specific intended amplitude/speed metadata (higher coastal movement for Mumbai). This is data for a later GPU/vertex deformation pass only; grass currently remains static.
+
+- Rocky biome instances expose deterministic low-amplitude wind metadata to support a future shared foliage shader/animation pass. No deformation is applied to rock geometry; this metadata is reserved for vegetation/scene effects and must not be interpreted as animated boulders.
