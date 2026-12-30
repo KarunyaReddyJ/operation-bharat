@@ -378,8 +378,18 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       new THREE.MeshStandardMaterial({ color, roughness: 1 })
     );
     const detailCount = quality === 'ultra' ? 18000 : quality === 'high' ? 11000 : 6000;
-    const shrubs = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), shrubMat, Math.floor(detailCount * 0.28));
-    const grass = grassMats.map((mat) => new THREE.InstancedMesh(new THREE.ConeGeometry(0.22, 0.8, 4), mat, detailCount));
+    const shrubs = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), shrubMat, Math.floor(detailCount * 0.28));
+    // Grass blades are crossed tapered blades rather than a single cone;
+    // geometry remains deliberately low-poly and is treated as far-field cover.
+    const grassBlade = new THREE.BufferGeometry();
+    const bladePositions = new Float32Array([
+      -0.08, 0, 0, 0.08, 0, 0, 0.01, 0.78, 0,
+      0, 0, -0.08, 0, 0, 0.08, 0, 0.01, 0.78
+    ]);
+    grassBlade.setAttribute('position', new THREE.BufferAttribute(bladePositions, 3));
+    grassBlade.setIndex([0, 1, 2, 3, 4, 5]);
+    grassBlade.computeVertexNormals();
+    const grass = grassMats.map((mat) => new THREE.InstancedMesh(grassBlade, mat, detailCount));
     for (let i = 0; i < detailCount; i++) {
       const x = (Math.random() - 0.5) * 7900, z = (Math.random() - 0.5) * 7900;
       // Leave room around avenues and distribute ground cover by biome, not
