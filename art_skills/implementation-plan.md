@@ -114,3 +114,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Replaced cone-only Battle Royale grass with crossed tapered blade geometry, instanced by material. This improves the ground-cover silhouette at distance while staying cheap; it is still low-poly procedural vegetation, not a textured grass/leaf asset system or close-up foliage.
 
 - Ground cover now creates three crossed blade instances per accepted sample and compacts instance counts to actual accepted placements, fixing over-allocated grass/shrub buffers from the earlier density-gated scatter. This improves local clump silhouette and avoids rendering unused instance slots; still procedural low-poly cover.
+
+- Battle Royale road ribbons now use three visual cross-section bands: gravel shoulder, compacted base, and paved center. This improves material depth and edge definition but remains code-generated flat ribbon geometry, not authored road models, cambered terrain-following mesh, or a close-range asphalt texture set.
