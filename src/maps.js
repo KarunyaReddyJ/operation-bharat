@@ -476,6 +476,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     barkGeometry.setAttribute('color', new THREE.BufferAttribute(barkColors, 3));
     const treeCount = quality === 'ultra' ? 5600 : quality === 'high' ? 3600 : 2200;
     const treeDensityScale = quality === 'ultra' ? 1 : quality === 'high' ? 0.82 : 0.62;
+    const canopyNearMidFar = { near: 'irregular-crown-cluster', mid: 'reduced-instance-density', far: 'horizon-tree-silhouette' };
     const treeShadowBudget = quality === 'ultra' ? 1 : quality === 'high' ? 0.65 : 0.35;
     const treeScatterAttempts = treeCount * 4;
     const forestCellSize = 180;
@@ -574,6 +575,8 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       mesh.userData.shadowBudget = treeShadowBudget;
       if (quality === 'medium') mesh.castShadow = false;
       mesh.userData.lodDistance = foliageLodDistance;
+      mesh.userData.lodRepresentations = canopyNearMidFar;
+      mesh.userData.lodDistances = [90, foliageLodDistance, foliageLodDistance * 1.7];
       mapGroup.add(mesh);
     });
     trunks.count = treeIndex; branches.count = treeIndex * 2;
