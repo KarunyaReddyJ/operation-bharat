@@ -38,6 +38,14 @@ test('all menu modes start and can be relaunched without stale match state', asy
     expect(snapshot.player, `${mode}: player spawn exists`).not.toBeNull();
     expect(['authored', 'procedural-rig'], `${mode}: model has a driven full-body rig: ${JSON.stringify(snapshot.player)}`).toContain(snapshot.player.animationMode);
     expect(snapshot.player.weaponMountIsHandChild, `${mode}: weapon mount is parented to the right hand`).toBe(true);
+    expect(snapshot.player.modelDiagnostics.qualityStatus, `${mode}: low-baseline operator art must not be reported as visually verified`).toBe('UNVERIFIED_LOW_BASELINE');
+    expect(snapshot.player.weaponAssetDiagnostics, `${mode}: all weapons expose explicit asset/fallback diagnostics`).toHaveLength(6);
+    for (const weapon of snapshot.player.weaponAssetDiagnostics) {
+      expect(weapon.weaponId, `${mode}: weapon diagnostic has catalog id`).toBeTruthy();
+      expect(weapon.expectedAsset, `${mode}: weapon diagnostic declares expected authored asset`).toBeTruthy();
+      expect(['loading-authored', 'authored-model-loaded', 'procedural-fallback'], `${mode}: known asset state for ${weapon.weaponId}`).toContain(weapon.status);
+      if (weapon.fallbackActive) expect(weapon.qualityStatus).toBe('UNVERIFIED_BLOCKOUT');
+    }
     expect(snapshot.player.handMountDistance, `${mode}: weapon mount stays near the right hand`).toBeLessThan(0.16);
     if (mode === 'arena') {
       await page.evaluate(() => window.__GAME_TEST__.setAnimationState('walk'));
