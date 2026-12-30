@@ -456,3 +456,8 @@ else fail('Forest local clump spacing contract is missing.');
 if (brMapSource.includes('rockCellSize = 36') && brMapSource.includes('rockCells.has(rockCell)')
   && brMapSource.includes('rockCells.add(rockCell)')) pass('Rock scatter reserves local 36 m cells to reduce duplicate and overlapping boulder placements.');
 else fail('Rock local scatter spacing contract is missing.');
+
+if (brMapSource.includes('rockClumpBudget = quality === \'ultra\' ? 520 : quality === \'high\' ? 360 : 220')
+  && brMapSource.includes('rockPlaced < rockClumpBudget') && brMapSource.includes('rockAttempts++ < rockClumpBudget * 8'))
+  pass('Rock scatter attempt and placement budgets scale with graphics quality to avoid fixed ultra-level work on mobile.');
+else fail('Rock scatter quality budget scaling is missing.');
