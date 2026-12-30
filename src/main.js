@@ -1659,6 +1659,9 @@ if (isE2ETest) {
         camera: camera.position.toArray(),
         aircraftBounds: aircraftBox ? { min: aircraftBox.min.toArray(), max: aircraftBox.max.toArray() } : null,
         aircraftPosition: world.aircraft ? world.aircraft.getWorldPosition(new THREE.Vector3()).toArray() : null,
+        aircraftRotationY: world.aircraft?.rotation.y ?? null,
+        aircraftForward: world.aircraft ? world.aircraft.getWorldDirection(new THREE.Vector3()).toArray() : null,
+        aircraftFlightHeading: world.aircraft?.userData?.flightHeading ?? null,
         worldSolids: world.solids.map((solid) => ({ aabb: [...solid], center: solid.center || null, half: solid.half || null, yaw: solid.yaw ?? null })),
         buildings: (world.buildings || []).map((building) => ({
           type: building.type,
