@@ -222,3 +222,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Dense tree crown/branch shadow casting is disabled on Medium and enabled on High/Ultra with a quality budget annotation, reducing mobile shadow-map/fill work. This is a performance tradeoff; verify lighting consistency and ground contact at each preset before claiming visual acceptance.
 
 - Shrub instances now compute bounds, enable frustum culling, and disable dense cast shadows on Medium quality while retaining them at High/Ultra. This reduces mobile rendering cost; verify edge popping and ground contact/shadow transitions in browser.
+
+- Procedural boulder cast shadows are disabled on Medium and retained at High/Ultra, with explicit quality shadow-budget metadata. This trades some contact fidelity for mobile performance; actual lighting and rock grounding must be captured and reviewed.
