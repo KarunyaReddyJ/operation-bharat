@@ -189,3 +189,5 @@ Ground-cover wind metadata includes city-specific direction vectors, but no actu
 Procedural boulders use flat-shaded facets with geometry displacement and generated normal/roughness/color layers. No authored photoreal rock pack or hero-rock capture.
 
 Procedural rock materials include coarse generated weathering-stain roughness breakup; no authored mineral/lichen/strata textures or erosion material.
+
+Lake bank materials include generated sediment-grain roughness breakup, alongside city palette and low-strength normal detail. Not a true wet-silt PBR or depth-aware shoreline system.
