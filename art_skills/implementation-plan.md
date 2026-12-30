@@ -228,3 +228,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Rocky crack grass now uses vertex-color breakup and double-sided rendering to keep sparse tufts visible around boulder edges. It remains a low-poly procedural cone tuft and not a true crack vegetation model/asset.
 
 - Shrub instances expose intended LOD distance metadata (120/170/220 m by quality). No actual shrub LOD swap or culling distance transition is wired yet; this is profiling/implementation groundwork only.
+
+- Tree acceptance density now scales by quality (Ultra 100%, High 82%, Medium 62%) to reduce foliage cost on mobile. Visual density and the intended quality differences require runtime capture and device profiling; this does not replace per-region masks or LODs.
