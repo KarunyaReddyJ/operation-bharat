@@ -22,10 +22,10 @@ function loadOsmMajorRoads() {
 // Region-driven albedo breakup layered over the shared Poly Haven PBR micro-surface.
 // This is a color mask, not a claim that each biome has its own authored texture set.
 const TERRAIN_REGION_PALETTES = {
-  hyderabad: { 'granite-ridge': '#83796b', 'rocky-plateau': '#a08a6b', 'scrub-thicket': '#68744b', 'cultivated-plain': '#85834c', 'river-basin': '#716b55', 'lake-margin': '#71825b' },
-  mumbai: { 'granite-ridge': '#777b78', 'rocky-plateau': '#8d8875', 'scrub-thicket': '#4f7653', 'cultivated-plain': '#6f895a', 'river-basin': '#667d71', 'lake-margin': '#54836d' },
-  bengaluru: { 'granite-ridge': '#77776b', 'rocky-plateau': '#8b876d', 'scrub-thicket': '#597b4d', 'cultivated-plain': '#78905b', 'river-basin': '#697d61', 'lake-margin': '#688a68' },
-  delhi: { 'granite-ridge': '#8a7965', 'rocky-plateau': '#a08b70', 'scrub-thicket': '#72794e', 'cultivated-plain': '#8c8b59', 'river-basin': '#77745d', 'lake-margin': '#788263' }
+  hyderabad: { 'granite-ridge': '#83796b', 'rocky-plateau': '#a08a6b', 'scrub-thicket': '#68744b', 'cultivated-plain': '#85834c', 'river-basin': '#716b55', 'lake-margin': '#71825b', urban: '#77766e', 'old-city': '#927d68', industrial: '#73776f' },
+  mumbai: { 'granite-ridge': '#777b78', 'rocky-plateau': '#8d8875', 'scrub-thicket': '#4f7653', 'cultivated-plain': '#6f895a', 'river-basin': '#667d71', 'lake-margin': '#54836d', urban: '#777d80', 'old-city': '#8e8175', industrial: '#717b7e' },
+  bengaluru: { 'granite-ridge': '#77776b', 'rocky-plateau': '#8b876d', 'scrub-thicket': '#597b4d', 'cultivated-plain': '#78905b', 'river-basin': '#697d61', 'lake-margin': '#688a68', urban: '#777b7a', 'old-city': '#8d806c', industrial: '#707977' },
+  delhi: { 'granite-ridge': '#8a7965', 'rocky-plateau': '#a08b70', 'scrub-thicket': '#72794e', 'cultivated-plain': '#8c8b59', 'river-basin': '#77745d', 'lake-margin': '#788263', urban: '#817e75', 'old-city': '#957d66', industrial: '#777873' }
 };
 
 function addTerrainRegionColors(geometry, cityKey) {
@@ -290,7 +290,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       const density = ({
         'granite-ridge': 0.12, 'rocky-plateau': 0.22, 'scrub-thicket': 0.68,
         'cultivated-plain': 0.28, 'river-basin': 0.42, 'lake-margin': 0.62,
-        'urban': 0.08, 'industrial': 0.06
+        'urban': 0.08, 'old-city': 0.06, 'industrial': 0.06
       })[region] ?? 0.2;
       if (Math.random() > density || waterAt(x, z, mapKey)) continue;
       const y = terrainHeight(x, z, true, mapKey);
@@ -329,7 +329,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       const detailDensity = ({
         'granite-ridge': 0.24, 'rocky-plateau': 0.48, 'scrub-thicket': 0.92,
         'cultivated-plain': 0.34, 'river-basin': 0.62, 'lake-margin': 0.74,
-        'urban': 0.08, 'industrial': 0.05
+        'urban': 0.08, 'old-city': 0.06, 'industrial': 0.05
       })[region] ?? 0.28;
       if (Math.random() > detailDensity || waterAt(x, z, mapKey)) continue;
       const y = terrainHeight(x, z, true, mapKey);
