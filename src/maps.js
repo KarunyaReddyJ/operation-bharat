@@ -280,52 +280,58 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       const water = new THREE.Mesh(new THREE.CircleGeometry(lake.radius * 0.99, 96), waterMat);
       water.rotation.x = -Math.PI / 2; water.position.set(lake.x, lake.level - 0.025, lake.z); water.receiveShadow = true; mapGroup.add(water);
     }
-    const leafMats = [0x376b3a, 0x467a43, 0x587d3c].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.94 }));
+    // Procedural low-poly forest silhouettes remain a documented limitation.
+    // Use asymmetric multi-lobe crowns, varied crown rotations, and separate
+    // trunk/branch instances to break the old identical sphere-cluster look.
+    const leafMats = [0x376b3a, 0x467a43, 0x587d3c, 0x6c8050].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.94 }));
     const trunkMat = new THREE.MeshStandardMaterial({ color: 0x60472f, roughness: 0.95 });
     const treeCount = quality === 'ultra' ? 5600 : quality === 'high' ? 3600 : 2200;
-    // Procedural low-poly silhouette is still a documented fallback, but add
-    // a small, authored-geometry canopy family with irregular crown lobes,
-    // branching and species variation instead of identical sphere clusters.
     const trees = [
       new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), leafMats[0], treeCount),
-      new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), leafMats[1], treeCount),
-      new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 1), leafMats[2], treeCount * 2)
+      new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 1), leafMats[1], treeCount),
+      new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), leafMats[2], treeCount * 2),
+      new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 1), leafMats[3], treeCount * 2)
     ];
     const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.38, 0.52, 3.5, 8), trunkMat, treeCount);
-    const branches = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.12, 0.2, 3.1, 7), trunkMat, treeCount * 2);
+    const branches = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.12, 0.24, 3.6, 7), trunkMat, treeCount * 2);
+    const counts = [0, 0, 0, 0];
     const dummy = new THREE.Object3D();
     let treeIndex = 0;
     for (let i = 0; i < treeCount; i++) {
       const x = (Math.random() - 0.5) * 7900, z = (Math.random() - 0.5) * 7900;
       if (Math.hypot(x, z) < 180) continue;
       const region = terrainRegionAt(x, z, mapKey);
-      // Ecology-shaped density: upland scrub and moist margins carry more tree
-      // cover; rocky crests, cultivated fields, and urban pads stay more open.
       const density = ({
         'granite-ridge': 0.12, 'rocky-plateau': 0.22, 'scrub-thicket': 0.68,
         'cultivated-plain': 0.28, 'river-basin': 0.42, 'lake-margin': 0.62,
-        'urban': 0.08, 'old-city': 0.06, 'industrial': 0.06
+        urban: 0.08, 'old-city': 0.06, industrial: 0.06
       })[region] ?? 0.2;
       if (Math.random() > density || waterAt(x, z, mapKey)) continue;
       const y = terrainHeight(x, z, true, mapKey);
       const scale = (region === 'granite-ridge' ? 0.48 : 0.7) + Math.random() * (region === 'granite-ridge' ? 0.55 : 0.8);
-      dummy.position.set(x, y + 6.2 * scale, z); dummy.scale.set(2.5 * scale, 2.25 * scale, 2.4 * scale); dummy.rotation.set(0, Math.random() * 6.28, 0); dummy.updateMatrix(); trees[0].setMatrixAt(treeIndex, dummy.matrix);
-      // A species-specific, asymmetrical crown with five irregular lobes and
-      // varied rotation creates a broadleaf silhouette instead of a sphere stack.
-      dummy.position.set(x - 1.1 * scale, y + 7.65 * scale, z + 0.35 * scale); dummy.scale.set(1.65 * scale, 1.6 * scale, 1.7 * scale); dummy.rotation.set(0, Math.random() * 6.28, 0); dummy.updateMatrix(); trees[1].setMatrixAt(treeIndex, dummy.matrix);
-      dummy.position.set(x + 1.05 * scale, y + 5.75 * scale, z - 0.35 * scale); dummy.scale.set(1.8 * scale, 1.55 * scale, 1.75 * scale); dummy.rotation.set(Math.random() * 0.3, Math.random() * 6.28, Math.random() * 0.25); dummy.updateMatrix(); trees[2].setMatrixAt(treeIndex * 2, dummy.matrix);
-      dummy.position.set(x + 0.45 * scale, y + 8.25 * scale, z + 0.2 * scale); dummy.scale.set(1.25 * scale, 1.35 * scale, 1.3 * scale); dummy.rotation.set(Math.random() * 0.2, Math.random() * 6.28, Math.random() * 0.2); dummy.updateMatrix(); trees[2].setMatrixAt(treeIndex * 2 + 1, dummy.matrix);
-      dummy.position.set(x, y + 1.75 * scale, z); dummy.scale.set(scale, scale, scale); dummy.updateMatrix(); trunks.setMatrixAt(treeIndex, dummy.matrix);
+      const crownSpec = [
+        { dx: 0, dy: 6.2, dz: 0, sx: 2.5, sy: 2.25, sz: 2.4, family: 0 },
+        { dx: -1.1, dy: 7.65, dz: 0.35, sx: 1.65, sy: 1.6, sz: 1.7, family: 1 },
+        { dx: 1.05, dy: 5.75, dz: -0.35, sx: 1.8, sy: 1.55, sz: 1.75, family: 2 },
+        { dx: 0.45, dy: 8.25, dz: 0.2, sx: 1.25, sy: 1.35, sz: 1.3, family: 3 }
+      ];
+      for (const [lobe, spec] of crownSpec.entries()) {
+        const family = spec.family, index = counts[family]++;
+        dummy.position.set(x + spec.dx * scale, y + spec.dy * scale, z + spec.dz * scale);
+        dummy.scale.set(spec.sx * scale, spec.sy * scale, spec.sz * scale);
+        dummy.rotation.set((Math.random() - 0.5) * 0.22, Math.random() * 6.28, (Math.random() - 0.5) * 0.24);
+        dummy.updateMatrix(); trees[family].setMatrixAt(index, dummy.matrix);
+      }
+      dummy.position.set(x, y + 1.75 * scale, z); dummy.scale.set(scale, scale, scale); dummy.rotation.set(0, Math.random() * 6.28, 0); dummy.updateMatrix(); trunks.setMatrixAt(treeIndex, dummy.matrix);
       for (const [branchIndex, side] of [-1, 1].entries()) {
         dummy.position.set(x + side * 0.62 * scale, y + 3.3 * scale, z);
-        dummy.scale.setScalar(scale);
-        dummy.rotation.set(0, 0, side * 0.55);
+        dummy.scale.setScalar(scale); dummy.rotation.set(0, 0, side * 0.55);
         dummy.updateMatrix(); branches.setMatrixAt(treeIndex * 2 + branchIndex, dummy.matrix);
       }
       treeIndex++;
     }
-    trees[0].count = treeIndex; trees[1].count = treeIndex; trees[2].count = treeIndex * 2; trunks.count = treeIndex; branches.count = treeIndex * 2;
-    trees.forEach((mesh) => { mesh.castShadow = true; mesh.receiveShadow = true; mapGroup.add(mesh); });
+    trees.forEach((mesh, index) => { mesh.count = counts[index]; mesh.castShadow = true; mesh.receiveShadow = true; mapGroup.add(mesh); });
+    trunks.count = treeIndex; branches.count = treeIndex * 2;
     trunks.castShadow = true; branches.castShadow = true; mapGroup.add(trunks, branches);
     // Layer the forest floor with low shrubs and grass so the large terrain
     // reads as a lived-in landscape at ground level, without adding collision.
