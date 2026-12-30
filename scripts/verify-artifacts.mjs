@@ -651,3 +651,8 @@ if (buildingDetailSource.includes("exteriorQuality = sourceModel ? 'UNVERIFIED_A
   && buildingDetailSource.includes("interiorQuality = sourceModel ? 'UNVERIFIED_PROCEDURAL_INTERIOR_SHELL'"))
   pass('Building prefab quality diagnostics separately track unverified authored exterior and procedural interior.');
 else fail('Separate building exterior/interior quality diagnostics are missing.');
+
+if (actorSource.includes('helmetShellMat') && actorSource.includes('helmetPadMat')
+  && actorSource.includes('helmetVisorSealMat') && actorSource.includes('plateEdgeMat'))
+  pass('Procedural actor blockout has separated helmet shell, liner, visor seal, and plate edge material zones.');
+else fail('Layered helmet blockout material zones are missing.');
