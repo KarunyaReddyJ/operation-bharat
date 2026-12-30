@@ -602,11 +602,11 @@ if (brMapSource.includes('shoreWetCanvas') && brMapSource.includes('wetSandMat.r
   pass('Wet shoreline material has patch variation and a distinct roughness response from damp/dry bank.');
 else fail('Wet/damp/dry shoreline roughness contrast is missing.');
 
-if (brMapSource.includes('canopySeedRandom') && brMapSource.includes('canopySeed = (mapKey.length * 0x9e3779b1 + 0x51f15e)')
+if (brMapSource.includes('canopySeedRandom') && brMapSource.includes('canopySeed = (mapKey.length * 0x9e3779b1 + 0x51f15e)'))
   pass('Canopy profile and lobe variation use a dedicated deterministic seed stream separate from accepted tree scatter.');
 else fail('Dedicated deterministic canopy profile seed is missing.');
 
-if (brMapSource.includes('rockGeometrySeed') && brMapSource.includes('makeFracturedRockGeometry(21 + rockGeometrySeed')
+if (brMapSource.includes('rockGeometrySeed') && brMapSource.includes('makeFracturedRockGeometry(21 + rockGeometrySeed'))
   pass('Procedural fractured rock geometry variation is map-seeded for repeatable visual captures.');
 else fail('Map-seeded fractured rock geometry is missing.');
 
