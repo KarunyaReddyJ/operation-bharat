@@ -167,6 +167,10 @@ export function createActor(name, accentHex, isBot, scene, assets) {
   const skinShadowMat = new THREE.MeshStandardMaterial({ color: 0x654b3b, roughness: 0.84 });
   const faceDetailMat = new THREE.MeshStandardMaterial({ color: 0x8b624d, roughness: 0.76 });
   const helmetHardwareMat = new THREE.MeshStandardMaterial({ color: 0x343b3f, roughness: 0.48, metalness: 0.5 });
+  const helmetShellMat = new THREE.MeshStandardMaterial({ color: 0x394238, roughness: 0.76, metalness: 0.04 });
+  const helmetPadMat = new THREE.MeshStandardMaterial({ color: 0x171b1b, roughness: 0.94 });
+  const helmetVisorSealMat = new THREE.MeshStandardMaterial({ color: 0x080d10, roughness: 0.72 });
+  const plateEdgeMat = new THREE.MeshStandardMaterial({ color: 0x59604f, roughness: 0.86 });
   const clothPanelMat = new THREE.MeshStandardMaterial({ color: 0x353d36, roughness: 0.92 });
   const pouchMat = new THREE.MeshStandardMaterial({ color: 0x4b5145, roughness: 0.88 });
   const bootMat = new THREE.MeshStandardMaterial({ color: 0x161b1d, roughness: 0.86, metalness: 0.03 });
