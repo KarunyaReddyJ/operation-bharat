@@ -537,3 +537,8 @@ else fail('Shrub culling or quality-aware shadow configuration is missing.');
 if (brMapSource.includes('rockShadowBudget') && brMapSource.includes("if (quality === 'medium') mesh.castShadow = false"))
   pass('Procedural boulder cast shadows are reduced on Medium quality with explicit shadow budget metadata.');
 else fail('Rock quality-aware shadow budget is missing.');
+
+if (brMapSource.includes('rockGrassGeometry') && brMapSource.includes('rockGrassColors')
+  && brMapSource.includes('rockGrassMats.forEach((material) => { material.vertexColors = true; material.side = THREE.DoubleSide; }'))
+  pass('Rock crack grass tufts use vertex color breakup and double-sided material rendering.');
+else fail('Rock crack grass material detail is missing.');
