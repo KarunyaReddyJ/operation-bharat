@@ -87,3 +87,5 @@ Grass blades use generated low-strength normal detail and per-vertex tonal varia
 Procedural rock instances use generated low-strength normal detail plus geometry displacement and vertex color. No authored fractured-rock texture pack or close-range rock art review.
 
 Shoreline pebble instances use per-vertex tonal variation for gravel breakup. Still procedural low-poly shore dressing; no authored geology pack or close-range visual acceptance.
+
+Procedural shrubs use a low-strength generated normal detail and per-vertex color variation. They remain low-poly geometry without authored leaf/branch textures or model pack.
