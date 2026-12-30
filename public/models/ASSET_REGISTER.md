@@ -137,3 +137,5 @@ Forest scatter is bounded to 4× candidate attempts and stops when accepted tree
 Ground-cover scatter is bounded to 2× candidate attempts and directly tracks accepted blades, reducing worst-case generation time when terrain/water/urban masks reject samples.
 
 Rock scatter uses an explicit quality-scaled candidate attempt cap of eight times the accepted budget, keeping procedural generation bounded in sparse areas.
+
+Shoreline gravel instance budget scales by quality preset (1600/1000/600) and caps per-lake scatter; device performance and edge density remain unprofiled.
