@@ -127,6 +127,9 @@ test('all placed buildings in every city have clear doors and reachable loot', a
       await page.screenshot({ path: 'test-results/hyderabad-runtime.png' });
       const initialPlane = snapshot.aircraftBounds;
       expect(initialPlane, 'aircraft bounds are available during boarding').not.toBeNull();
+      expect(snapshot.aircraftRotationY, 'rendered aircraft orientation follows its route heading').toBeCloseTo(snapshot.aircraftFlightHeading, 4);
+      expect(snapshot.aircraftForward[0], 'aircraft nose points along +X route direction, not sideways').toBeGreaterThan(0.99);
+      expect(Math.abs(snapshot.aircraftForward[2]), 'aircraft forward axis has negligible sideways component').toBeLessThan(0.01);
       expect(snapshot.dropActive).toBe(true);
       expect(snapshot.meDropped).toBe(false);
       expect(snapshot.player.visible, 'operator must not render outside the exterior-only airframe').toBe(false);
