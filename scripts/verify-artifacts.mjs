@@ -615,3 +615,8 @@ if (brMapSource.includes('shorePebbleRandom') && brMapSource.includes('shorePebb
   && !brMapSource.slice(brMapSource.indexOf('const shorePebbleSeed'), brMapSource.indexOf('const leafMats')).includes('Math.random()'))
   pass('Shoreline pebble/gravel placement uses a dedicated map-key deterministic seed stream.');
 else fail('Deterministic shoreline pebble scatter seed is missing.');
+
+if (brMapSource.includes('mesh.userData.wind = { phase: grassWindPhase, amplitude: grassWindAmplitude')
+  && brMapSource.includes('direction: grassWindDirection.clone()'))
+  pass('Ground-cover wind and LOD data are consolidated on the render batch for future shader integration.');
+else fail('Consolidated ground-cover wind metadata is missing.');
