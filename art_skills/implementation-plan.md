@@ -78,3 +78,11 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 ## Building visual pass 01 — interior finish layer
 
 - `src/buildings.js` now adds ceiling soffits, restrained ceiling diffuser fixtures, baseboard trims, vertical service conduits/distribution boxes, and door hinge cylinders to the generated interior shell. These are presentation details over the existing navigable shell and are not a replacement for authored interior architecture, room-specific prop kits, physically correct light baking, or collision/visual browser review. Treat them as a near-term interior readability improvement, not a photoreal building pass.
+
+
+## Visual pass 05 — presentation, atmosphere, and architecture dressing
+
+- Reworked the lobby into a command-console layout with distinct operation cards, four selectable city identity cards, deployment metadata, responsive layout, and an honest visual-status note. The selected map card stays synchronized with the actual map selector; gameplay mode values and launch controls are preserved.
+- Added interior ceiling, low-emissive fixture, baseboard, conduit, and hinge dressing to generated building shells. This adds room depth cues but remains procedural architecture rather than authored photoreal interiors.
+- Tuned map-scale fog ranges and the directional-light shadow frustum separately for Battle Royale's 8 km map and small arenas. This is a render configuration improvement, not proof of shadow quality or performance.
+- Verifier now checks lobby city selection, building finish details, and map-scale atmosphere/shadow setup. Browser screenshots and interactions still required.
