@@ -756,6 +756,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     );
     const rockLodDistance = quality === 'ultra' ? 380 : quality === 'high' ? 300 : 220;
     const rockCellSize = 36;
+    const rockClumpBudget = quality === 'ultra' ? 520 : quality === 'high' ? 360 : 220;
     const rockCells = new Set();
     const rockCellKey = (x, z) => `${Math.floor(x / rockCellSize)}:${Math.floor(z / rockCellSize)}`;
     const rockGrassMats = [0x626e4e, 0x707b58, 0x8a8a68].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.98 }));
@@ -765,7 +766,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const rockRandom = () => ((rockSeed = (1664525 * rockSeed + 1013904223) >>> 0) / 4294967296);
     let rockCounts = [0, 0, 0], rockPlaced = 0, rockAttempts = 0;
     const rockDummy = new THREE.Object3D();
-    while (rockPlaced < 520 && rockAttempts++ < 4200) {
+    while (rockPlaced < rockClumpBudget && rockAttempts++ < rockClumpBudget * 8) {
       const x = (rockRandom() - 0.5) * 7800, z = (rockRandom() - 0.5) * 7800;
       const region = terrainRegionAt(x, z, mapKey);
       const rockCell = rockCellKey(x, z);
