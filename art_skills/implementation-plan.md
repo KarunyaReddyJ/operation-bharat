@@ -224,3 +224,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Shrub instances now compute bounds, enable frustum culling, and disable dense cast shadows on Medium quality while retaining them at High/Ultra. This reduces mobile rendering cost; verify edge popping and ground contact/shadow transitions in browser.
 
 - Procedural boulder cast shadows are disabled on Medium and retained at High/Ultra, with explicit quality shadow-budget metadata. This trades some contact fidelity for mobile performance; actual lighting and rock grounding must be captured and reviewed.
+
+- Rocky crack grass now uses vertex-color breakup and double-sided rendering to keep sparse tufts visible around boulder edges. It remains a low-poly procedural cone tuft and not a true crack vegetation model/asset.
