@@ -285,3 +285,9 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Forest now builds independent near/mid/far instanced canopy groups with progressively reduced lobe scale and instance density, and a camera-distance controller switches visibility from the main render loop. This is a global camera-distance approximation (not per-cell streaming/LOD); trunks and branches remain a single shared high-density group and foliage is still procedural low-poly. Browser capture and performance acceptance are still pending.
 
 - Rocky outcrops now also use separate near/mid/far instance groups populated from the same scatter and switched by the active camera through the shared LOD controller. Far bands reduce count and scale; the rock asset remains procedurally displaced low-poly geometry and the controller uses global distance from world origin rather than per-cell visibility. Visual captures and performance tests remain required.
+
+
+## Weapon visual pass 01 — differentiated blockout detail
+
+- Added distinct secondary form details to all six procedural weapon fallback families: rifle magazine/handguard/loops, shotgun pump/shell carrier, sniper cheek rest/bipod/bolt housing, SMG folded stock/magazine/vents, launcher shoulder pad/grip/optic/warning ring, and pistol trigger guard/grip/slide serrations/sights.
+- These additions improve silhouette and material separation but do not satisfy final authored weapon art, skin families, asset licensing, hand socket/ADS/ground-loot alignment, or visual acceptance. Weapon runtime still labels procedural fallbacks UNVERIFIED.
