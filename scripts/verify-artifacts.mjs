@@ -513,3 +513,8 @@ else fail('Shared ground-cover wind parameter vector is missing.');
 if (brMapSource.includes('geometry.boundingBox = bladeBounds') && brMapSource.includes('geometry.boundingSphere = new THREE.Sphere')
   && brMapSource.includes('mesh.frustumCulled = true')) pass('Ground-cover geometry has explicit bounds and instanced mesh frustum culling is enabled.');
 else fail('Grass geometry bounds or frustum culling configuration is missing.');
+
+if (brMapSource.includes('mesh.computeBoundingSphere(); mesh.frustumCulled = true')
+  && brMapSource.includes('trunks.computeBoundingSphere(); branches.computeBoundingSphere()')
+  && brMapSource.includes('mesh.instanceMatrix.needsUpdate = true')) pass('Instanced tree crown, trunk, and branch batches update bounds and enable frustum culling.');
+else fail('Tree/branch instance bounds or frustum culling is missing.');
