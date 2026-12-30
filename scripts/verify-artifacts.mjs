@@ -675,3 +675,8 @@ else fail('Camera-driven foliage LOD mesh sets or controller are incomplete.');
 const mainLodSource = await readFile(path.join(root, 'src', 'main.js'), 'utf8');
 if (mainLodSource.includes('updateFoliageLOD?.(camera)')) pass('Gameplay render loop updates foliage LOD using active camera.');
 else fail('Gameplay render loop does not update foliage LOD.');
+
+if (brMapSource.includes('rockLodBands') && brMapSource.includes('rockLodGroups')
+  && brMapSource.includes('activeRockLOD') && brMapSource.includes('rockLodGroups[1].forEach')
+  && brMapSource.includes('makeFracturedRockGeometry')) pass('Rock scatter uses irregular geometry and separate camera-driven near/mid/far instance groups.');
+else fail('Rock geometry or camera-driven rock LOD groups are incomplete.');
