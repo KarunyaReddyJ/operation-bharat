@@ -201,3 +201,5 @@ Fractured rock geometry family is seeded by map key for repeatable city visual r
 Shoreline pebble scatter uses a dedicated map-key deterministic seed stream for repeatable city captures; visual floating/intersection remains unverified.
 
 Ground-cover render batches consolidate wind phase/amplitude/speed/direction and intended LOD/quality metadata. No active wind deformation or LOD switching yet.
+
+Rock batches carry wind metadata explicitly scoped to attached vegetation only; rock geometry remains static and no shader consumes this metadata yet.
