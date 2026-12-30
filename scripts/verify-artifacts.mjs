@@ -581,3 +581,7 @@ if (brMapSource.includes('mesh.userData.qualityVariant = quality') && brMapSourc
   && brMapSource.includes('quality === \'ultra\' ? 1 : quality === \'high\' ? 0.78 : 0.55'))
   pass('Ground-cover instances record quality-specific near-detail budgets alongside intended LOD representations.');
 else fail('Ground-cover quality variant/near-detail metadata is missing.');
+
+if (brMapSource.includes('grassWindDirection = mapKey === \'mumbai\'') && brMapSource.includes('mesh.userData.windDirection = grassWindDirection.clone()'))
+  pass('Ground-cover wind metadata includes a city-specific direction vector.');
+else fail('City-specific ground-cover wind direction metadata is missing.');
