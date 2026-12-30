@@ -383,3 +383,7 @@ else fail('Tree trunk bark geometry/color breakup is missing.');
 if (brMapSource.includes('rockRoughnessCanvas') && brMapSource.includes('material.roughnessMap = rockRoughness')
   && brMapSource.includes('rockRoughnessCtx.fillRect')) pass('Procedural rock material has spatial roughness breakup in addition to normal and vertex-color detail.');
 else fail('Rock roughness breakup layer is missing.');
+
+if (brMapSource.includes('roadGrainCanvas') && brMapSource.includes('roadMat.roughnessMap = roadGrain')
+  && brMapSource.includes('roadMat.normalScale.set(0.05, 0.05)')) pass('Layered road material includes a generated asphalt grain roughness/normal micro-detail map.');
+else fail('Road asphalt grain micro-detail layer is missing.');
