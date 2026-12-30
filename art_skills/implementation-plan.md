@@ -246,3 +246,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Ground cover now records a map-specific intended wind direction vector (coastal/Deccan/plateau variation) alongside phase/amplitude/speed. This remains static metadata; no animated wind effect is currently visible in-game.
 
 - Procedural fractured boulder materials use flat shading to preserve crisp faceted silhouettes, alongside geometry displacement, vertex color, normal, and roughness breakup. This is a stylized low-poly rock solution, not photoreal fractured geology or authored hero-rock art.
+
+- Fractured boulder materials add a coarse generated weathering-stain roughness map on top of faceted geometry and normal/vertex color. It suggests surface age at distance but remains procedural noise, not authored mineral stain, lichen, strata, or erosion PBR.
