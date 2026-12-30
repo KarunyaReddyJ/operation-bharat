@@ -235,3 +235,8 @@ const worldSource = await readFile(path.join(root, 'src', 'maps.js'), 'utf8');
 if (worldSource.includes('IcosahedronGeometry(1, 1)') && worldSource.includes('DodecahedronGeometry(1, 1)')
   && worldSource.includes('wetSandMat') && worldSource.includes('dampBankMat') && worldSource.includes('dryShoreMat')) pass('World pass has varied instanced crown silhouettes and three authored lake-bank material bands.');
 else fail('World crown variation or lake-bank material layers are missing.');
+
+const brMapSource = await readFile(path.join(root, 'src', 'maps.js'), 'utf8');
+if (brMapSource.includes('makeFracturedRockGeometry') && brMapSource.includes('computeVertexNormals()')
+  && brMapSource.includes('rockGeometries.map((geometry, type)') && brMapSource.includes('waterAt(x, z, mapKey)')) pass('Battle Royale boulders use irregular displaced geometry, instancing, and water-exclusion placement.');
+else fail('Irregular boulder geometry, instancing, or hydrology exclusion is missing.');
