@@ -272,3 +272,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Building prefab metadata now distinguishes an authored exterior base from procedural additions and explicitly marks the generated interior shell as unverified. This avoids claiming final architecture compliance before camera, collision, and close-up material review.
 
 - Building status now reports exterior and interior quality separately: imported exterior bases remain unverified pending close visual review; generated interiors are explicitly procedural/unverified. This is a compliance-status clarification and does not add new authored architecture assets.
+
+- The procedural fallback helmet now separates shell, liner padding, visor seal, and edge trim into distinct materials/geometries. This improves blockout readability only; it does not meet the required face/neck/finger anatomy or replace the low-baseline operator model.
