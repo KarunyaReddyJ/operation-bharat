@@ -375,3 +375,7 @@ else fail('Shoreline pebble vertex color variation is missing.');
 if (brMapSource.includes('shrubNormalCanvas') && brMapSource.includes('shrubMat.normalMap = shrubNormal')
   && brMapSource.includes('shrubMat.normalScale.set(0.1, 0.1)')) pass('Procedural shrub material has low-strength generated normal surface detail.');
 else fail('Shrub normal detail layer is missing.');
+
+if (brMapSource.includes('barkGeometry') && brMapSource.includes('barkColors')
+  && brMapSource.includes('new THREE.InstancedMesh(barkGeometry, trunkMat, treeCount)')) pass('Instanced tree trunks use a vertex-colored bark geometry rather than uniform cylinder material.');
+else fail('Tree trunk bark geometry/color breakup is missing.');
