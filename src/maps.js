@@ -272,18 +272,52 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const waterMat = new THREE.MeshPhysicalMaterial({ color: cityWaterPalette.water, roughness: 0.22, metalness: 0.04, clearcoat: 0.7, clearcoatRoughness: 0.2 });
     // Gentle shore-to-deep gradient on the circular lake surface. It is a
     // vertex-color approximation and not a depth-buffer shoreline shader.
-    const waterGeometry = new THREE.CircleGeometry(1, 96);
+    const waterGeometry = new THREE.CircleGeometry(1, 96, 0, Math.PI * 2);
     const waterPositions = waterGeometry.attributes.position;
     const waterColors = new Float32Array(waterPositions.count * 3);
     const shallowColor = new THREE.Color(cityWaterPalette.water).lerp(new THREE.Color(0x6d9d9a), 0.24);
     const deepColor = new THREE.Color(cityWaterPalette.water).multiplyScalar(0.82);
+    const waterRings = 12, waterSegments = 96;
     for (let i = 0; i < waterPositions.count; i++) {
-      const radius = Math.hypot(waterPositions.getX(i), waterPositions.getY(i));
-      const blend = THREE.MathUtils.smoothstep(radius, 0.05, 0.92);
-      const color = shallowColor.clone().lerp(deepColor, blend);
+      const vertexRadius = Math.hypot(waterPositions.getX(i), waterPositions.getY(i));
+      const ringBlend = vertexRadius < 0.001 ? 0 : THREE.MathUtils.smoothstep(vertexRadius, 0.05, 0.92);
+      const color = shallowColor.clone().lerp(deepColor, ringBlend);
       waterColors[i * 3] = color.r; waterColors[i * 3 + 1] = color.g; waterColors[i * 3 + 2] = color.b;
     }
-    waterGeometry.setAttribute('color', new THREE.BufferAttribute(waterColors, 3));
+    // CircleGeometry only emits perimeter vertices plus center; subdivide a
+    // radial disk so the shallow/deep vertex tint has interior interpolation.
+    const waterGrid = [];
+    const waterIndex = [];
+    waterGrid.push([0, 0, 0]);
+    for (let ring = 1; ring <= waterRings; ring++) {
+      const radius = ring / waterRings;
+      for (let segment = 0; segment < waterSegments; segment++) {
+        const angle = segment / waterSegments * Math.PI * 2;
+        waterGrid.push([Math.cos(angle) * radius, Math.sin(angle) * radius, 0]);
+      }
+    }
+    const waterGridPositions = new Float32Array(waterGrid.length * 3);
+    const waterGridColors = new Float32Array(waterGrid.length * 3);
+    for (let i = 0; i < waterGrid.length; i++) {
+      const [wx, wz, wy] = waterGrid[i];
+      waterGridPositions.set([wx, wy, wz], i * 3);
+      const blend = THREE.MathUtils.smoothstep(Math.hypot(wx, wz), 0.05, 0.92);
+      const color = shallowColor.clone().lerp(deepColor, blend);
+      waterGridColors.set([color.r, color.g, color.b], i * 3);
+    }
+    for (let segment = 0; segment < waterSegments; segment++) waterIndex.push(0, 1 + segment, 1 + ((segment + 1) % waterSegments));
+    for (let ring = 1; ring < waterRings; ring++) {
+      const inner = 1 + (ring - 1) * waterSegments, outer = 1 + ring * waterSegments;
+      for (let segment = 0; segment < waterSegments; segment++) {
+        const next = (segment + 1) % waterSegments;
+        waterIndex.push(inner + segment, outer + segment, outer + next, inner + segment, outer + next, inner + next);
+      }
+    }
+    const waterLayerGeometry = new THREE.BufferGeometry();
+    waterLayerGeometry.setAttribute('position', new THREE.BufferAttribute(waterGridPositions, 3));
+    waterLayerGeometry.setAttribute('color', new THREE.BufferAttribute(waterGridColors, 3));
+    waterLayerGeometry.setIndex(waterIndex);
+    waterLayerGeometry.computeVertexNormals();
     waterMat.vertexColors = true;
     // Small ripple normal is procedural and subdued; it adds specular breakup
     // without claiming a physically depth-aware or animated water simulation.
@@ -323,7 +357,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
         const shore = new THREE.Mesh(new THREE.RingGeometry(lake.radius * band.inner, lake.radius * band.outer, 96), band.material);
         shore.rotation.x = -Math.PI / 2; shore.position.set(lake.x, band.y, lake.z); shore.receiveShadow = true; mapGroup.add(shore);
       }
-      const water = new THREE.Mesh(waterGeometry.clone().scale(lake.radius * 0.99, lake.radius * 0.99, 1), waterMat);
+      const water = new THREE.Mesh(waterLayerGeometry.clone().scale(lake.radius * 0.99, lake.radius * 0.99, 1), waterMat);
       water.rotation.x = -Math.PI / 2; water.position.set(lake.x, lake.level - 0.025, lake.z); water.receiveShadow = true; mapGroup.add(water);
       // Pebbles and gravel are concentrated at the wet edge, not scattered
       // uniformly through the lake or across all terrain regions.
