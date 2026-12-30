@@ -1603,6 +1603,10 @@ renderer.setAnimationLoop(() => {
     drawRadar();
   }
 
+  // Battle Royale foliage uses three separate instanced mesh groups. Switch
+  // the active group each frame using the gameplay camera; metadata alone is
+  // not treated as an LOD implementation.
+  world?.mapGroup?.userData?.updateFoliageLOD?.(camera);
   renderer.render(scene, camera);
 });
 
