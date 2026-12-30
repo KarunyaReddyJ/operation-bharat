@@ -564,8 +564,21 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     // terrain. Instancing avoids hundreds of individual draw calls; collider
     // bounds stay independent from the render mesh and remain conservative.
     const rockMaterials = [0x77766c, 0x8b8172, 0x686b66].map((color) =>
-      new THREE.MeshStandardMaterial({ color, roughness: 0.94, metalness: 0.015 })
+      new THREE.MeshStandardMaterial({ color, roughness: 0.94, metalness: 0.015, vertexColors: true })
     );
+    const rockNormalCanvas = document.createElement('canvas');
+    rockNormalCanvas.width = 64; rockNormalCanvas.height = 64;
+    const rockNormalCtx = rockNormalCanvas.getContext('2d');
+    rockNormalCtx.fillStyle = '#8080ff'; rockNormalCtx.fillRect(0, 0, 64, 64);
+    rockNormalCtx.strokeStyle = '#7777ff'; rockNormalCtx.lineWidth = 2;
+    for (let band = 0; band < 12; band++) {
+      rockNormalCtx.beginPath(); rockNormalCtx.moveTo(0, band * 6);
+      rockNormalCtx.lineTo(64, band * 6 + (band % 3) * 2); rockNormalCtx.stroke();
+    }
+    const rockNormal = new THREE.CanvasTexture(rockNormalCanvas);
+    rockNormal.colorSpace = THREE.NoColorSpace;
+    rockNormal.wrapS = rockNormal.wrapT = THREE.RepeatWrapping;
+    rockMaterials.forEach((material) => { material.normalMap = rockNormal; material.normalScale.set(0.16, 0.16); });
     // Jagged boulder forms: triangulated, flattened, asymmetrically scaled
     // silhouettes with deterministic vertex displacement and per-face material
     // breakup. Still procedural; intended as mid-distance rock LOD, not hero art.
