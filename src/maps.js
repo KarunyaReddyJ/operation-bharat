@@ -710,6 +710,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       mesh.userData.lodDistances = [80, 180, 320];
       mesh.userData.qualityVariant = quality;
       mesh.userData.nearDetailBudget = quality === 'ultra' ? 1 : quality === 'high' ? 0.78 : 0.55;
+      mesh.userData.wind = { phase: grassWindPhase, amplitude: grassWindAmplitude, speed: mapKey === 'mumbai' ? 1.15 : 0.9, direction: grassWindDirection.clone() };
       return mesh;
     });
     const grassCounts = [0, 0, 0];
