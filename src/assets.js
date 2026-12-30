@@ -56,9 +56,13 @@ export class AssetManager {
    * Returns null if file doesn't exist so procedural mesh is used seamlessly.
    */
   async tryLoadGLB(path, { scale = 1, castShadow = true, receiveShadow = true } = {}) {
-    // Catalog paths intentionally remain /models/...; Vite's BASE_URL adds
-    // /operation-bharat/ for GitHub Pages and / for local/Vercel deployment.
-    const assetUrl = path.startsWith('/') ? `${import.meta.env.BASE_URL}${path.slice(1)}` : path;
+    // Prefer the verified Cloudinary raw bucket for catalog GLBs. Keep the Vite
+    // local URL as a fallback so unimported assets and offline development still work.
+    const localAssetUrl = path.startsWith('/') ? `${import.meta.env.BASE_URL}${path.slice(1)}` : path;
+    const cloudinaryAssetUrl = path.startsWith('/models/') && path.toLowerCase().endsWith('.glb')
+      ? `https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/${path.slice('/models/'.length).split('/').map(encodeURIComponent).join('/')}`
+      : null;
+    const assetUrls = cloudinaryAssetUrl ? [cloudinaryAssetUrl, localAssetUrl] : [localAssetUrl];
     if (this.modelCache.has(path)) {
       const cached = this.modelCache.get(path);
       if (!cached) return null;
@@ -70,9 +74,25 @@ export class AssetManager {
     if (!pending) {
       pending = (async () => {
         try {
-          const head = await fetch(assetUrl, { method: 'HEAD' });
-          if (!head.ok) { this.modelCache.set(path, null); return null; }
-          const res = await this.gltf.loadAsync(assetUrl);
+          let res = null;
+          let lastError = null;
+          for (const assetUrl of assetUrls) {
+            try {
+              const head = await fetch(assetUrl, { method: 'HEAD' });
+              if (!head.ok) continue;
+              res = await this.gltf.loadAsync(assetUrl);
+              console.info(`[Operation Bharat] Loaded model ${path} from ${assetUrl.startsWith('https://res.cloudinary.com/') ? 'Cloudinary' : 'local Vite assets'}`);
+              break;
+            } catch (error) {
+              lastError = error;
+              console.warn(`[Operation Bharat] Model source failed, trying fallback: ${assetUrl}`, error);
+            }
+          }
+          if (!res) {
+            if (lastError) console.warn(`[Operation Bharat] All model sources failed for ${path}`, lastError);
+            this.modelCache.set(path, null);
+            return null;
+          }
           const model = res.scene;
           model.traverse((obj) => {
             if (obj.isMesh) {
