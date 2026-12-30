@@ -133,3 +133,5 @@ Rock scatter reserves local 36 m cells to reduce repeated/overlapping boulders. 
 Rock scatter count and attempts scale by graphics preset (Ultra/High/Medium: 520/360/220). Device performance and final visual density are unprofiled.
 
 Forest scatter is bounded to 4× candidate attempts and stops when accepted tree capacity is reached, avoiding excessive generation work in sparse urban regions.
+
+Ground-cover scatter is bounded to 2× candidate attempts and directly tracks accepted blades, reducing worst-case generation time when terrain/water/urban masks reject samples.
