@@ -207,3 +207,5 @@ Rock batches carry wind metadata explicitly scoped to attached vegetation only; 
 Procedural boulder batches identify themselves as mid-distance forms and carry `UNVERIFIED_PROCEDURAL_ROCK`; they are not approved hero assets.
 
 Procedural canopy batches identify as low-poly non-hero foliage and carry `UNVERIFIED_PROCEDURAL_FOLIAGE` art status.
+
+Procedural crossed-blade grass batches carry `UNVERIFIED_PROCEDURAL_GROUND_COVER` art status and are not final authored foliage.
