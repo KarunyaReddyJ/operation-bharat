@@ -252,3 +252,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Wet/damp/dry lake bank materials now use a generated sediment-grain roughness map in addition to city color and shoreline normal detail. This is a static texture approximation, not real wet-silt/sediment PBR, waterline blending, or physically shaped shoreline.
 
 - Wet bank material now has patchy roughness variation and a slightly stronger low-sheen response than damp/dry shore bands. This suggests wet sediment without a true wetness mask, puddle/reflection blend, or depth-aware waterline shader; the effect remains unverified in render.
+
+- Canopy profile/species and lobe variation now use a dedicated deterministic random stream separate from tree acceptance placement, so density changes won't shift every crown shape. Reproducibility is source-level; no browser visual baseline has been recorded yet.
