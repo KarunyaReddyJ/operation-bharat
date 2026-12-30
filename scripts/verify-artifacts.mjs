@@ -646,3 +646,8 @@ if (buildingDetailSource.includes("UNVERIFIED_PROCEDURAL_INTERIOR_SHELL")
   && buildingDetailSource.includes("nearHeroAsset = false"))
   pass('Generated building prefab diagnostics distinguish authored base from procedural shell/interior and do not claim hero-art compliance.');
 else fail('Building visual quality status diagnostics are missing.');
+
+if (buildingDetailSource.includes("exteriorQuality = sourceModel ? 'UNVERIFIED_AUTHORED_EXTERIOR'")
+  && buildingDetailSource.includes("interiorQuality = sourceModel ? 'UNVERIFIED_PROCEDURAL_INTERIOR_SHELL'"))
+  pass('Building prefab quality diagnostics separately track unverified authored exterior and procedural interior.');
+else fail('Separate building exterior/interior quality diagnostics are missing.');
