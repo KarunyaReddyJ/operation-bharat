@@ -71,3 +71,5 @@ Battle Royale tree, ground-cover, and rock scatter use deterministic map-key see
 Road asphalt, compacted base, and shoulder colors vary by city. They remain procedural planar ribbons and require in-game material/terrain contact review.
 
 Shadow penumbra, bias, normal bias, and depth range are configured by graphics quality and Battle Royale map scale. No browser performance or shadow-artifact acceptance capture yet.
+
+Canopy materials now use a subtle generated normal detail layer to reduce smooth plastic-like highlights. It is not a real leaf texture atlas or authored foliage material; visual effect unverified.
