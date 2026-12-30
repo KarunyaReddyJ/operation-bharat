@@ -242,3 +242,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Tree crown batches record intended near/mid/far representations (irregular crown cluster, reduced instance density, horizon silhouette) and distances. This is metadata only; no actual mesh density swap, horizon billboard, or LOD transition is implemented.
 
 - Ground-cover batches now expose quality-specific near-detail budget metadata in addition to intended LOD representations, so future mesh-density switching can follow the current graphics preset. No actual LOD switch is implemented and the metadata has no runtime rendering effect.
+
+- Ground cover now records a map-specific intended wind direction vector (coastal/Deccan/plateau variation) alongside phase/amplitude/speed. This remains static metadata; no animated wind effect is currently visible in-game.
