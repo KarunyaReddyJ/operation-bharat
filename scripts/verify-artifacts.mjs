@@ -266,3 +266,8 @@ const actorSource = await readFile(path.join(root, 'src', 'actors.js'), 'utf8');
 if (actorSource.includes('helmetHardwareMat') && actorSource.includes('clothPanelMat') && actorSource.includes('pouchMat')
   && actorSource.includes('UNVERIFIED_LOW_BASELINE_HAND_ALIGNMENT') && actorSource.includes('offhandGripVerified')) pass('Actor blockout has layered gear/material separation and explicitly exposes unverified weapon hand/offhand alignment.');
 else fail('Actor gear layering or hand/offhand alignment diagnostics are missing.');
+
+const weaponSource = await readFile(path.join(root, 'src', 'weapons.js'), 'utf8');
+if (weaponSource.includes('WEAPON_SKIN_STATUS') && weaponSource.includes('UNVERIFIED_MATERIAL_BLOCKOUT')
+  && ['indian-service','arid','urban-night','ceremonial'].every((skin) => weaponSource.includes(`'${skin}'`))) pass('Four weapon skin material targets are inventoried and honestly marked unverified blockout.');
+else fail('Weapon skin target inventory or honest quality status is missing.');
