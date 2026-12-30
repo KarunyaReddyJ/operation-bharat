@@ -664,7 +664,10 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       const bladeBounds = new THREE.Box3().setFromBufferAttribute(geometry.attributes.position);
       geometry.boundingBox = bladeBounds;
       geometry.boundingSphere = new THREE.Sphere(bladeBounds.getCenter(new THREE.Vector3()), bladeBounds.getSize(new THREE.Vector3()).length() * 0.5);
-      return new THREE.InstancedMesh(geometry, mat, grassBladeBudget);
+      const mesh = new THREE.InstancedMesh(geometry, mat, grassBladeBudget);
+      mesh.userData.instanceLod = { near: 'crossed-blade-clump', mid: 'reduced-density', far: 'terrain-color-only' };
+      mesh.userData.lodDistances = [80, 180, 320];
+      return mesh;
     });
     const grassCounts = [0, 0, 0];
     let shrubCount = 0;
