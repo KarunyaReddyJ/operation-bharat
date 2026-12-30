@@ -509,3 +509,7 @@ else fail('Double-sided foliage and grass plane material configuration is missin
 if (brMapSource.includes('grassWindUniform = new THREE.Vector3') && brMapSource.includes('mesh.userData.windUniform = grassWindUniform.clone()'))
   pass('Ground-cover wind parameters are packaged as a shared vector for a future GPU deformation pass.');
 else fail('Shared ground-cover wind parameter vector is missing.');
+
+if (brMapSource.includes('geometry.boundingBox = bladeBounds') && brMapSource.includes('geometry.boundingSphere = new THREE.Sphere')
+  && brMapSource.includes('mesh.frustumCulled = true')) pass('Ground-cover geometry has explicit bounds and instanced mesh frustum culling is enabled.');
+else fail('Grass geometry bounds or frustum culling configuration is missing.');
