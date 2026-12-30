@@ -158,3 +158,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Building interiors now include contrasting tiled floor bands and entry/wall-edge details in addition to ceiling, lighting, trim, and service dressing. These are procedural shell embellishments; the real interior art still needs authored furniture/room kits, proper materials, and camera/collision acceptance.
 
 - Interior service conduits now include spaced clamp rings, adding small hardware detail and shadow cues. This remains procedural detail; close camera clipping, placement, and lighting are not browser-verified.
+
+- Foliage instances now expose quality-aware intended LOD distances in userData (240/360/480 m) for runtime/profiling and later LOD implementation. This metadata does not implement an actual mesh swap or culling transition; LOD behavior remains open.
