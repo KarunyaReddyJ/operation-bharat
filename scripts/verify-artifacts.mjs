@@ -593,3 +593,7 @@ else fail('Faceted rock shading configuration is missing.');
 if (brMapSource.includes('rockWeatherCanvas') && brMapSource.includes('material.roughnessMap = rockWeatherMap')
   && brMapSource.includes('rockWeatherMap.repeat.set(2.5, 2.5)')) pass('Fractured boulder materials include coarse spatial weathering-stain roughness breakup.');
 else fail('Rock weathering roughness layer is missing.');
+
+if (brMapSource.includes('shoreColorCanvas') && brMapSource.includes('material.roughnessMap = shoreColorMap')
+  && brMapSource.includes('shoreColorMap.repeat.set(3, 3)')) pass('Lake bank wet/damp/dry materials include sediment-grain roughness breakup.');
+else fail('Shore sediment grain roughness layer is missing.');
