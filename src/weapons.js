@@ -82,26 +82,38 @@ export function buildWeaponMesh(weaponIndex, assets) {
   } else if (weaponIndex === 2) {
     // Sniper Rifle
     addBox(0.08, 0.12, 0.58, 0, 0, 0, gunAccent);
+    addBox(0.055, 0.09, 0.22, 0, -0.02, -0.28, wood);
     addCyl(0.018, 0.022, 0.68, 0, 0.03, 0.58, gunMetal);
+    addCyl(0.025, 0.027, 0.06, 0, 0.03, 0.92, muzzleDark);
     addCyl(0.036, 0.032, 0.30, 0, 0.12, 0.05, gunMetal);
     addCyl(0.034, 0.034, 0.02, 0, 0.12, 0.21, scopeGlass);
-    addBox(0.07, 0.11, 0.32, 0, -0.03, -0.42, gunAccent);
+    addBox(0.04, 0.025, 0.22, 0, 0.17, 0.02, railMat);
+    addBox(0.07, 0.11, 0.32, 0, -0.03, -0.42, polymer);
   } else if (weaponIndex === 3) {
     // SMG
     addBox(0.075, 0.11, 0.34, 0, 0, 0, gunMetal);
     addCyl(0.018, 0.018, 0.22, 0, 0.02, 0.24, gunMetal);
-    addBox(0.045, 0.24, 0.06, 0, -0.16, 0.04, gunMetal);
-    addBox(0.06, 0.06, 0.18, 0, -0.01, -0.24, gunAccent);
+    addCyl(0.024, 0.024, 0.045, 0, 0.02, 0.36, muzzleDark);
+    addBox(0.045, 0.24, 0.06, 0, -0.16, 0.04, polymer);
+    addBox(0.06, 0.06, 0.18, 0, -0.01, -0.24, polymer);
+    addBox(0.04, 0.015, 0.20, 0, 0.07, 0.05, railMat);
+    addBox(0.035, 0.05, 0.06, 0, 0.09, 0.12, gunAccent);
   } else if (weaponIndex === 4) {
     // Rocket Launcher
     addCyl(0.075, 0.075, 1.15, 0, 0.04, 0.1, gunAccent);
     addCyl(0.095, 0.075, 0.18, 0, 0.04, -0.52, gunMetal);
     addCyl(0.088, 0.075, 0.14, 0, 0.04, 0.72, gunMetal);
-    addBox(0.06, 0.14, 0.08, 0, -0.08, 0.15, gunMetal);
+    addCyl(0.072, 0.072, 0.045, 0, 0.04, 0.82, muzzleDark);
+    addBox(0.06, 0.14, 0.08, 0, -0.08, 0.15, polymer);
+    addBox(0.04, 0.03, 0.3, 0, 0.12, 0.1, railMat);
+    addBox(0.16, 0.045, 0.08, 0, -0.04, -0.22, rubber);
   } else {
     addBox(0.075, 0.12, 0.22, 0, 0, 0, gunMetal);
-    addBox(0.065, 0.16, 0.09, 0, -0.13, -0.02, gunAccent);
+    addBox(0.065, 0.16, 0.09, 0, -0.13, -0.02, polymer);
+    addBox(0.04, 0.045, 0.10, 0, -0.02, -0.09, rubber);
     addCyl(0.017, 0.017, 0.16, 0, 0.015, 0.18, gunMetal);
+    addCyl(0.02, 0.02, 0.035, 0, 0.015, 0.27, muzzleDark);
+    addBox(0.025, 0.04, 0.06, 0, 0.08, 0.015, railMat);
   }
 
   // The authored model replaces the blockout only after successful load.
