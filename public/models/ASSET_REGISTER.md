@@ -57,3 +57,5 @@ Generated exterior shells have added drainage/downspout, expansion-course, windo
 Battle Royale grass uses crossed tapered low-poly blade geometry instanced by material instead of cone-only blades. It remains procedural far-field cover, not authored foliage or a high-detail grass material pack.
 
 Ground-cover scatter now uses clustered crossed-blade instances and sets actual visible counts to the number placed rather than full allocated budgets. This is a procedural low-poly system and still lacks authored grass/leaf texture assets, wind animation, and visual LOD review.
+
+Battle Royale road ribbons add gravel shoulder, compacted base, and paved center bands in generated geometry. Road surfaces remain procedural planar ribbons, with terrain contact, road markings, close material fidelity, and bridge transitions still needing runtime review.
