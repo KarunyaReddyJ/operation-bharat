@@ -597,3 +597,8 @@ else fail('Rock weathering roughness layer is missing.');
 if (brMapSource.includes('shoreColorCanvas') && brMapSource.includes('material.roughnessMap = shoreColorMap')
   && brMapSource.includes('shoreColorMap.repeat.set(3, 3)')) pass('Lake bank wet/damp/dry materials include sediment-grain roughness breakup.');
 else fail('Shore sediment grain roughness layer is missing.');
+
+if (brMapSource.includes('shoreWetCanvas') && brMapSource.includes('wetSandMat.roughnessMap = shoreWetMap')
+  && brMapSource.includes('wetSandMat.roughness = 0.94') && brMapSource.includes('dryShoreMat.roughness = 0.99'))
+  pass('Wet shoreline material has patch variation and a distinct roughness response from damp/dry bank.');
+else fail('Wet/damp/dry shoreline roughness contrast is missing.');
