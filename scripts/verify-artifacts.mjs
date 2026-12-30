@@ -395,3 +395,7 @@ else fail('Building interior floor finish layer is missing.');
 if (buildingDetailSource.includes('conduit clamps') && buildingDetailSource.includes('new THREE.TorusGeometry(0.052, 0.012, 5, 8)')
   && buildingDetailSource.includes('clampY += 0.82')) pass('Building interior service conduits include spaced cable clamps for added construction detail.');
 else fail('Interior conduit clamp detail is missing.');
+
+if (brMapSource.includes('foliageLodDistance') && brMapSource.includes('mesh.userData.lodDistance = foliageLodDistance')
+  && brMapSource.includes("quality === 'ultra' ? 480")) pass('Foliage instances expose quality-aware intended LOD distances for runtime/profiling review.');
+else fail('Foliage LOD distance metadata is missing.');
