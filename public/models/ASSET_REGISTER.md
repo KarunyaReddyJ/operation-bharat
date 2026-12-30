@@ -119,3 +119,5 @@ Wet/damp/dry lake bank bands use a generated low-strength normal detail map. It 
 Lake water specular/environment response is configured with reduced environment intensity and muted specular tint; actual render appearance across backends/lighting remains unverified.
 
 Interior shell adds flush floor tile joints and restrained plaster repair/material patches. This is procedural dressing and remains visually/collision unverified in browser.
+
+Downspout bases have drain elbow and splash pad detail. Procedural addition; actual ground contact, shell overlap, and close-range appearance remain unverified.
