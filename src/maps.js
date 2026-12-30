@@ -915,6 +915,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       { distance: 240, representation: 'mid-instanced-boulder', densityScale: 0.68, scale: 0.82 },
       { distance: 480, representation: 'far-rock-silhouette', densityScale: 0.32, scale: 0.64 }
     ];
+    const rockLodCounts = rockLodBands.map(() => [0, 0, 0]);
     const rockLodGroups = rockLodBands.map((band) => rockGeometries.map((geometry, type) => {
       const mesh = new THREE.InstancedMesh(geometry, rockMaterials[type], Math.ceil(520 * band.densityScale));
       mesh.userData.geometryQuality = 'procedural-mid-distance-fractured-form';
@@ -976,8 +977,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       for (const [lodIndex, lodBand] of rockLodBands.entries()) {
         if (rockRandom() > lodBand.densityScale) continue;
         const target = rockLodGroups[lodIndex][type];
-        const writeIndex = target.userData.writeCount || 0;
-        target.userData.writeCount = writeIndex + 1;
+        const writeIndex = rockLodCounts[lodIndex][type]++;
         rockDummy.position.set(x, y + size * 0.24 * lodBand.scale, z);
         rockDummy.scale.set(size * lodBand.scale, size * (0.36 + rockRandom() * 0.3) * lodBand.scale, size * (0.62 + rockRandom() * 0.42) * lodBand.scale);
         rockDummy.updateMatrix(); target.setMatrixAt(writeIndex, rockDummy.matrix);
@@ -996,7 +996,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       rockPlaced++;
     }
     rockLodGroups.forEach((set, lodIndex) => set.forEach((mesh, type) => {
-      mesh.count = mesh.userData.writeCount || 0;
+      mesh.count = rockLodCounts[lodIndex][type];
       mesh.castShadow = quality !== 'medium' && lodIndex === 0;
       mesh.receiveShadow = lodIndex === 0;
       mesh.instanceMatrix.needsUpdate = true;
