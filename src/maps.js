@@ -737,7 +737,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     // terrain. Instancing avoids hundreds of individual draw calls; collider
     // bounds stay independent from the render mesh and remain conservative.
     const rockMaterials = [0x77766c, 0x8b8172, 0x686b66].map((color) =>
-      new THREE.MeshStandardMaterial({ color, roughness: 0.94, metalness: 0.015, vertexColors: true })
+      new THREE.MeshStandardMaterial({ color, roughness: 0.94, metalness: 0.015, vertexColors: true, flatShading: true })
     );
     const rockNormalCanvas = document.createElement('canvas');
     rockNormalCanvas.width = 64; rockNormalCanvas.height = 64;
