@@ -371,3 +371,7 @@ else fail('Rock normal detail layer is missing.');
 if (brMapSource.includes('shorePebbleGeometry') && brMapSource.includes('shorePebbleColors')
   && brMapSource.includes('shorePebbleGeometry.setAttribute(\'color\'')) pass('Shoreline pebble geometry has per-face/vertex tonal variation for gravel breakup.');
 else fail('Shoreline pebble vertex color variation is missing.');
+
+if (brMapSource.includes('shrubNormalCanvas') && brMapSource.includes('shrubMat.normalMap = shrubNormal')
+  && brMapSource.includes('shrubMat.normalScale.set(0.1, 0.1)')) pass('Procedural shrub material has low-strength generated normal surface detail.');
+else fail('Shrub normal detail layer is missing.');
