@@ -67,3 +67,5 @@ Lake banks include sparse low-poly pebble/gravel instancing near the shore band.
 Lake water now uses a subdivided radial mesh with shallow-to-deep color gradient and low-strength static ripple normal. It remains circular and does not provide true depth-aware shoreline geometry, irregular water outlines, animated waves, or refraction; visual quality unverified.
 
 Battle Royale tree, ground-cover, and rock scatter use deterministic map-key seeded random streams for repeatable captures. Other procedural building/world placement is not fully seeded yet; no screenshot baseline has been captured.
+
+Road asphalt, compacted base, and shoulder colors vary by city. They remain procedural planar ribbons and require in-game material/terrain contact review.
