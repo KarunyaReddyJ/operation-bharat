@@ -1559,12 +1559,16 @@ async function buildPlannedBattleRoyale(mapKey, scene, assets, quality, cfg) {
   // active camera. The origin-centered distance is a broad forest scale
   // approximation; a per-cell LOD grid is still a higher fidelity follow-up.
   mapGroup.userData.updateFoliageLOD = (camera) => {
-    if (!camera || !mapGroup.userData.foliageLodGroups || !mapGroup.userData.foliageLodBands) return;
+    if (!camera) return;
     const distance = camera.position.distanceTo(mapGroup.userData.foliageLODOrigin || new THREE.Vector3(0, 0, 0));
-    const bands = mapGroup.userData.foliageLodBands;
-    const active = distance < bands[0].distance ? 0 : distance < bands[1].distance ? 1 : 2;
-    mapGroup.userData.foliageLodGroups.forEach((set, index) => set.forEach((mesh) => { mesh.visible = index === active; }));
-    mapGroup.userData.activeFoliageLOD = bands[active].representation;
+    const updateGroups = (groups, bands, key) => {
+      if (!groups || !bands) return;
+      const active = distance < bands[0].distance ? 0 : distance < bands[1].distance ? 1 : 2;
+      groups.forEach((set, index) => set.forEach((mesh) => { mesh.visible = index === active; }));
+      mapGroup.userData[key] = bands[active].representation;
+    };
+    updateGroups(mapGroup.userData.foliageLodGroups, mapGroup.userData.foliageLodBands, 'activeFoliageLOD');
+    updateGroups(mapGroup.userData.rockLodGroups, mapGroup.userData.rockLodBands, 'activeRockLOD');
   };
   const solids = [], doors = [], pickups = [], vehicles = [];
   const [minX, maxX, minZ, maxZ] = [WORLD_BOUNDS.minX, WORLD_BOUNDS.maxX, WORLD_BOUNDS.minZ, WORLD_BOUNDS.maxZ];
