@@ -294,6 +294,10 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const wetSandMat = new THREE.MeshStandardMaterial({ color: cityWaterPalette.wet, roughness: 0.98 });
     const dampBankMat = new THREE.MeshStandardMaterial({ color: cityWaterPalette.damp, roughness: 0.94 });
     const dryShoreMat = new THREE.MeshStandardMaterial({ color: cityWaterPalette.dry, roughness: 0.96 });
+    const shorePebbleMat = new THREE.MeshStandardMaterial({ color: 0x756e5c, roughness: 0.98 });
+    const shorePebbles = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), shorePebbleMat, 1600);
+    const shoreDummy = new THREE.Object3D();
+    let shorePebbleCount = 0;
     for (const lake of LAKES) {
       const bankBands = [
         { inner: 0.90, outer: 1.04, material: wetSandMat, y: lake.level - 0.16 },
@@ -306,7 +310,22 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       }
       const water = new THREE.Mesh(new THREE.CircleGeometry(lake.radius * 0.99, 96), waterMat);
       water.rotation.x = -Math.PI / 2; water.position.set(lake.x, lake.level - 0.025, lake.z); water.receiveShadow = true; mapGroup.add(water);
+      // Pebbles and gravel are concentrated at the wet edge, not scattered
+      // uniformly through the lake or across all terrain regions.
+      for (let i = 0; i < 400; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const radius = lake.radius * (0.98 + Math.random() * 0.17);
+        const px = lake.x + Math.cos(angle) * radius, pz = lake.z + Math.sin(angle) * radius;
+        const py = terrainHeight(px, pz, true, mapKey);
+        shoreDummy.position.set(px, py + 0.06, pz);
+        const pebble = 0.08 + Math.random() * 0.28;
+        shoreDummy.scale.set(pebble * (0.8 + Math.random()), pebble * 0.35, pebble * (0.65 + Math.random()));
+        shoreDummy.rotation.set(Math.random() * 0.2, Math.random() * 6.28, Math.random() * 0.2);
+        shoreDummy.updateMatrix(); shorePebbles.setMatrixAt(shorePebbleCount++, shoreDummy.matrix);
+      }
     }
+    shorePebbles.count = shorePebbleCount; shorePebbles.instanceMatrix.needsUpdate = true;
+    shorePebbles.castShadow = true; shorePebbles.receiveShadow = true; mapGroup.add(shorePebbles);
     // Procedural low-poly forest silhouettes remain a documented limitation.
     // Use asymmetric multi-lobe crowns, varied crown rotations, and separate
     // trunk/branch instances to break the old identical sphere-cluster look.
