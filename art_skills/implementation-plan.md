@@ -266,3 +266,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Procedural rock batches now carry an explicit `UNVERIFIED_PROCEDURAL_ROCK` status and identify themselves as mid-distance forms, not hero assets. This keeps source diagnostics honest while the authored geology pack and close-up capture remain open.
 
 - Procedural canopy batches now identify themselves as low-poly foliage, not hero assets, with `UNVERIFIED_PROCEDURAL_FOLIAGE` quality status. This is an honesty/diagnostic guard, not a claim that the vegetation meets authored realism standards.
+
+- Ground-cover grass batches identify as procedural crossed-blade grass and carry `UNVERIFIED_PROCEDURAL_GROUND_COVER` status. This makes the quality boundary explicit; it does not pass the authored grass/leaf PBR requirement.
