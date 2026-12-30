@@ -81,3 +81,5 @@ Ground cover now uses four crossed low-poly blade planes per geometry clump. It 
 Procedural shrub instances use per-vertex color variation for tonal breakup; they remain low-poly generated geometry without authored branch/leaf texture assets.
 
 Crossed grass blade geometry uses vertex-color height/tonal variation across its material variants. It remains procedural low-poly grass with no leaf/grass texture atlas or authored asset pack.
+
+Grass blades use generated low-strength normal detail and per-vertex tonal variation. No authored grass/leaf atlas, alpha-card asset, or close-range visual acceptance yet.
