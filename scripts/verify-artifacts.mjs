@@ -685,3 +685,8 @@ if (brMapSource.includes('rockLodCounts') && brMapSource.includes('rockLodGroups
   && brMapSource.includes('rockLodBands') && brMapSource.includes('activeRockLOD')
   && brMapSource.includes('updateFoliageLOD')) pass('Rock scatter has independent near/mid/far mesh counts and shares camera LOD controller.');
 else fail('Rock LOD group counters or camera switching is missing.');
+
+const weaponSource = await readFile(path.join(root, 'src', 'weapons.js'), 'utf8');
+if (['curved magazine','shell carrier','bipod legs','compact folded stock','warning band material zones','trigger guard'].every((detail) => weaponSource.includes(detail))
+  && weaponSource.includes('UNVERIFIED_BLOCKOUT')) pass('Six weapon fallback silhouettes have differentiated secondary detail and remain correctly marked blockout.');
+else fail('Weapon silhouette detail coverage or honest blockout status is missing.');
