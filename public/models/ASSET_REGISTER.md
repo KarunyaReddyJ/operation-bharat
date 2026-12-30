@@ -77,3 +77,5 @@ Canopy materials now use a subtle generated normal detail layer to reduce smooth
 Canopy crowns use per-vertex color variation and a low-strength generated normal map. They remain procedural low-poly shapes without leaf alpha cards, species-authored meshes, or wind response.
 
 Ground cover now uses four crossed low-poly blade planes per geometry clump. It is procedural, not authored grass/leaf art, and still needs close-range visual and performance review.
+
+Procedural shrub instances use per-vertex color variation for tonal breakup; they remain low-poly generated geometry without authored branch/leaf texture assets.
