@@ -220,3 +220,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Rock and rocky ground-cover instanced batches now update bounds and enable frustum culling. This should reduce off-camera work; browser view-edge and shadow-culling regression is required before claiming it is artifact-free.
 
 - Dense tree crown/branch shadow casting is disabled on Medium and enabled on High/Ultra with a quality budget annotation, reducing mobile shadow-map/fill work. This is a performance tradeoff; verify lighting consistency and ground contact at each preset before claiming visual acceptance.
+
+- Shrub instances now compute bounds, enable frustum culling, and disable dense cast shadows on Medium quality while retaining them at High/Ultra. This reduces mobile rendering cost; verify edge popping and ground contact/shadow transitions in browser.
