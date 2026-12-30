@@ -218,3 +218,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Tree crown, trunk, and branch batches now update instance matrices/bounding spheres and enable frustum culling, reducing off-camera rendering. Verify culling at view edges and with shadows in the browser to catch popping or oversized batch bounds.
 
 - Rock and rocky ground-cover instanced batches now update bounds and enable frustum culling. This should reduce off-camera work; browser view-edge and shadow-culling regression is required before claiming it is artifact-free.
+
+- Dense tree crown/branch shadow casting is disabled on Medium and enabled on High/Ultra with a quality budget annotation, reducing mobile shadow-map/fill work. This is a performance tradeoff; verify lighting consistency and ground contact at each preset before claiming visual acceptance.
