@@ -178,3 +178,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Lake water material now uses restrained environment/specular intensity and a muted highlight tint to avoid an overly mirror-like blue plastic look under the current scene. This is a parameter calibration hypothesis; only in-engine capture can validate it across HDRI/daylight and WebGPU/WebGL.
 
 - Interior floor slabs now have flush tile-joint strips, and room walls receive restrained plaster repair patches/material breakup. These are generated dressing details; actual close camera appearance, floor contact, and wall collision/visibility remain unverified.
+
+- Exterior downspouts now include a drain elbow and small splash pad at grade. This adds a construction/ground-contact cue, but the procedural geometry still needs close inspection for model bounds, overlap with the imported shell, and whether the pad sits on actual terrain.
