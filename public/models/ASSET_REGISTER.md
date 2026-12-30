@@ -85,3 +85,5 @@ Crossed grass blade geometry uses vertex-color height/tonal variation across its
 Grass blades use generated low-strength normal detail and per-vertex tonal variation. No authored grass/leaf atlas, alpha-card asset, or close-range visual acceptance yet.
 
 Procedural rock instances use generated low-strength normal detail plus geometry displacement and vertex color. No authored fractured-rock texture pack or close-range rock art review.
+
+Shoreline pebble instances use per-vertex tonal variation for gravel breakup. Still procedural low-poly shore dressing; no authored geology pack or close-range visual acceptance.
