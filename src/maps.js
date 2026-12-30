@@ -980,6 +980,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
         const writeIndex = rockLodCounts[lodIndex][type]++;
         rockDummy.position.set(x, y + size * 0.24 * lodBand.scale, z);
         rockDummy.scale.set(size * lodBand.scale, size * (0.36 + rockRandom() * 0.3) * lodBand.scale, size * (0.62 + rockRandom() * 0.42) * lodBand.scale);
+        rockDummy.rotation.set(rockRandom() * 0.24, rockRandom() * Math.PI * 2, rockRandom() * 0.2);
         rockDummy.updateMatrix(); target.setMatrixAt(writeIndex, rockDummy.matrix);
       }
       // Small, sparse tufts collect in cracks and at the foot of outcrops.
