@@ -486,3 +486,7 @@ else fail('Quality-scaled grass blade instance budget is missing.');
 if (brMapSource.includes('shrubBudget = Math.floor(detailCount * 0.28') && brMapSource.includes('new THREE.InstancedMesh(shrubGeometry, shrubMat, shrubBudget)'))
   pass('Shrub instance capacity is explicit and scales with the graphics quality ground-cover budget.');
 else fail('Quality-scaled shrub instance capacity is missing.');
+
+if (brMapSource.includes('branchGeometry') && brMapSource.includes('branchColors')
+  && brMapSource.includes('new THREE.InstancedMesh(branchGeometry, trunkMat, treeCount * 2)')) pass('Tree branch instances use vertex-colored geometry with tonal breakup rather than plain uniform cylinders.');
+else fail('Tree branch vertex color detail is missing.');
