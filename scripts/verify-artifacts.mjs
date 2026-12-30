@@ -245,3 +245,16 @@ const buildingSource = await readFile(path.join(root, 'src', 'buildings.js'), 'u
 if (buildingSource.includes('interiorWall:') && buildingSource.includes('metalHardware:') && buildingSource.includes('Ceiling-mounted light fixtures')
   && buildingSource.includes('conduitX') && buildingSource.includes('mat.ceiling')) pass('Building prefabs include layered interior finishes, ceiling fixtures, service conduit, and door hardware.');
 else fail('Building interior finish/detail layer is incomplete.');
+
+const buildingDetailSource = await readFile(path.join(root, 'src', 'buildings.js'), 'utf8');
+if (buildingDetailSource.includes('Ceiling-mounted light fixtures') && buildingDetailSource.includes('conduitX')
+  && buildingDetailSource.includes('mat.ceiling') && buildingDetailSource.includes('mat.metalHardware')) pass('Building interiors include ceiling, trim, fixture, and service-detail dressing.');
+else fail('Building interior detail dressing is missing.');
+const mainVisualSource = await readFile(path.join(root, 'src', 'main.js'), 'utf8');
+if (mainVisualSource.includes('const hazeStart') && mainVisualSource.includes('const hazeEnd')
+  && mainVisualSource.includes('shadow.camera.updateProjectionMatrix()')) pass('Map-scale atmospheric perspective and shadow frustum are configured.');
+else fail('Map-scale atmosphere or shadow frustum configuration is missing.');
+const htmlSource = await readFile(path.join(root, 'index.html'), 'utf8');
+if (htmlSource.includes('class="map-cards"') && htmlSource.includes('class="menu-shell"')
+  && ['hyderabad','mumbai','bengaluru','delhi'].every((city) => htmlSource.includes(`data-map="${city}"`))) pass('Lobby has four selectable city identity cards and separated command-console layout.');
+else fail('Lobby map identity cards or redesigned layout are missing.');
