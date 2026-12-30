@@ -61,3 +61,9 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 ## Visual world pass 02 — bank material transition
 
 - Battle Royale lakes now use three separately roughness-calibrated annular bank bands (dark wet margin, damp earth, dry mineral shore) and a lower, less mirror-like water surface. This is an authored visual transition approximation around the existing gameplay lake circles; it does not add real shoreline geometry, depth-dependent shader blending, OSM riverbank materials, or photoreal water. Runtime seam and waterline review remain required.
+
+
+## Visual world pass 03 — canopy silhouette variation
+
+- Replaced the BR tree crown's identical low-segment sphere instances with low-poly icosahedron/dodecahedron crown variants and varied lobe rotations, while keeping trunks and branches instanced. This improves silhouette irregularity and draw-call efficiency but remains procedural low-poly vegetation, not creator-authored tree assets or photoreal leaf cards.
+- The existing map's procedural foliage now has a less uniform silhouette family. No claim is made for close-range leaf geometry, species-authentic branch structure, wind animation, or LOD transitions; those remain open.
