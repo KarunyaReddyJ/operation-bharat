@@ -604,6 +604,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     groundCoverNormal.wrapS = groundCoverNormal.wrapT = THREE.RepeatWrapping;
     grassMats.forEach((material) => { material.normalMap = groundCoverNormal; material.normalScale.set(0.08, 0.08); });
     const detailCount = quality === 'ultra' ? 18000 : quality === 'high' ? 11000 : 6000;
+    const groundDensityScale = quality === 'ultra' ? 1 : quality === 'high' ? 0.78 : 0.55;
     const groundScatterAttempts = detailCount * 2;
     let grassBladePlaced = 0;
     const groundCellSize = 24;
@@ -680,7 +681,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
         'cultivated-plain': 0.34, 'river-basin': 0.62, 'lake-margin': 0.74,
         'urban': 0.08, 'old-city': 0.06, 'industrial': 0.05
       })[region] ?? 0.28;
-      if (groundRandom() > detailDensity || waterAt(x, z, mapKey)) continue;
+      if (groundRandom() > detailDensity * groundDensityScale || waterAt(x, z, mapKey)) continue;
       groundCells.add(cellKey);
       const y = terrainHeight(x, z, true, mapKey);
       const scale = (region === 'granite-ridge' ? 0.22 : 0.35) + groundRandom() * 0.6;
