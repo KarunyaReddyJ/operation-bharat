@@ -301,3 +301,8 @@ if (brMapSource.includes('const grassCounts = [0, 0, 0]') && brMapSource.include
   && brMapSource.includes('for (let blade = 0; blade < 3; blade++)')
   && brMapSource.includes('grass[grassType].setMatrixAt(grassIndex, dummy.matrix)')) pass('Ground cover uses compacted instanced crossed-blade clusters, with placement counts matching actual accepted scatter.');
 else fail('Instanced crossed-blade grass placement/counts are incomplete.');
+
+if (brMapSource.includes('roadBaseMat') && brMapSource.includes('shoulderMat')
+  && brMapSource.includes('new THREE.PlaneGeometry(w + 3.2, d + 3.2)')
+  && brMapSource.includes('new THREE.PlaneGeometry(w + 1.0, d + 1.0)')) pass('Battle Royale road ribbons have layered gravel shoulder, compacted base, and paved center material bands.');
+else fail('Layered road shoulder and pavement material geometry is missing.');
