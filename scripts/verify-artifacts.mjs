@@ -276,3 +276,7 @@ const gameplayTestSource = await readFile(path.join(root, 'tests', 'e2e', 'gamep
 if (gameplayTestSource.includes('weaponSocketQuality') && gameplayTestSource.includes('offhandGripVerified')
   && gameplayTestSource.includes('UNVERIFIED_LOW_BASELINE_HAND_ALIGNMENT')) pass('E2E contract asserts unverified character weapon hand/offhand alignment rather than assuming socket parent equals grip correctness.');
 else fail('E2E character weapon grip quality contract is missing.');
+
+if (brMapSource.includes("const species = region === 'lake-margin'") && brMapSource.includes("species === 'palm'")
+  && brMapSource.includes("species === 'dry-canopy'")) pass('Battle Royale vegetation varies procedural canopy silhouette by wet/dry/urban ecological region.');
+else fail('Ecological tree silhouette variation is missing.');
