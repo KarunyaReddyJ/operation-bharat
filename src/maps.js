@@ -910,13 +910,20 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
       rockMaterials[type].vertexColors = true;
     });
-    const rockInstances = rockGeometries.map((geometry, type) => {
-      const mesh = new THREE.InstancedMesh(geometry, rockMaterials[type], 520);
+    const rockLodBands = [
+      { distance: 90, representation: 'near-fractured-boulder', densityScale: 1, scale: 1 },
+      { distance: 240, representation: 'mid-instanced-boulder', densityScale: 0.68, scale: 0.82 },
+      { distance: 480, representation: 'far-rock-silhouette', densityScale: 0.32, scale: 0.64 }
+    ];
+    const rockLodGroups = rockLodBands.map((band) => rockGeometries.map((geometry, type) => {
+      const mesh = new THREE.InstancedMesh(geometry, rockMaterials[type], Math.ceil(520 * band.densityScale));
       mesh.userData.geometryQuality = 'procedural-mid-distance-fractured-form';
       mesh.userData.nearHeroAsset = false;
       mesh.userData.visualStatus = 'UNVERIFIED_PROCEDURAL_ROCK';
+      mesh.userData.lodBand = band.representation;
+      mesh.userData.lodDistance = band.distance;
       return mesh;
-    });
+    }));
     const rockLodDistance = quality === 'ultra' ? 380 : quality === 'high' ? 300 : 220;
     const rockNearMidFar = { near: 'fractured-boulder', mid: 'instanced-low-poly', far: 'terrain-silhouette' };
     const rockWind = { phase: rockWindPhase, amplitude: 0.018, intendedEffect: 'attached-vegetation-only' };
