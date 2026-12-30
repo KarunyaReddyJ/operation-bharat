@@ -9,7 +9,7 @@
     "resourceType": "raw",
     "deliveryPattern": "https://res.cloudinary.com/dn9zudir8/raw/upload/v{version}/operation-bharat/{relativePath}"
   },
-  "cloudinaryListedCount": 27,
+  "cloudinaryListedCount": 28,
   "missingCloudinaryImportCount": 11,
   "cloudinaryAssets": [
     {
@@ -21,9 +21,10 @@
       "format": "glb",
       "bytes": 2362012,
       "version": 1798636979,
-      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/v1798636979/operation-bharat/buildings/mint-cc0/indian-apartment-building.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/buildings/mint-cc0/indian-apartment-building.glb",
       "listedInCloudinary": true,
-      "deliveryHttpVerified": false
+      "deliveryHttpVerified": true,
+      "httpVerification": "HEAD 200; Content-Type model/gltf-binary; response Content-Length matched Cloudinary bytes"
     },
     {
       "relativePath": "buildings/mint-cc0/indian-haveli-mansion.glb",
@@ -34,9 +35,10 @@
       "format": "glb",
       "bytes": 2711388,
       "version": 1798636985,
-      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/v1798636985/operation-bharat/buildings/mint-cc0/indian-haveli-mansion.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/buildings/mint-cc0/indian-haveli-mansion.glb",
       "listedInCloudinary": true,
-      "deliveryHttpVerified": false
+      "deliveryHttpVerified": true,
+      "httpVerification": "HEAD 200; Content-Type model/gltf-binary; response Content-Length matched Cloudinary bytes"
     },
     {
       "relativePath": "buildings/mint-cc0/indian-house.glb",
@@ -47,9 +49,10 @@
       "format": "glb",
       "bytes": 2328884,
       "version": 1798637731,
-      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/v1798637731/operation-bharat/buildings/mint-cc0/indian-house.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/buildings/mint-cc0/indian-house.glb",
       "listedInCloudinary": true,
-      "deliveryHttpVerified": false
+      "deliveryHttpVerified": true,
+      "httpVerification": "HEAD 200; Content-Type model/gltf-binary; response Content-Length matched Cloudinary bytes"
     },
     {
       "relativePath": "buildings/mint-cc0/indian-kirana-grocery-shop.glb",
@@ -60,9 +63,10 @@
       "format": "glb",
       "bytes": 1810556,
       "version": 1798636991,
-      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/v1798636991/operation-bharat/buildings/mint-cc0/indian-kirana-grocery-shop.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/buildings/mint-cc0/indian-kirana-grocery-shop.glb",
       "listedInCloudinary": true,
-      "deliveryHttpVerified": false
+      "deliveryHttpVerified": true,
+      "httpVerification": "HEAD 200; Content-Type model/gltf-binary; response Content-Length matched Cloudinary bytes"
     },
     {
       "relativePath": "buildings/mint-cc0/indian-market-shop-row.glb",
@@ -73,9 +77,10 @@
       "format": "glb",
       "bytes": 2324620,
       "version": 1798636997,
-      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/v1798636997/operation-bharat/buildings/mint-cc0/indian-market-shop-row.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/buildings/mint-cc0/indian-market-shop-row.glb",
       "listedInCloudinary": true,
-      "deliveryHttpVerified": false
+      "deliveryHttpVerified": true,
+      "httpVerification": "HEAD 200; Content-Type model/gltf-binary; response Content-Length matched Cloudinary bytes"
     },
     {
       "relativePath": "buildings/mint-cc0/indian-railway-station.glb",
@@ -86,9 +91,10 @@
       "format": "glb",
       "bytes": 2566020,
       "version": 1798637004,
-      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/v1798637004/operation-bharat/buildings/mint-cc0/indian-railway-station.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/buildings/mint-cc0/indian-railway-station.glb",
       "listedInCloudinary": true,
-      "deliveryHttpVerified": false
+      "deliveryHttpVerified": true,
+      "httpVerification": "HEAD 200; Content-Type model/gltf-binary; response Content-Length matched Cloudinary bytes"
     },
     {
       "relativePath": "buildings/mint-cc0/indian-village-house.glb",
@@ -99,9 +105,10 @@
       "format": "glb",
       "bytes": 2912468,
       "version": 1798637009,
-      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/v1798637009/operation-bharat/buildings/mint-cc0/indian-village-house.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/buildings/mint-cc0/indian-village-house.glb",
       "listedInCloudinary": true,
-      "deliveryHttpVerified": false
+      "deliveryHttpVerified": true,
+      "httpVerification": "HEAD 200; Content-Type model/gltf-binary; response Content-Length matched Cloudinary bytes"
     },
     {
       "relativePath": "characters/quaternius/Adventurer.glb",
@@ -112,9 +119,10 @@
       "format": "glb",
       "bytes": 1272560,
       "version": 1798637026,
-      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/v1798637026/operation-bharat/characters/quaternius/Adventurer.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/characters/quaternius/Adventurer.glb",
       "listedInCloudinary": true,
-      "deliveryHttpVerified": false
+      "deliveryHttpVerified": true,
+      "httpVerification": "HEAD 200; Content-Type model/gltf-binary; response Content-Length matched Cloudinary bytes"
     },
     {
       "relativePath": "characters/quaternius/Casual.glb",
@@ -125,9 +133,10 @@
       "format": "glb",
       "bytes": 785308,
       "version": 1798637031,
-      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/v1798637031/operation-bharat/characters/quaternius/Casual.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/characters/quaternius/Casual.glb",
       "listedInCloudinary": true,
-      "deliveryHttpVerified": false
+      "deliveryHttpVerified": true,
+      "httpVerification": "HEAD 200; Content-Type model/gltf-binary; response Content-Length matched Cloudinary bytes"
     },
     {
       "relativePath": "characters/quaternius/Casual2.glb",
@@ -138,9 +147,10 @@
       "format": "glb",
       "bytes": 759456,
       "version": 1798637036,
-      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/v1798637036/operation-bharat/characters/quaternius/Casual2.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/characters/quaternius/Casual2.glb",
       "listedInCloudinary": true,
-      "deliveryHttpVerified": false
+      "deliveryHttpVerified": true,
+      "httpVerification": "HEAD 200; Content-Type model/gltf-binary; response Content-Length matched Cloudinary bytes"
     },
     {
       "relativePath": "characters/quaternius/Farmer.glb",
@@ -151,9 +161,10 @@
       "format": "glb",
       "bytes": 699104,
       "version": 1798637041,
-      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/v1798637041/operation-bharat/characters/quaternius/Farmer.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/characters/quaternius/Farmer.glb",
       "listedInCloudinary": true,
-      "deliveryHttpVerified": false
+      "deliveryHttpVerified": true,
+      "httpVerification": "HEAD 200; Content-Type model/gltf-binary; response Content-Length matched Cloudinary bytes"
     },
     {
       "relativePath": "characters/quaternius/Punk.glb",
@@ -164,9 +175,10 @@
       "format": "glb",
       "bytes": 702512,
       "version": 1798637048,
-      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/v1798637048/operation-bharat/characters/quaternius/Punk.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/characters/quaternius/Punk.glb",
       "listedInCloudinary": true,
-      "deliveryHttpVerified": false
+      "deliveryHttpVerified": true,
+      "httpVerification": "HEAD 200; Content-Type model/gltf-binary; response Content-Length matched Cloudinary bytes"
     },
     {
       "relativePath": "characters/quaternius/Swat.glb",
@@ -177,9 +189,10 @@
       "format": "glb",
       "bytes": 889396,
       "version": 1798637052,
-      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/v1798637052/operation-bharat/characters/quaternius/Swat.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/characters/quaternius/Swat.glb",
       "listedInCloudinary": true,
-      "deliveryHttpVerified": false
+      "deliveryHttpVerified": true,
+      "httpVerification": "HEAD 200; Content-Type model/gltf-binary; response Content-Length matched Cloudinary bytes"
     },
     {
       "relativePath": "characters/quaternius/Worker.glb",
@@ -190,9 +203,10 @@
       "format": "glb",
       "bytes": 673480,
       "version": 1798637057,
-      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/v1798637057/operation-bharat/characters/quaternius/Worker.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/characters/quaternius/Worker.glb",
       "listedInCloudinary": true,
-      "deliveryHttpVerified": false
+      "deliveryHttpVerified": true,
+      "httpVerification": "HEAD 200; Content-Type model/gltf-binary; response Content-Length matched Cloudinary bytes"
     },
     {
       "relativePath": "characters/rocketbox/Military_Female_01.low.glb",
@@ -203,9 +217,10 @@
       "format": "glb",
       "bytes": 824160,
       "version": 1798637061,
-      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/v1798637061/operation-bharat/characters/rocketbox/Military_Female_01.low.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/characters/rocketbox/Military_Female_01.low.glb",
       "listedInCloudinary": true,
-      "deliveryHttpVerified": false
+      "deliveryHttpVerified": true,
+      "httpVerification": "HEAD 200; Content-Type model/gltf-binary; response Content-Length matched Cloudinary bytes"
     },
     {
       "relativePath": "characters/rocketbox/Military_Male_01.low.glb",
@@ -216,9 +231,10 @@
       "format": "glb",
       "bytes": 942592,
       "version": 1798637069,
-      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/v1798637069/operation-bharat/characters/rocketbox/Military_Male_01.low.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/characters/rocketbox/Military_Male_01.low.glb",
       "listedInCloudinary": true,
-      "deliveryHttpVerified": false
+      "deliveryHttpVerified": true,
+      "httpVerification": "HEAD 200; Content-Type model/gltf-binary; response Content-Length matched Cloudinary bytes"
     },
     {
       "relativePath": "characters/rocketbox/ual/Animation Library[Standard]/Godot/AnimationLibrary_Godot_Standard.glb",
@@ -229,9 +245,10 @@
       "format": "glb",
       "bytes": 6671104,
       "version": 1798637074,
-      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/v1798637074/operation-bharat/characters/rocketbox/ual/Animation%20Library%5BStandard%5D/Godot/AnimationLibrary_Godot_Standard.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/characters/rocketbox/ual/Animation%20Library%5BStandard%5D/Godot/AnimationLibrary_Godot_Standard.glb",
       "listedInCloudinary": true,
-      "deliveryHttpVerified": false
+      "deliveryHttpVerified": true,
+      "httpVerification": "HEAD 200; Content-Type model/gltf-binary; response Content-Length matched Cloudinary bytes"
     },
     {
       "relativePath": "models/buildings/indian-house.glb",
@@ -242,9 +259,10 @@
       "format": "glb",
       "bytes": 2328884,
       "version": 1798636962,
-      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/v1798636962/operation-bharat/models/buildings/indian-house.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/models/buildings/indian-house.glb",
       "listedInCloudinary": true,
-      "deliveryHttpVerified": false
+      "deliveryHttpVerified": true,
+      "httpVerification": "HEAD 200; Content-Type model/gltf-binary; response Content-Length matched Cloudinary bytes"
     },
     {
       "relativePath": "rifles/assault-rifle.glb",
@@ -255,9 +273,10 @@
       "format": "glb",
       "bytes": 3329356,
       "version": 1798637235,
-      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/v1798637235/operation-bharat/rifles/assault-rifle.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/rifles/assault-rifle.glb",
       "listedInCloudinary": true,
-      "deliveryHttpVerified": false
+      "deliveryHttpVerified": true,
+      "httpVerification": "HEAD 200; Content-Type model/gltf-binary; response Content-Length matched Cloudinary bytes"
     },
     {
       "relativePath": "rifles/pump-shotgun.glb",
@@ -268,9 +287,10 @@
       "format": "glb",
       "bytes": 4287932,
       "version": 1798637240,
-      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/v1798637240/operation-bharat/rifles/pump-shotgun.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/rifles/pump-shotgun.glb",
       "listedInCloudinary": true,
-      "deliveryHttpVerified": false
+      "deliveryHttpVerified": true,
+      "httpVerification": "HEAD 200; Content-Type model/gltf-binary; response Content-Length matched Cloudinary bytes"
     },
     {
       "relativePath": "rifles/service-pistol.glb",
@@ -281,9 +301,10 @@
       "format": "glb",
       "bytes": 1270532,
       "version": 1798637245,
-      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/v1798637245/operation-bharat/rifles/service-pistol.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/rifles/service-pistol.glb",
       "listedInCloudinary": true,
-      "deliveryHttpVerified": false
+      "deliveryHttpVerified": true,
+      "httpVerification": "HEAD 200; Content-Type model/gltf-binary; response Content-Length matched Cloudinary bytes"
     },
     {
       "relativePath": "rifles/shoulder-rocket-launcher.glb",
@@ -294,9 +315,10 @@
       "format": "glb",
       "bytes": 1269792,
       "version": 1798637251,
-      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/v1798637251/operation-bharat/rifles/shoulder-rocket-launcher.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/rifles/shoulder-rocket-launcher.glb",
       "listedInCloudinary": true,
-      "deliveryHttpVerified": false
+      "deliveryHttpVerified": true,
+      "httpVerification": "HEAD 200; Content-Type model/gltf-binary; response Content-Length matched Cloudinary bytes"
     },
     {
       "relativePath": "rifles/suppressed-smg.glb",
@@ -307,9 +329,10 @@
       "format": "glb",
       "bytes": 1057236,
       "version": 1798637257,
-      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/v1798637257/operation-bharat/rifles/suppressed-smg.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/rifles/suppressed-smg.glb",
       "listedInCloudinary": true,
-      "deliveryHttpVerified": false
+      "deliveryHttpVerified": true,
+      "httpVerification": "HEAD 200; Content-Type model/gltf-binary; response Content-Length matched Cloudinary bytes"
     },
     {
       "relativePath": "vehicles/cargo-transport-plane.glb",
@@ -320,9 +343,10 @@
       "format": "glb",
       "bytes": 1769184,
       "version": 1798637263,
-      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/v1798637263/operation-bharat/vehicles/cargo-transport-plane.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/vehicles/cargo-transport-plane.glb",
       "listedInCloudinary": true,
-      "deliveryHttpVerified": false
+      "deliveryHttpVerified": true,
+      "httpVerification": "HEAD 200; Content-Type model/gltf-binary; response Content-Length matched Cloudinary bytes"
     },
     {
       "relativePath": "vehicles/military-utility-4x4.glb",
@@ -333,9 +357,10 @@
       "format": "glb",
       "bytes": 2275384,
       "version": 1798637268,
-      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/v1798637268/operation-bharat/vehicles/military-utility-4x4.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/vehicles/military-utility-4x4.glb",
       "listedInCloudinary": true,
-      "deliveryHttpVerified": false
+      "deliveryHttpVerified": true,
+      "httpVerification": "HEAD 200; Content-Type model/gltf-binary; response Content-Length matched Cloudinary bytes"
     },
     {
       "relativePath": "vehicles/planetary-rover-lod0.glb",
@@ -346,9 +371,10 @@
       "format": "glb",
       "bytes": 2332080,
       "version": 1798637286,
-      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/v1798637286/operation-bharat/vehicles/planetary-rover-lod0.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/vehicles/planetary-rover-lod0.glb",
       "listedInCloudinary": true,
-      "deliveryHttpVerified": false
+      "deliveryHttpVerified": true,
+      "httpVerification": "HEAD 200; Content-Type model/gltf-binary; response Content-Length matched Cloudinary bytes"
     },
     {
       "relativePath": "vehicles/planetary-rover-lod1.glb",
@@ -359,9 +385,10 @@
       "format": "glb",
       "bytes": 1385096,
       "version": 1798637290,
-      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/v1798637290/operation-bharat/vehicles/planetary-rover-lod1.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/vehicles/planetary-rover-lod1.glb",
       "listedInCloudinary": true,
-      "deliveryHttpVerified": false
+      "deliveryHttpVerified": true,
+      "httpVerification": "HEAD 200; Content-Type model/gltf-binary; response Content-Length matched Cloudinary bytes"
     },
     {
       "relativePath": "vehicles/planetary-rover-lod2.glb",
@@ -372,9 +399,10 @@
       "format": "glb",
       "bytes": 308852,
       "version": 1798637295,
-      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/v1798637295/operation-bharat/vehicles/planetary-rover-lod2.glb",
+      "deliveryUrl": "https://res.cloudinary.com/dn9zudir8/raw/upload/operation-bharat/vehicles/planetary-rover-lod2.glb",
       "listedInCloudinary": true,
-      "deliveryHttpVerified": false
+      "deliveryHttpVerified": true,
+      "httpVerification": "HEAD 200; Content-Type model/gltf-binary; response Content-Length matched Cloudinary bytes"
     }
   ],
   "pendingAssets": [
@@ -501,8 +529,8 @@
     }
   ],
   "notes": [
-    "The 27 exact Cloudinary asset records above came from Cloudinary list_files results, with public_id/version/bytes/secure_url values copied from provider output. The URLs have not yet been independently HTTP fetched; deliveryHttpVerified=false deliberately avoids claiming reachability.",
-    "11 remaining files are present in the sandbox worktree art/asset-workbench-cc0-imports/public/models but still need binary upload to GitHub/Cloudinary. No raw GitHub URL is claimed for them yet.",
-    "Cloudinary list has separate legacy/duplicate public IDs, so these records are not yet reconciled to the 38-file source model catalog."
+    "28 Cloudinary asset records listed by Cloudinary and independently HEAD-verified from the sandbox: every delivery URL returned HTTP 200, Content-Type model/gltf-binary, and Content-Length matching the listed byte count.",
+    "11 pending local model files are present in the sandbox worktree art/asset-workbench-cc0-imports/public/models. They are not yet committed to GitHub or imported to Cloudinary; no download URLs are claimed.",
+    "The Cloudinary account cloud name is dn9zudir8; resource type raw; asset public IDs are under operation-bharat/. Some records are legacy/duplicate IDs, so catalog reconciliation is still required."
   ]
 }
