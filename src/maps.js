@@ -474,6 +474,15 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     }
     barkGeometry.setAttribute('color', new THREE.BufferAttribute(barkColors, 3));
     const treeCount = quality === 'ultra' ? 5600 : quality === 'high' ? 3600 : 2200;
+    const forestCellSize = 180;
+    const forestCells = new Map();
+    const forestCellKey = (x, z) => `${Math.floor(x / forestCellSize)}:${Math.floor(z / forestCellSize)}`;
+    const reserveForestCell = (x, z, radius = 1) => {
+      const key = forestCellKey(x, z);
+      if (forestCells.has(key)) return false;
+      forestCells.set(key, radius);
+      return true;
+    };
     const foliageLodDistance = quality === 'ultra' ? 480 : quality === 'high' ? 360 : 240;
     // Deterministic world scatter makes map reviews and screenshot comparisons
     // repeatable; city/map key seeds placement rather than using forestRandom().
@@ -494,7 +503,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     let treeIndex = 0;
     for (let i = 0; i < treeCount; i++) {
       const x = (forestRandom() - 0.5) * 7900, z = (forestRandom() - 0.5) * 7900;
-      if (Math.hypot(x, z) < 180) continue;
+      if (Math.hypot(x, z) < 180 || !reserveForestCell(x, z, 1)) continue;
       const region = terrainRegionAt(x, z, mapKey);
       const density = ({
         'granite-ridge': 0.12, 'rocky-plateau': 0.22, 'scrub-thicket': 0.68,
