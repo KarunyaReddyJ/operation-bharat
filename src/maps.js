@@ -638,17 +638,28 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       }
       treeIndex++;
     }
-    trees.forEach((mesh, index) => {
-      mesh.count = counts[index]; mesh.instanceMatrix.needsUpdate = true; mesh.castShadow = true; mesh.receiveShadow = true;
-      mesh.computeBoundingSphere(); mesh.frustumCulled = true;
-      mesh.userData.shadowBudget = treeShadowBudget;
-      if (quality === 'medium') mesh.castShadow = false;
-      mesh.userData.lodDistance = foliageLodDistance;
-      mesh.userData.lodRepresentations = canopyNearMidFar;
-      mesh.userData.lodDistances = foliageLodBands.map((band) => band.distance);
-      mesh.userData.lodBands = foliageLodBands;
-      mapGroup.add(mesh);
+    foliageLodGroups.forEach((set, lodIndex) => {
+      set.forEach((mesh, familyIndex) => {
+        mesh.count = mesh.userData.writeCount || 0;
+        mesh.instanceMatrix.needsUpdate = true;
+        mesh.castShadow = quality !== 'medium' && lodIndex === 0;
+        mesh.receiveShadow = lodIndex === 0;
+        mesh.computeBoundingSphere(); mesh.frustumCulled = true;
+        mesh.userData.shadowBudget = treeShadowBudget;
+        mesh.userData.lodRepresentations = canopyNearMidFar;
+        mesh.userData.lodDistances = foliageLodBands.map((band) => band.distance);
+        mesh.userData.lodBands = foliageLodBands;
+        mesh.userData.lodIndex = lodIndex;
+        mesh.userData.lodDistance = foliageLodBands[lodIndex].distance;
+        mapGroup.add(mesh);
+      });
     });
+    // Camera distance is updated by the map's existing render/update path.
+    // Start with near group enabled and mid/far disabled until the first update.
+    midTrees.forEach((mesh) => { mesh.visible = false; });
+    farTrees.forEach((mesh) => { mesh.visible = false; });
+    mapGroup.userData.foliageLodGroups = foliageLodGroups;
+    mapGroup.userData.foliageLodBands = foliageLodBands;
     trunks.count = treeIndex; branches.count = treeIndex * 2;
     trunks.instanceMatrix.needsUpdate = true; branches.instanceMatrix.needsUpdate = true;
     trunks.computeBoundingSphere(); branches.computeBoundingSphere();
