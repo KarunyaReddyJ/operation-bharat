@@ -91,3 +91,5 @@ Shoreline pebble instances use per-vertex tonal variation for gravel breakup. St
 Procedural shrubs use a low-strength generated normal detail and per-vertex color variation. They remain low-poly geometry without authored leaf/branch textures or model pack.
 
 Procedural tree trunks use vertex-color bark variation on shared instanced geometry. No authored bark texture, knots, roots, or species-specific trunk asset yet.
+
+Procedural rock instances use generated roughness breakup plus normal and vertex-color layers. This is not an authored geology texture or final close-range rock art; visual result unverified.
