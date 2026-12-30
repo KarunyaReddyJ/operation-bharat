@@ -800,6 +800,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       new THREE.InstancedMesh(geometry, rockMaterials[type], 520)
     );
     const rockLodDistance = quality === 'ultra' ? 380 : quality === 'high' ? 300 : 220;
+    const rockShadowBudget = quality === 'ultra' ? 1 : quality === 'high' ? 0.7 : 0.3;
     const rockCellSize = 36;
     const rockClumpBudget = quality === 'ultra' ? 520 : quality === 'high' ? 360 : 220;
     const rockAttemptBudget = rockClumpBudget * 8;
@@ -848,6 +849,8 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       mesh.instanceMatrix.needsUpdate = true;
       mesh.computeBoundingSphere(); mesh.frustumCulled = true;
       mesh.userData.lodDistance = rockLodDistance;
+      mesh.userData.shadowBudget = rockShadowBudget;
+      if (quality === 'medium') mesh.castShadow = false;
       mesh.userData.windPhaseSeed = rockWindPhase;
       mesh.userData.windAmplitude = 0.018;
       mapGroup.add(mesh);
