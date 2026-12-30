@@ -536,12 +536,18 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     // repeatable; city/map key seeds placement rather than using canopySeedRandom().
     let forestSeed = (mapKey.length * 0x9e3779b1 + 0x51f15e) >>> 0;
     const forestRandom = () => ((forestSeed = (1664525 * forestSeed + 1013904223) >>> 0) / 4294967296);
-    const trees = [
-      new THREE.InstancedMesh(leafColorGeometry(new THREE.IcosahedronGeometry(1, 1), 0), leafMats[0], treeCount),
-      new THREE.InstancedMesh(leafColorGeometry(new THREE.DodecahedronGeometry(1, 1), 1), leafMats[1], treeCount),
-      new THREE.InstancedMesh(leafColorGeometry(new THREE.IcosahedronGeometry(1, 1), 2), leafMats[2], treeCount * 2),
-      new THREE.InstancedMesh(leafColorGeometry(new THREE.DodecahedronGeometry(1, 1), 3), leafMats[3], treeCount * 2)
+    const makeCanopySet = (countScale, crownScale, suffix) => [
+      new THREE.InstancedMesh(leafColorGeometry(new THREE.IcosahedronGeometry(1, 1), 0), leafMats[0], Math.ceil(treeCount * countScale)),
+      new THREE.InstancedMesh(leafColorGeometry(new THREE.DodecahedronGeometry(1, 1), 1), leafMats[1], Math.ceil(treeCount * countScale)),
+      new THREE.InstancedMesh(leafColorGeometry(new THREE.IcosahedronGeometry(1, 1), 2), leafMats[2], Math.ceil(treeCount * countScale) * 2),
+      new THREE.InstancedMesh(leafColorGeometry(new THREE.DodecahedronGeometry(1, 1), 3), leafMats[3], Math.ceil(treeCount * countScale) * 2)
     ];
+    const nearTrees = makeCanopySet(1, 1, 'near');
+    const midTrees = makeCanopySet(0.62, 0.86, 'mid');
+    const farTrees = makeCanopySet(0.28, 0.68, 'far');
+    // A shared near/mid/far instance layout is authored below. Distances are
+    // recorded per group for a later camera-aware visibility pass; this avoids
+    // claiming that metadata alone performs LOD switching.
     trees.forEach((mesh) => {
       mesh.userData.geometryQuality = 'procedural-low-poly-canopy';
       mesh.userData.nearHeroAsset = false;
