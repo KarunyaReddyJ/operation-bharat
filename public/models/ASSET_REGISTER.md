@@ -22,3 +22,8 @@ Battle Royale lakes currently use three procedural material rings for wet, damp,
 ## Visual-pass-03 canopy note
 
 Battle Royale tree crowns use instanced low-poly icosahedron/dodecahedron lobes with variation and procedural trunks/branches. This is a silhouette improvement only; foliage remains procedural and low-detail, with no authored tree models, leaf-card PBR atlas, wind response, or visual LOD acceptance yet.
+
+
+## Visual-pass-04 rock note
+
+Battle Royale boulder instances now use seeded displaced subdivided icosahedron geometry for irregular silhouettes. This is procedural mid-distance detail; no hand-authored fractured-rock asset pack, close-range geology, erosion/strata shader, or visual acceptance capture is provided yet.
