@@ -100,3 +100,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 ## Weapon skin production tracking
 
 - `src/weapons.js` now exports `WEAPON_SKIN_STATUS` inventory for Indian service, arid, urban night, and ceremonial material-zone targets. Every target is explicitly `UNVERIFIED_MATERIAL_BLOCKOUT`; this does not imply the current GLB meshes already support four complete skins. Actual weapon compliance still needs a distinct authored material set per gun, fixed verified muzzle/sight/hand sockets, close/gameplay views, and a skin selector that applies those materials.
+
+- E2E snapshots now expose actor art quality, weapon socket quality, and offhand-grip verification. The test asserts the current low-baseline character and hand alignment remain unverified, preventing a skeleton parent relationship from being treated as final animation/grip acceptance.
