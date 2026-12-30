@@ -26,6 +26,10 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Added Playwright mode/relaunch and all-city placed-door/loot checks plus a GitHub Actions workflow for push, pull request, manual, and nightly runs.
 - Added asset register and source/license records, including the OSM attribution shown in the game menu.
 - Fixed model fitting for authored weapons and added resilient procedural fallback behavior when an asset fails to load.
+- Added runtime weapon diagnostics distinguishing authored-model loading, authored model loaded, and visible procedural blockout; authored model stats (mesh/material/triangle counts) are exposed for QA. Asset load failures now warn explicitly.
+- Added actor diagnostics labeling the bundled Rocketbox low GLB as an unverified low-baseline character and the code-built operator as an unverified blockout; asset failure no longer silently presents it as final art.
+- Extended the E2E test snapshot to expose weapon asset diagnostics and assert the character's low-baseline status is not reported as visually verified.
+- Extended artifact verification to enforce unique weapon ids and distinct authored asset paths, and check source/license entries for the locally bundled weapons and sniper credits.
 
 ## Remaining review items
 
