@@ -412,3 +412,7 @@ if (brMapSource.includes('canopyWindPhase') && brMapSource.includes('windPhaseSe
   && brMapSource.includes('windAmplitude = region === \'lake-margin\''))
   pass('Canopy instances expose deterministic wind phase and biome-specific wind amplitude metadata (shader animation not yet applied).');
 else fail('Canopy wind phase/amplitude metadata is missing.');
+
+if (brMapSource.includes('leafRoughnessCanvas') && brMapSource.includes('material.roughnessMap = leafRoughness')
+  && brMapSource.includes('leafRoughnessCtx.fillRect')) pass('Procedural canopy materials include a generated roughness breakup layer alongside vertex colors and normal detail.');
+else fail('Canopy roughness breakup layer is missing.');
