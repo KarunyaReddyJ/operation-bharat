@@ -499,7 +499,18 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const canopyWindSeed = (mapKey.length * 0x27d4eb2d + 0x165667b1) >>> 0;
     const canopyWindPhase = (canopyWindSeed % 6283) / 1000;
     const trunks = new THREE.InstancedMesh(barkGeometry, trunkMat, treeCount);
-    const branches = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.12, 0.24, 3.6, 7), trunkMat, treeCount * 2);
+    const branchGeometry = new THREE.CylinderGeometry(0.12, 0.24, 3.6, 7, 4);
+    const branchPositions = branchGeometry.attributes.position;
+    const branchColors = new Float32Array(branchPositions.count * 3);
+    const branchBaseColor = new THREE.Color(trunkMat.color);
+    for (let vertex = 0; vertex < branchPositions.count; vertex++) {
+      const radial = Math.abs(branchPositions.getX(vertex)) + Math.abs(branchPositions.getZ(vertex));
+      const variation = 0.78 + radial * 0.14 + ((vertex * 5) % 9) * 0.015;
+      const color = branchBaseColor.clone().multiplyScalar(variation);
+      branchColors.set([color.r, color.g, color.b], vertex * 3);
+    }
+    branchGeometry.setAttribute('color', new THREE.BufferAttribute(branchColors, 3));
+    const branches = new THREE.InstancedMesh(branchGeometry, trunkMat, treeCount * 2);
     const counts = [0, 0, 0, 0];
     const dummy = new THREE.Object3D();
     let treeIndex = 0;
