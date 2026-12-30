@@ -126,3 +126,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Lake water is now a 12-ring radial mesh with city-tinted shallow edge and darker deep-center vertex color interpolation, plus a restrained static ripple normal. This improves the visual cue of depth but remains a circular flat surface and ring bank approximation; it does not follow the actual irregular hydrology outline, use depth-buffer shoreline blending, or simulate waves/refraction.
 
 - Battle Royale forest, grass/shrub, and rock scatter now use separate deterministic map-key seeded random streams. This makes world visuals reproducible for browser screenshots and regression comparisons rather than changing every launch. Building placement and other non-BR procedural systems may still need seed audits.
+
+- Road asphalt, compacted base, and gravel shoulder tones now vary by city in addition to the terrain and lake palette. This gives Mumbai coastal roads, Bengaluru plateau routes, Deccan and Delhi dry roads distinct authored color identities while remaining procedural flat ribbon geometry.
