@@ -391,3 +391,7 @@ else fail('Road asphalt grain micro-detail layer is missing.');
 if (buildingDetailSource.includes('interiorTile') && buildingDetailSource.includes('darkTile')
   && buildingDetailSource.includes('Room-specific floor finish')) pass('Generated building interiors have tiled floor finish bands and contrasting entry/wall edge details.');
 else fail('Building interior floor finish layer is missing.');
+
+if (buildingDetailSource.includes('conduit clamps') && buildingDetailSource.includes('new THREE.TorusGeometry(0.052, 0.012, 5, 8)')
+  && buildingDetailSource.includes('clampY += 0.82')) pass('Building interior service conduits include spaced cable clamps for added construction detail.');
+else fail('Interior conduit clamp detail is missing.');
