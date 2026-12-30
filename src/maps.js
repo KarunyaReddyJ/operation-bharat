@@ -310,9 +310,11 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       const y = terrainHeight(x, z, true, mapKey);
       const scale = (region === 'granite-ridge' ? 0.48 : 0.7) + Math.random() * (region === 'granite-ridge' ? 0.55 : 0.8);
       dummy.position.set(x, y + 6.2 * scale, z); dummy.scale.set(2.5 * scale, 2.25 * scale, 2.4 * scale); dummy.rotation.set(0, Math.random() * 6.28, 0); dummy.updateMatrix(); trees[0].setMatrixAt(treeIndex, dummy.matrix);
+      // A species-specific, asymmetrical crown with five irregular lobes and
+      // varied rotation creates a broadleaf silhouette instead of a sphere stack.
       dummy.position.set(x - 1.1 * scale, y + 7.65 * scale, z + 0.35 * scale); dummy.scale.set(1.65 * scale, 1.6 * scale, 1.7 * scale); dummy.rotation.set(0, Math.random() * 6.28, 0); dummy.updateMatrix(); trees[1].setMatrixAt(treeIndex, dummy.matrix);
-      dummy.position.set(x + 1.05 * scale, y + 5.75 * scale, z - 0.35 * scale); dummy.scale.set(1.8 * scale, 1.55 * scale, 1.75 * scale); dummy.rotation.set(0, Math.random() * 6.28, 0); dummy.updateMatrix(); trees[2].setMatrixAt(treeIndex * 2, dummy.matrix);
-      dummy.position.set(x + 0.45 * scale, y + 8.25 * scale, z + 0.2 * scale); dummy.scale.set(1.25 * scale, 1.35 * scale, 1.3 * scale); dummy.rotation.set(0, Math.random() * 6.28, 0); dummy.updateMatrix(); trees[2].setMatrixAt(treeIndex * 2 + 1, dummy.matrix);
+      dummy.position.set(x + 1.05 * scale, y + 5.75 * scale, z - 0.35 * scale); dummy.scale.set(1.8 * scale, 1.55 * scale, 1.75 * scale); dummy.rotation.set(Math.random() * 0.3, Math.random() * 6.28, Math.random() * 0.25); dummy.updateMatrix(); trees[2].setMatrixAt(treeIndex * 2, dummy.matrix);
+      dummy.position.set(x + 0.45 * scale, y + 8.25 * scale, z + 0.2 * scale); dummy.scale.set(1.25 * scale, 1.35 * scale, 1.3 * scale); dummy.rotation.set(Math.random() * 0.2, Math.random() * 6.28, Math.random() * 0.2); dummy.updateMatrix(); trees[2].setMatrixAt(treeIndex * 2 + 1, dummy.matrix);
       dummy.position.set(x, y + 1.75 * scale, z); dummy.scale.set(scale, scale, scale); dummy.updateMatrix(); trunks.setMatrixAt(treeIndex, dummy.matrix);
       for (const [branchIndex, side] of [-1, 1].entries()) {
         dummy.position.set(x + side * 0.62 * scale, y + 3.3 * scale, z);
