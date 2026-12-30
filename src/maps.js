@@ -475,6 +475,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     }
     barkGeometry.setAttribute('color', new THREE.BufferAttribute(barkColors, 3));
     const treeCount = quality === 'ultra' ? 5600 : quality === 'high' ? 3600 : 2200;
+    const treeShadowBudget = quality === 'ultra' ? 1 : quality === 'high' ? 0.65 : 0.35;
     const treeScatterAttempts = treeCount * 4;
     const forestCellSize = 180;
     const forestCells = new Map();
@@ -569,6 +570,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     trees.forEach((mesh, index) => {
       mesh.count = counts[index]; mesh.instanceMatrix.needsUpdate = true; mesh.castShadow = true; mesh.receiveShadow = true;
       mesh.computeBoundingSphere(); mesh.frustumCulled = true;
+      mesh.userData.shadowBudget = treeShadowBudget;
       mesh.userData.lodDistance = foliageLodDistance;
       mapGroup.add(mesh);
     });
@@ -577,6 +579,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     trunks.computeBoundingSphere(); branches.computeBoundingSphere();
     trunks.frustumCulled = true; branches.frustumCulled = true;
     trunks.castShadow = true; branches.castShadow = true;
+    trunks.userData.shadowBudget = treeShadowBudget; branches.userData.shadowBudget = treeShadowBudget;
     trunks.userData.lodDistance = foliageLodDistance; branches.userData.lodDistance = foliageLodDistance;
     mapGroup.add(trunks, branches);
     // Layer the forest floor with low shrubs and grass so the large terrain
