@@ -185,3 +185,5 @@ Tree crown batches declare near/mid/far LOD representation and distance metadata
 Ground-cover batches record quality-specific near-detail budgets for future LOD selection; metadata currently has no rendering effect.
 
 Ground-cover wind metadata includes city-specific direction vectors, but no actual wind animation is applied.
+
+Procedural boulders use flat-shaded facets with geometry displacement and generated normal/roughness/color layers. No authored photoreal rock pack or hero-rock capture.
