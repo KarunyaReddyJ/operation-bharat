@@ -387,3 +387,7 @@ else fail('Rock roughness breakup layer is missing.');
 if (brMapSource.includes('roadGrainCanvas') && brMapSource.includes('roadMat.roughnessMap = roadGrain')
   && brMapSource.includes('roadMat.normalScale.set(0.05, 0.05)')) pass('Layered road material includes a generated asphalt grain roughness/normal micro-detail map.');
 else fail('Road asphalt grain micro-detail layer is missing.');
+
+if (buildingDetailSource.includes('interiorTile') && buildingDetailSource.includes('darkTile')
+  && buildingDetailSource.includes('Room-specific floor finish')) pass('Generated building interiors have tiled floor finish bands and contrasting entry/wall edge details.');
+else fail('Building interior floor finish layer is missing.');
