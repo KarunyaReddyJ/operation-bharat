@@ -181,3 +181,5 @@ Ground cover declares intended near/mid/far representation and distances, but no
 Rock batches declare intended near/mid/far representation and distances; no actual rock LOD asset switching is active.
 
 Tree crown batches declare near/mid/far LOD representation and distance metadata; actual mesh density/horizon silhouette transitions are not implemented.
+
+Ground-cover batches record quality-specific near-detail budgets for future LOD selection; metadata currently has no rendering effect.
