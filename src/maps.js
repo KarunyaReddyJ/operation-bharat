@@ -415,7 +415,18 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     leafNormal.colorSpace = THREE.NoColorSpace;
     leafNormal.wrapS = leafNormal.wrapT = THREE.RepeatWrapping;
     leafMats.forEach((material) => { material.normalMap = leafNormal; material.normalScale.set(0.12, 0.12); });
-    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x60472f, roughness: 0.95 });
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x60472f, roughness: 0.95, vertexColors: true });
+    const barkGeometry = new THREE.CylinderGeometry(0.38, 0.52, 3.5, 8, 8);
+    const barkPositions = barkGeometry.attributes.position;
+    const barkColors = new Float32Array(barkPositions.count * 3);
+    const barkBaseColor = new THREE.Color(trunkMat.color);
+    for (let vertex = 0; vertex < barkPositions.count; vertex++) {
+      const radial = Math.abs(barkPositions.getX(vertex)) + Math.abs(barkPositions.getZ(vertex));
+      const stripe = ((vertex * 11) % 17) * 0.012;
+      const color = barkBaseColor.clone().multiplyScalar(0.76 + radial * 0.12 + stripe);
+      barkColors.set([color.r, color.g, color.b], vertex * 3);
+    }
+    barkGeometry.setAttribute('color', new THREE.BufferAttribute(barkColors, 3));
     const treeCount = quality === 'ultra' ? 5600 : quality === 'high' ? 3600 : 2200;
     // Deterministic world scatter makes map reviews and screenshot comparisons
     // repeatable; city/map key seeds placement rather than using forestRandom().
@@ -427,7 +438,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       new THREE.InstancedMesh(leafColorGeometry(new THREE.IcosahedronGeometry(1, 1), 2), leafMats[2], treeCount * 2),
       new THREE.InstancedMesh(leafColorGeometry(new THREE.DodecahedronGeometry(1, 1), 3), leafMats[3], treeCount * 2)
     ];
-    const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.38, 0.52, 3.5, 8), trunkMat, treeCount);
+    const trunks = new THREE.InstancedMesh(barkGeometry, trunkMat, treeCount);
     const branches = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.12, 0.24, 3.6, 7), trunkMat, treeCount * 2);
     const counts = [0, 0, 0, 0];
     const dummy = new THREE.Object3D();
