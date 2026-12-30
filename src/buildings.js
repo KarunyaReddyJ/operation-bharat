@@ -487,6 +487,10 @@ export function createBuildingPrefab(type, { assets, models, position = { x: 0, 
       const conduitX = side * (W / 2 - 0.34);
       mesh(new THREE.CylinderGeometry(0.035, 0.035, H - 0.55, 8), mat.metalHardware, conduitX, floorY + H / 2, -D / 2 + 0.5);
       solidBox(conduitX - side * 0.12, floorY + H - 0.7, -D / 2 + 0.62, 0.22, 0.32, 0.12, mat.darkTrim, false);
+      // Wall-mounted conduit clamps and cable clips are spaced on the run.
+      for (let clampY = floorY + 0.65; clampY < floorY + H - 0.45; clampY += 0.82) {
+        mesh(new THREE.TorusGeometry(0.052, 0.012, 5, 8), mat.metalHardware, conduitX, clampY, -D / 2 + 0.5, group, { rotation: [Math.PI / 2, 0, 0] });
+      }
     }
     // Interior doorway jambs and hinges are visually separate from the door
     // leaf and remain outside the capsule's swept clear opening.
