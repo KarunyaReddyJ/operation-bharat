@@ -116,3 +116,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Ground cover now creates three crossed blade instances per accepted sample and compacts instance counts to actual accepted placements, fixing over-allocated grass/shrub buffers from the earlier density-gated scatter. This improves local clump silhouette and avoids rendering unused instance slots; still procedural low-poly cover.
 
 - Battle Royale road ribbons now use three visual cross-section bands: gravel shoulder, compacted base, and paved center. This improves material depth and edge definition but remains code-generated flat ribbon geometry, not authored road models, cambered terrain-following mesh, or a close-range asphalt texture set.
+
+- Added subdued continuous edge markings alongside existing centerline dashes to improve road read from the drop camera and ground level. Road width, terrain conformity, and marking visibility still need in-game inspection; it remains code-generated ribbon art.
