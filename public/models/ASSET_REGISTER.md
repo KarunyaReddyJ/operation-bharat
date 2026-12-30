@@ -167,3 +167,5 @@ Shrub batches compute bounds and use frustum culling; cast shadows are disabled 
 Procedural boulder cast shadows are disabled on Medium and enabled on High/Ultra; shadow/contact appearance and performance are not yet browser-verified.
 
 Rock-edge grass tufts use vertex-color breakup and double-sided rendering; they remain low-poly procedural forms rather than authored crack vegetation.
+
+Shrub batches expose intended LOD distances by graphics quality (120/170/220 m), but no actual mesh LOD transition is active.
