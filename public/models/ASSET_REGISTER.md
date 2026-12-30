@@ -215,3 +215,9 @@ Building prefab diagnostics distinguish authored base with procedural detail fro
 Building quality status is split by exterior and interior; imported exterior models remain unverified, and generated interiors remain procedural/unverified.
 
 Procedural actor blockout adds distinct helmet shell, liner padding, visor seal, and edge trim. It remains a blockout; final human anatomy, face/neck/hands, rig, and authored animation still fail the art target.
+
+
+## Character/weapon procedural detail pass
+
+Operator fallback: added separate plate/cloth, webbing, pouch, boot, helmet hardware, and strap details/materials; remains primitive low-poly blockout, not realistic character art or a reviewed rig/animation.
+Weapon fallback: added distinct metal/polymer/rubber/wood/rail/muzzle/optic material zones and family-specific small parts; remains procedural fallback and must never be reported as final realistic skin/model. The asset diagnostics continue to expose fallback status.
