@@ -378,10 +378,33 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const rockMaterials = [0x77766c, 0x8b8172, 0x686b66].map((color) =>
       new THREE.MeshStandardMaterial({ color, roughness: 0.94, metalness: 0.015 })
     );
+    // Jagged boulder forms: triangulated, flattened, asymmetrically scaled
+    // silhouettes with deterministic vertex displacement and per-face material
+    // breakup. Still procedural; intended as mid-distance rock LOD, not hero art.
+    function makeFracturedRockGeometry(seed, detail = 2) {
+      const geometry = new THREE.IcosahedronGeometry(1, detail);
+      const positions = geometry.attributes.position;
+      let state = seed >>> 0;
+      const random = () => ((state = (1664525 * state + 1013904223) >>> 0) / 4294967296);
+      const noise = new Float32Array(positions.count);
+      for (let i = 0; i < positions.count; i++) {
+        const p = new THREE.Vector3().fromBufferAttribute(positions, i);
+        const radial = 0.78 + random() * 0.28;
+        p.multiplyScalar(radial);
+        p.y *= 0.72 + random() * 0.2;
+        positions.setXYZ(i, p.x, p.y, p.z);
+        noise[i] = random();
+      }
+      geometry.setAttribute('rockNoise', new THREE.BufferAttribute(noise, 1));
+      positions.needsUpdate = true;
+      geometry.computeVertexNormals();
+      geometry.computeBoundingSphere();
+      return geometry;
+    }
     const rockGeometries = [
-      new THREE.DodecahedronGeometry(1, 0),
-      new THREE.IcosahedronGeometry(1, 1),
-      new THREE.OctahedronGeometry(1, 0)
+      makeFracturedRockGeometry(21, 2),
+      makeFracturedRockGeometry(91, 2),
+      makeFracturedRockGeometry(177, 1)
     ];
     const rockInstances = rockGeometries.map((geometry, type) =>
       new THREE.InstancedMesh(geometry, rockMaterials[type], 520)
