@@ -134,3 +134,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Added a very restrained generated foliage normal texture to the instanced canopy material family to break the smooth highlight response. It is a stylized micro-normal pattern on procedural crown geometry, not a proper leaf albedo/normal/alpha atlas or authored tree PBR pack.
 
 - Canopy crowns now have deterministic vertex-color variation by crown family and height/normal cues, alongside the subtle generated normal map. This is still stylized procedural foliage and not a proper leaf atlas or authored species model.
+
+- Ground-cover clump geometry now has four crossed tapered blade planes rather than two, with seeded placement and compact instanced counts. This helps volume at a distance but remains low-poly procedural grass and has not been judged at close range.
