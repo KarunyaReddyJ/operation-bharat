@@ -608,15 +608,25 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
         const crownY = palmLike ? 9.2 + lobe * 0.15 : dryCanopy ? 5.6 + lobe * 0.7 : spec.dy;
         const crownX = palmLike ? x + Math.sin(lobe * 2.1) * 0.65 * scale : x + spec.dx * scale;
         const crownZ = palmLike ? z + Math.cos(lobe * 2.1) * 0.65 * scale : z + spec.dz * scale;
-        dummy.position.set(crownX, y + crownY * scale, crownZ);
-        dummy.scale.set(spec.sx * scale * lobeScale, spec.sy * scale * (palmLike ? 0.48 : dryCanopy ? 0.76 : 1), spec.sz * scale * lobeScale);
-        dummy.rotation.set(palmLike ? (lobe - 2) * 0.24 : (canopySeedRandom() - 0.5) * 0.22, canopySeedRandom() * 6.28, palmLike ? (lobe - 2) * 0.22 : (canopySeedRandom() - 0.5) * 0.24);
-        // Stable per-instance phase can drive a future vertex-shader wind
-        // effect without CPU-updating thousands of canopy transforms.
-        dummy.userData.windPhase = canopyWindPhase + treeIndex * 0.17 + lobe * 0.09;
-        dummy.updateMatrix(); trees[family].setMatrixAt(index, dummy.matrix);
-        trees[family].userData.windPhaseSeed = canopyWindPhase;
-        trees[family].userData.windAmplitude = region === 'lake-margin' || region === 'river-basin' ? 0.12 : region === 'granite-ridge' ? 0.045 : 0.08;
+        const lobePosition = new THREE.Vector3(crownX, y + crownY * scale, crownZ);
+        const lobeSize = new THREE.Vector3(spec.sx * scale * lobeScale, spec.sy * scale * (palmLike ? 0.48 : dryCanopy ? 0.76 : 1), spec.sz * scale * lobeScale);
+        const lobeRotation = new THREE.Euler(palmLike ? (lobe - 2) * 0.24 : (canopySeedRandom() - 0.5) * 0.22, canopySeedRandom() * 6.28, palmLike ? (lobe - 2) * 0.22 : (canopySeedRandom() - 0.5) * 0.24);
+        // Populate independent mesh sets for real camera-driven LOD switching.
+        for (const lod of foliageLodBands) {
+          const lodGroup = lod.representation === 'near' ? nearTrees : lod.representation === 'mid' ? midTrees : farTrees;
+          const target = lodGroup[family];
+          target.userData.writeCount = target.userData.writeCount || 0;
+          const writeIndex = target.userData.writeCount++;
+          dummy.position.copy(lobePosition);
+          dummy.position.y = y + (crownY * scale * lod.crownScale);
+          dummy.position.x = x + (dummy.position.x - x) * lod.crownScale;
+          dummy.position.z = z + (dummy.position.z - z) * lod.crownScale;
+          dummy.scale.copy(lobeSize).multiplyScalar(lod.crownScale);
+          dummy.rotation.copy(lobeRotation);
+          dummy.updateMatrix(); target.setMatrixAt(writeIndex, dummy.matrix);
+          target.userData.windPhaseSeed = canopyWindPhase;
+          target.userData.windAmplitude = region === 'lake-margin' || region === 'river-basin' ? 0.12 : region === 'granite-ridge' ? 0.045 : 0.08;
+        }
       }
       dummy.position.set(x, y + 1.75 * scale, z); dummy.scale.set(scale, scale, scale); dummy.rotation.set(0, canopySeedRandom() * 6.28, 0); dummy.updateMatrix(); trunks.setMatrixAt(treeIndex, dummy.matrix);
       // Main branch lengths and angles vary per tree; a modest lateral spread
