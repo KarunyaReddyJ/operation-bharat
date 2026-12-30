@@ -128,7 +128,7 @@ for (const weapon of WEAPONS) {
   if (!weapon.glb) { fail(`${weapon.id}: authored weapon model path is missing.`); continue; }
   if (weaponPaths.has(weapon.glb)) fail(`${weapon.id}: duplicate authored weapon path ${weapon.glb}; each weapon needs its own silhouette.`);
   else weaponPaths.add(weapon.glb);
-  const assetPath = path.join(root, 'public', weapon.glb.replace(/^\\//, ''));
+  const assetPath = path.join(root, 'public', weapon.glb.startsWith('/') ? weapon.glb.slice(1) : weapon.glb);
   try { await readFile(assetPath); pass(`${weapon.id}: authored weapon asset is bundled (${weapon.glb}); runtime diagnostics must still prove it loaded.`); }
   catch { fail(`${weapon.id}: missing authored weapon asset ${weapon.glb}.`); }
 }
