@@ -103,3 +103,5 @@ Interior service conduit runs include spaced clamp-ring detail. Procedural embel
 Foliage instances expose intended LOD distances by quality preset (240/360/480 m), but no actual mesh LOD swap or transition is wired yet.
 
 Rock instances expose intended LOD distance metadata by quality preset (220/300/380 m), but no actual LOD mesh transitions are implemented yet.
+
+Shore pebble instances expose intended LOD distances by quality (100/140/180 m), but no actual LOD transition/culling is wired.
