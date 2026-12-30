@@ -331,3 +331,7 @@ else fail('Battle Royale visual scatter is not fully deterministic.');
 
 if (brMapSource.includes('roadCityPalette') && ['hyderabad','mumbai','bengaluru','delhi'].every((city) => brMapSource.includes(`${city}: { asphalt:`))) pass('Road asphalt/base/shoulder palettes vary by city.');
 else fail('City-specific road material palette coverage is incomplete.');
+
+if (mainVisualSource.includes("quality === 'ultra' ? 2.8") && mainVisualSource.includes("quality === 'high' ? 2.2")
+  && mainVisualSource.includes("quality === 'ultra' ? 0.014") && mainVisualSource.includes('shadow.camera.far = gameMode === \'battle-royale\' ? 360 : 190')) pass('Shadow penumbra, normal bias, depth range, and frustum are tuned by graphics quality/map scale.');
+else fail('Graphics-quality shadow tuning or map-scale depth range is missing.');
