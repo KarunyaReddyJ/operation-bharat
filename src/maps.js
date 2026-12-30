@@ -592,6 +592,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const groundRandom = () => ((groundSeed = (1664525 * groundSeed + 1013904223) >>> 0) / 4294967296);
     const groundCellKey = (x, z) => `${Math.floor(x / groundCellSize)}:${Math.floor(z / groundCellSize)}`;
     const shrubGeometry = new THREE.IcosahedronGeometry(1, 0);
+    const shrubBudget = Math.floor(detailCount * 0.28);
     const shrubPositions = shrubGeometry.attributes.position;
     const shrubColors = new Float32Array(shrubPositions.count * 3);
     const shrubNormalCanvas = document.createElement('canvas');
@@ -616,7 +617,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     }
     shrubGeometry.setAttribute('color', new THREE.BufferAttribute(shrubColors, 3));
     shrubMat.vertexColors = true;
-    const shrubs = new THREE.InstancedMesh(shrubGeometry, shrubMat, Math.floor(detailCount * 0.28));
+    const shrubs = new THREE.InstancedMesh(shrubGeometry, shrubMat, shrubBudget);
     // Grass blades are crossed tapered blades rather than a single cone;
     // geometry remains deliberately low-poly and is treated as far-field cover.
     const grassBlade = new THREE.BufferGeometry();
