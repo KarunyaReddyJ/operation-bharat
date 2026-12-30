@@ -296,8 +296,8 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const waterGridPositions = new Float32Array(waterGrid.length * 3);
     const waterGridColors = new Float32Array(waterGrid.length * 3);
     for (let i = 0; i < waterGrid.length; i++) {
-      const [wx, wz, wy] = waterGrid[i];
-      waterGridPositions.set([wx, wy, wz], i * 3);
+      const [wx, wz] = waterGrid[i];
+      waterGridPositions.set([wx, 0, wz], i * 3);
       const blend = THREE.MathUtils.smoothstep(Math.hypot(wx, wz), 0.05, 0.92);
       const color = shallowColor.clone().lerp(deepColor, blend);
       waterGridColors.set([color.r, color.g, color.b], i * 3);
