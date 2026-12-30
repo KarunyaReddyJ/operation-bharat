@@ -670,6 +670,8 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       const mesh = new THREE.InstancedMesh(geometry, mat, grassBladeBudget);
       mesh.userData.instanceLod = { near: 'crossed-blade-clump', mid: 'reduced-density', far: 'terrain-color-only' };
       mesh.userData.lodDistances = [80, 180, 320];
+      mesh.userData.qualityVariant = quality;
+      mesh.userData.nearDetailBudget = quality === 'ultra' ? 1 : quality === 'high' ? 0.78 : 0.55;
       return mesh;
     });
     const grassCounts = [0, 0, 0];
