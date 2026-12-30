@@ -104,3 +104,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - E2E snapshots now expose actor art quality, weapon socket quality, and offhand-grip verification. The test asserts the current low-baseline character and hand alignment remain unverified, preventing a skeleton parent relationship from being treated as final animation/grip acceptance.
 
 - Procedural vegetation placement now chooses a broadleaf, palm-like, dry-canopy, or urban-tree silhouette profile by ecological region, alongside varied crown geometry and rotations. These are stylized procedural forms—not true species-authored assets, leaf-card systems, wind animation, or final foliage art.
+
+- Lake surface now receives a low-strength procedural ripple normal texture to break up highlights; city-specific water and bank palette remains. This is static, generated normal detail only, not dynamic wave simulation, shore depth blending, or physically based water optics.
