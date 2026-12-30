@@ -263,10 +263,16 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     mapGroup.add(land);
     // Physically restrained water with a three-band shore transition. The shore is
     // a visual bank layer (not a substitute for the terrain's hydrology query).
-    const waterMat = new THREE.MeshPhysicalMaterial({ color: 0x3f8795, roughness: 0.22, metalness: 0.04, clearcoat: 0.7, clearcoatRoughness: 0.2 });
-    const wetSandMat = new THREE.MeshStandardMaterial({ color: 0x625b48, roughness: 0.98 });
-    const dampBankMat = new THREE.MeshStandardMaterial({ color: 0x81765d, roughness: 0.94 });
-    const dryShoreMat = new THREE.MeshStandardMaterial({ color: 0x9b916f, roughness: 0.96 });
+    const cityWaterPalette = {
+      hyderabad: { water: 0x3f8795, wet: 0x625b48, damp: 0x81765d, dry: 0x9b916f },
+      mumbai: { water: 0x376f86, wet: 0x4e6258, damp: 0x74796a, dry: 0x99927b },
+      bengaluru: { water: 0x477f88, wet: 0x5f6b50, damp: 0x81806b, dry: 0xa19a7b },
+      delhi: { water: 0x477b8a, wet: 0x665b47, damp: 0x817660, dry: 0xa49a7d }
+    }[mapKey] || { water: 0x3f8795, wet: 0x625b48, damp: 0x81765d, dry: 0x9b916f };
+    const waterMat = new THREE.MeshPhysicalMaterial({ color: cityWaterPalette.water, roughness: 0.22, metalness: 0.04, clearcoat: 0.7, clearcoatRoughness: 0.2 });
+    const wetSandMat = new THREE.MeshStandardMaterial({ color: cityWaterPalette.wet, roughness: 0.98 });
+    const dampBankMat = new THREE.MeshStandardMaterial({ color: cityWaterPalette.damp, roughness: 0.94 });
+    const dryShoreMat = new THREE.MeshStandardMaterial({ color: cityWaterPalette.dry, roughness: 0.96 });
     for (const lake of LAKES) {
       const bankBands = [
         { inner: 0.90, outer: 1.04, material: wetSandMat, y: lake.level - 0.16 },
