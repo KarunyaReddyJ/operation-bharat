@@ -490,3 +490,8 @@ else fail('Quality-scaled shrub instance capacity is missing.');
 if (brMapSource.includes('branchGeometry') && brMapSource.includes('branchColors')
   && brMapSource.includes('new THREE.InstancedMesh(branchGeometry, trunkMat, treeCount * 2)')) pass('Tree branch instances use vertex-colored geometry with tonal breakup rather than plain uniform cylinders.');
 else fail('Tree branch vertex color detail is missing.');
+
+if (brMapSource.includes('grassWindPhase') && brMapSource.includes('windAmplitude = grassWindAmplitude')
+  && brMapSource.includes('windSpeed = mapKey === \'mumbai\''))
+  pass('Ground cover carries deterministic wind phase and city-specific intended wind amplitude/speed metadata (no animation yet).');
+else fail('Ground-cover wind metadata is missing.');
