@@ -1627,6 +1627,9 @@ if (isE2ETest) {
         player: me ? {
           position: me.p.toArray(), visible: me.root.visible, yaw: me.yaw,
           animationMode: me.animationMode,
+          actorQuality: me.modelDiagnostics?.qualityStatus || 'UNVERIFIED',
+          weaponSocketQuality: me.weaponMount?.userData?.socketQuality || 'UNVERIFIED',
+          offhandGripVerified: me.weaponMount?.userData?.offhandGripVerified ?? false,
           animationState: me.animationState || 'idle',
           activeClipName: me.activeClipName,
           animationClock: me.animationClock,
