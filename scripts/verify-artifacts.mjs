@@ -355,3 +355,7 @@ else fail('Four-plane crossed grass clump geometry is missing.');
 if (brMapSource.includes('shrubGeometry') && brMapSource.includes('shrubColors')
   && brMapSource.includes('shrubMat.vertexColors = true')) pass('Shrub geometry uses per-vertex tonal breakup instead of a uniform single-color mesh.');
 else fail('Shrub vertex color variation is missing.');
+
+if (brMapSource.includes('grassBladeColors') && brMapSource.includes('geometry.setAttribute(\'color\', new THREE.BufferAttribute(grassBladeColors[variant], 3))')
+  && brMapSource.includes('height * 0.28')) pass('Crossed grass blade variants have per-vertex height/tonal color breakup.');
+else fail('Grass blade per-vertex color breakup is missing.');
