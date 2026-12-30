@@ -319,3 +319,8 @@ if (brMapSource.includes('shorePebbles') && brMapSource.includes('shorePebbleCou
   && brMapSource.includes('lake.radius * (0.98 + Math.random() * 0.17)')
   && brMapSource.includes('shorePebbles.count = shorePebbleCount')) pass('Shoreline gravel/pebble instances are constrained to lake edge bands and use compact counts.');
 else fail('Shoreline gravel/pebble band scatter is missing.');
+
+if (brMapSource.includes('waterRings = 12') && brMapSource.includes('waterLayerGeometry')
+  && brMapSource.includes('shallowColor.clone().lerp(deepColor, blend)')
+  && brMapSource.includes('waterLayerGeometry.clone().scale(lake.radius * 0.99')) pass('Lake water has a subdivided radial surface and shallow-to-deep vertex color interpolation.');
+else fail('Subdivided shallow-to-deep lake surface gradient is missing.');
