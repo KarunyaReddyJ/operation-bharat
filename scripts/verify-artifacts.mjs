@@ -363,3 +363,7 @@ else fail('Grass blade per-vertex color breakup is missing.');
 if (brMapSource.includes('groundCoverNormalCanvas') && brMapSource.includes('material.normalMap = groundCoverNormal')
   && brMapSource.includes('material.normalScale.set(0.08, 0.08)')) pass('Ground cover grass material has low-strength generated normal detail.');
 else fail('Ground cover normal detail layer is missing.');
+
+if (brMapSource.includes('rockNormalCanvas') && brMapSource.includes('material.normalMap = rockNormal')
+  && brMapSource.includes('material.normalScale.set(0.16, 0.16)')) pass('Instanced procedural boulders have low-strength fractured surface normal detail.');
+else fail('Rock normal detail layer is missing.');
