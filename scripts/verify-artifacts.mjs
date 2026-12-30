@@ -288,3 +288,7 @@ else fail('City water palette or ripple normal layer is missing.');
 if (brMapSource.includes('rockMaterials[type].vertexColors = true') && brMapSource.includes('faceVariation')
   && brMapSource.includes('makeFracturedRockGeometry')) pass('Irregular instanced rocks include per-face vertex-color breakup.');
 else fail('Rock geometry displacement or face-color breakup is missing.');
+
+if (buildingDetailSource.includes('downspout') && buildingDetailSource.includes('expansion seams')
+  && buildingDetailSource.includes('Window sill drip caps') && buildingDetailSource.includes('plasterWear')) pass('Building exterior shell adds drainage, expansion course, weathering trim, and window drip caps.');
+else fail('Building exterior architectural detail layer is incomplete.');
