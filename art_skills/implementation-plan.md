@@ -170,3 +170,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Canopy materials now include a generated roughness breakup layer in addition to vertex-color and normal detail, helping the procedural crowns avoid one uniform smooth response. This is stylized procedural material detail, not real leaf translucency, alpha cards, authored species PBR, or wind motion.
 
 - Lake water now has spatial roughness variation layered with city palette, shallow/deep vertex color, and low-strength ripple normal. This is a static generated material approximation; actual wave motion, refraction, depth buffer blending, and irregular hydrology outlines remain open.
+
+- The subdivided radial lake mesh now includes UV coordinates so its generated roughness/normal material maps can be sampled consistently. This enables the static water material layers but does not add wave/refraction/depth-aware shoreline rendering.
