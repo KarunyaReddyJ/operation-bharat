@@ -428,6 +428,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     }
     barkGeometry.setAttribute('color', new THREE.BufferAttribute(barkColors, 3));
     const treeCount = quality === 'ultra' ? 5600 : quality === 'high' ? 3600 : 2200;
+    const foliageLodDistance = quality === 'ultra' ? 480 : quality === 'high' ? 360 : 240;
     // Deterministic world scatter makes map reviews and screenshot comparisons
     // repeatable; city/map key seeds placement rather than using forestRandom().
     let forestSeed = (mapKey.length * 0x9e3779b1 + 0x51f15e) >>> 0;
@@ -487,9 +488,15 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       }
       treeIndex++;
     }
-    trees.forEach((mesh, index) => { mesh.count = counts[index]; mesh.castShadow = true; mesh.receiveShadow = true; mapGroup.add(mesh); });
+    trees.forEach((mesh, index) => {
+      mesh.count = counts[index]; mesh.castShadow = true; mesh.receiveShadow = true;
+      mesh.userData.lodDistance = foliageLodDistance;
+      mapGroup.add(mesh);
+    });
     trunks.count = treeIndex; branches.count = treeIndex * 2;
-    trunks.castShadow = true; branches.castShadow = true; mapGroup.add(trunks, branches);
+    trunks.castShadow = true; branches.castShadow = true;
+    trunks.userData.lodDistance = foliageLodDistance; branches.userData.lodDistance = foliageLodDistance;
+    mapGroup.add(trunks, branches);
     // Layer the forest floor with low shrubs and grass so the large terrain
     // reads as a lived-in landscape at ground level, without adding collision.
     const shrubMat = new THREE.MeshStandardMaterial({ color: 0x4b7838, roughness: 0.96 });
