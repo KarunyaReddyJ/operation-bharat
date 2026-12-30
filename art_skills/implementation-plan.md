@@ -130,3 +130,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Road asphalt, compacted base, and gravel shoulder tones now vary by city in addition to the terrain and lake palette. This gives Mumbai coastal roads, Bengaluru plateau routes, Deccan and Delhi dry roads distinct authored color identities while remaining procedural flat ribbon geometry.
 
 - Directional shadow radius, normal bias, bias, and camera far plane now respond to graphics preset and 8 km map scale. This is a configuration pass only; cascade shadows, actual contact/foliage shadow captures, acne/peter-panning, and low-device performance remain unverified.
+
+- Added a very restrained generated foliage normal texture to the instanced canopy material family to break the smooth highlight response. It is a stylized micro-normal pattern on procedural crown geometry, not a proper leaf albedo/normal/alpha atlas or authored tree PBR pack.
