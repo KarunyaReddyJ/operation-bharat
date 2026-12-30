@@ -79,3 +79,5 @@ Canopy crowns use per-vertex color variation and a low-strength generated normal
 Ground cover now uses four crossed low-poly blade planes per geometry clump. It is procedural, not authored grass/leaf art, and still needs close-range visual and performance review.
 
 Procedural shrub instances use per-vertex color variation for tonal breakup; they remain low-poly generated geometry without authored branch/leaf texture assets.
+
+Crossed grass blade geometry uses vertex-color height/tonal variation across its material variants. It remains procedural low-poly grass with no leaf/grass texture atlas or authored asset pack.
