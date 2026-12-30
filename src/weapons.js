@@ -12,6 +12,15 @@ export const WEAPONS = [
 const gunMetal = new THREE.MeshPhysicalMaterial({ color: 0x262b33, roughness: 0.32, metalness: 0.85, clearcoat: 0.25 });
 const gunAccent = new THREE.MeshStandardMaterial({ color: 0x4b5145, roughness: 0.65, metalness: 0.25 });
 const scopeGlass = new THREE.MeshPhysicalMaterial({ color: 0x2ec4b6, roughness: 0.1, metalness: 0.9, emissive: 0x0a302d });
+// Optional authored-skin sets for the procedural resilience mesh. They are
+// deliberately diagnostics-only until the weapon model is genuinely authored;
+// this function must never advertise a recolor as a completed skin.
+export const WEAPON_SKIN_STATUS = Object.freeze({
+  'indian-service': { label: 'Indian service', status: 'UNVERIFIED_MATERIAL_BLOCKOUT', materialZones: ['metal', 'polymer', 'rubber', 'optic'] },
+  arid: { label: 'Arid', status: 'UNVERIFIED_MATERIAL_BLOCKOUT', materialZones: ['dust-metal', 'sand-polymer', 'rubber', 'optic'] },
+  'urban-night': { label: 'Urban night', status: 'UNVERIFIED_MATERIAL_BLOCKOUT', materialZones: ['dark-metal', 'low-sheen-polymer', 'rubber', 'practical-light'] },
+  ceremonial: { label: 'Ceremonial', status: 'UNVERIFIED_MATERIAL_BLOCKOUT', materialZones: ['clean-metal', 'accent-wood-or-enamel', 'rubber', 'optic'] }
+});
 
 export function buildWeaponMesh(weaponIndex, assets) {
   const g = new THREE.Group();
