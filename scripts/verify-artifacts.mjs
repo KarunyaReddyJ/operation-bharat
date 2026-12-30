@@ -576,3 +576,8 @@ if (brMapSource.includes("canopyNearMidFar = { near: 'irregular-crown-cluster', 
   && brMapSource.includes('mesh.userData.lodRepresentations = canopyNearMidFar'))
   pass('Tree canopy batches record near/mid/far representation targets for future LOD transitions.');
 else fail('Canopy near/mid/far LOD representation metadata is missing.');
+
+if (brMapSource.includes('mesh.userData.qualityVariant = quality') && brMapSource.includes('mesh.userData.nearDetailBudget')
+  && brMapSource.includes('quality === \'ultra\' ? 1 : quality === \'high\' ? 0.78 : 0.55'))
+  pass('Ground-cover instances record quality-specific near-detail budgets alongside intended LOD representations.');
+else fail('Ground-cover quality variant/near-detail metadata is missing.');
