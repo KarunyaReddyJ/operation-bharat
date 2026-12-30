@@ -965,7 +965,8 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       if (rockRandom() > rockDensity * rockDensityScale || waterAt(x, z, mapKey)) continue;
       rockCells.add(rockCell);
       const y = terrainHeight(x, z, true, mapKey), size = 1.2 + rockRandom() * 5.8;
-      const type = Math.floor(rockRandom() * rockInstances.length), instanceIndex = rockCounts[type]++;
+      const type = Math.floor(rockRandom() * rockGeometries.length);
+      rockCounts[type]++;
       rockDummy.position.set(x, y + size * 0.24, z);
       rockDummy.scale.set(size, size * (0.36 + rockRandom() * 0.3), size * (0.62 + rockRandom() * 0.42));
       rockDummy.rotation.set(rockRandom() * 0.24, rockRandom() * Math.PI * 2, rockRandom() * 0.2);
