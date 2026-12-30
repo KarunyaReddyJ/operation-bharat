@@ -86,3 +86,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Added interior ceiling, low-emissive fixture, baseboard, conduit, and hinge dressing to generated building shells. This adds room depth cues but remains procedural architecture rather than authored photoreal interiors.
 - Tuned map-scale fog ranges and the directional-light shadow frustum separately for Battle Royale's 8 km map and small arenas. This is a render configuration improvement, not proof of shadow quality or performance.
 - Verifier now checks lobby city selection, building finish details, and map-scale atmosphere/shadow setup. Browser screenshots and interactions still required.
+
+- Lake water and wet/damp/dry bank material colors now vary by city to reinforce local coastal, plateau, and dry-capital environment identity. This remains a palette treatment over circular lake geometry; it does not implement actual shoreline profile, water depth, or river-specific material blending.
