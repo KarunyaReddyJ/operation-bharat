@@ -637,6 +637,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     shrubGeometry.setAttribute('color', new THREE.BufferAttribute(shrubColors, 3));
     shrubMat.vertexColors = true;
     const shrubs = new THREE.InstancedMesh(shrubGeometry, shrubMat, shrubBudget);
+    const shrubShadowBudget = quality === 'ultra' ? 1 : quality === 'high' ? 0.6 : 0.25;
     // Grass blades are crossed tapered blades rather than a single cone;
     // geometry remains deliberately low-poly and is treated as far-field cover.
     const grassBlade = new THREE.BufferGeometry();
@@ -712,6 +713,9 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       mapGroup.add(mesh);
     });
     shrubs.count = shrubCount; shrubs.instanceMatrix.needsUpdate = true;
+    shrubs.computeBoundingSphere(); shrubs.frustumCulled = true;
+    shrubs.castShadow = quality !== 'medium';
+    shrubs.userData.shadowBudget = shrubShadowBudget;
     mapGroup.add(shrubs);
 
     // Rock scatter is batched by silhouette/material and restricted to rocky
