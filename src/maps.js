@@ -867,6 +867,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     );
     const rockLodDistance = quality === 'ultra' ? 380 : quality === 'high' ? 300 : 220;
     const rockNearMidFar = { near: 'fractured-boulder', mid: 'instanced-low-poly', far: 'terrain-silhouette' };
+    const rockWind = { phase: rockWindPhase, amplitude: 0.018, intendedEffect: 'attached-vegetation-only' };
     const rockShadowBudget = quality === 'ultra' ? 1 : quality === 'high' ? 0.7 : 0.3;
     const rockCellSize = 36;
     const rockClumpBudget = quality === 'ultra' ? 520 : quality === 'high' ? 360 : 220;
@@ -936,6 +937,7 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       if (quality === 'medium') mesh.castShadow = false;
       mesh.userData.windPhaseSeed = rockWindPhase;
       mesh.userData.windAmplitude = 0.018;
+      mesh.userData.wind = { ...rockWind };
       mapGroup.add(mesh);
     });
     rockGrass.forEach((mesh, type) => {
