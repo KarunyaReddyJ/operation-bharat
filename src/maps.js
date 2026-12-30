@@ -378,7 +378,21 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     // Procedural low-poly forest silhouettes remain a documented limitation.
     // Use asymmetric multi-lobe crowns, varied crown rotations, and separate
     // trunk/branch instances to break the old identical sphere-cluster look.
-    const leafMats = [0x376b3a, 0x467a43, 0x587d3c, 0x6c8050].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.94 }));
+    const leafMats = [0x376b3a, 0x467a43, 0x587d3c, 0x6c8050].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.94, vertexColors: true }));
+    const leafColorGeometry = (geometry, variant) => {
+      const positions = geometry.attributes.position, normals = geometry.attributes.normal;
+      const colors = new Float32Array(positions.count * 3);
+      const color = new THREE.Color();
+      for (let i = 0; i < positions.count; i++) {
+        const heightCue = positions.getY(i) * 0.045;
+        const normalCue = normals ? Math.max(0, normals.getY(i)) * 0.06 : 0;
+        const variation = 0.86 + ((i * 17 + variant * 31) % 13) * 0.012 + heightCue + normalCue;
+        color.setHex(leafMats[variant].color.getHex()).multiplyScalar(variation);
+        colors.set([color.r, color.g, color.b], i * 3);
+      }
+      geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      return geometry;
+    };
     const leafNormalCanvas = document.createElement('canvas');
     leafNormalCanvas.width = 64; leafNormalCanvas.height = 64;
     const leafNormalCtx = leafNormalCanvas.getContext('2d');
@@ -401,10 +415,10 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     let forestSeed = (mapKey.length * 0x9e3779b1 + 0x51f15e) >>> 0;
     const forestRandom = () => ((forestSeed = (1664525 * forestSeed + 1013904223) >>> 0) / 4294967296);
     const trees = [
-      new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), leafMats[0], treeCount),
-      new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 1), leafMats[1], treeCount),
-      new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), leafMats[2], treeCount * 2),
-      new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 1), leafMats[3], treeCount * 2)
+      new THREE.InstancedMesh(leafColorGeometry(new THREE.IcosahedronGeometry(1, 1), 0), leafMats[0], treeCount),
+      new THREE.InstancedMesh(leafColorGeometry(new THREE.DodecahedronGeometry(1, 1), 1), leafMats[1], treeCount),
+      new THREE.InstancedMesh(leafColorGeometry(new THREE.IcosahedronGeometry(1, 1), 2), leafMats[2], treeCount * 2),
+      new THREE.InstancedMesh(leafColorGeometry(new THREE.DodecahedronGeometry(1, 1), 3), leafMats[3], treeCount * 2)
     ];
     const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.38, 0.52, 3.5, 8), trunkMat, treeCount);
     const branches = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.12, 0.24, 3.6, 7), trunkMat, treeCount * 2);
