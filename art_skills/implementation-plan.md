@@ -88,3 +88,10 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Verifier now checks lobby city selection, building finish details, and map-scale atmosphere/shadow setup. Browser screenshots and interactions still required.
 
 - Lake water and wet/damp/dry bank material colors now vary by city to reinforce local coastal, plateau, and dry-capital environment identity. This remains a palette treatment over circular lake geometry; it does not implement actual shoreline profile, water depth, or river-specific material blending.
+
+
+## Character presentation pass 01 — blockout gear separation
+
+- Added separate low-detail material zones for plate panels, webbing, pouch fabric, helmet hardware, boot sole/laces, and attached kit details to the procedural fallback. These improve readability of the gear silhouette but do not turn the Rocketbox low model or capsule fallback into a high-fidelity final operator.
+- The loaded operator weapon mount now exposes `UNVERIFIED_LOW_BASELINE_HAND_ALIGNMENT` and `offhandGripVerified: false`; a right-hand bone parent is not sufficient evidence that all weapon-class grips, offhand foregrips, muzzle direction, or animation posture are correct.
+- Full character compliance still requires a better licensed human model, authored armed clips/weapon-class coverage, true finger/face detail, and in-engine hand/grip captures.
