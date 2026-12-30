@@ -52,6 +52,8 @@ function getMaterials(assets) {
     woodLight: new THREE.MeshStandardMaterial({ color: 0x896545, roughness: 0.85 }),
     floor: pbr('stone', '#9b8c73', [3, 3], 0.94),
     interiorWall: pbr('facade', '#b5a58a', [2, 2], 0.91),
+    interiorTile: pbr('stone', '#a89b83', [4, 4], 0.94),
+    darkTile: pbr('stone', '#726c5f', [3, 3], 0.96),
     plasterWear: new THREE.MeshStandardMaterial({ color: 0x93836d, roughness: 0.96 }),
     ceiling: new THREE.MeshStandardMaterial({ color: 0xb9ad98, roughness: 0.94 }),
     metalHardware: new THREE.MeshStandardMaterial({ color: 0x343a3a, roughness: 0.45, metalness: 0.62 }),
@@ -457,6 +459,15 @@ export function createBuildingPrefab(type, { assets, models, position = { x: 0, 
   for (let level = 0; level < floors; level++) {
     const floorY = level * H;
     solidBox(0, floorY + H - 0.16, 0, W - 0.12, 0.12, D - 0.12, mat.ceiling, false);
+    // Room-specific floor finish: narrow tiled bands at entries and along
+    // the wall edges break up the large plain floor slab.
+    for (const side of [-1, 1]) {
+      solidBox(side * (W / 2 - 0.42), floorY + 0.015, 0, 0.52, 0.03, D - 0.52, mat.darkTile, false);
+      solidBox(0, floorY + 0.015, side * (D / 2 - 0.42), W - 0.52, 0.03, 0.52, mat.interiorTile, false);
+    }
+    for (let tileX = -W / 2 + 0.8; tileX < W / 2 - 0.5; tileX += 1.6) {
+      solidBox(tileX, floorY + 0.012, -D / 2 + 0.36, 0.035, 0.018, 0.045, mat.darkTile, false);
+    }
     // Baseboard strips follow the interior perimeter but break around the
     // entrance, so they read as architectural trim rather than a box outline.
     for (const side of [-1, 1]) {
