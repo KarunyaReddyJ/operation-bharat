@@ -390,6 +390,8 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     grassBlade.setIndex([0, 1, 2, 3, 4, 5]);
     grassBlade.computeVertexNormals();
     const grass = grassMats.map((mat) => new THREE.InstancedMesh(grassBlade, mat, detailCount));
+    const grassCounts = [0, 0, 0];
+    let shrubCount = 0;
     for (let i = 0; i < detailCount; i++) {
       const x = (Math.random() - 0.5) * 7900, z = (Math.random() - 0.5) * 7900;
       // Leave room around avenues and distribute ground cover by biome, not
@@ -408,16 +410,21 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       dummy.scale.set(scale, scale * (0.8 + Math.random() * 0.5), scale);
       dummy.rotation.y = Math.random() * 6.28;
       dummy.updateMatrix();
-      grass[i % grass.length].setMatrixAt(i, dummy.matrix);
-      if (i % 4 === 0) {
-        const shrubIndex = Math.floor(i / 4);
+      const grassType = i % grass.length, grassIndex = grassCounts[grassType]++;
+      dummy.scale.set(scale * (0.5 + Math.random() * 0.55), scale * (0.7 + Math.random() * 0.6), scale * (0.5 + Math.random() * 0.55));
+      dummy.rotation.y = Math.random() * 6.28;
+      dummy.updateMatrix();
+      grass[grassType].setMatrixAt(grassIndex, dummy.matrix);
+      if (i % 4 === 0 && shrubCount < shrubs.instanceMatrix.count) {
         dummy.position.set(x + (Math.random() - 0.5) * 2, y + 0.55 * scale, z + (Math.random() - 0.5) * 2);
         dummy.scale.set(scale * 1.3, scale * 0.8, scale * 1.1);
+        dummy.rotation.set(Math.random() * 0.2, Math.random() * 6.28, Math.random() * 0.2);
         dummy.updateMatrix();
-        shrubs.setMatrixAt(shrubIndex, dummy.matrix);
+        shrubs.setMatrixAt(shrubCount++, dummy.matrix);
       }
     }
-    grass.forEach((mesh) => { mesh.receiveShadow = true; mapGroup.add(mesh); });
+    grass.forEach((mesh, index) => { mesh.count = grassCounts[index]; mesh.instanceMatrix.needsUpdate = true; mesh.receiveShadow = true; mapGroup.add(mesh); });
+    shrubs.count = shrubCount; shrubs.instanceMatrix.needsUpdate = true;
     mapGroup.add(shrubs);
 
     // Rock scatter is batched by silhouette/material and restricted to rocky
