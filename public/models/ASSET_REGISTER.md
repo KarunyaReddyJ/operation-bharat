@@ -175,3 +175,5 @@ Forest density acceptance scales by quality (Ultra 100%, High 82%, Medium 62%) f
 Rock scatter density scales by graphics quality (Ultra 100%, High 78%, Medium 55%); device performance and visual density remain unprofiled.
 
 Grass/shrub scatter density scales by quality (Ultra 100%, High 78%, Medium 55%); visual density and performance have not been measured.
+
+Ground cover declares intended near/mid/far representation and distances, but no actual mesh/material LOD switch is implemented.
