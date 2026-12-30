@@ -571,3 +571,8 @@ if (brMapSource.includes("rockNearMidFar = { near: 'fractured-boulder', mid: 'in
   && brMapSource.includes('lodDistances = [60, rockLodDistance, rockLodDistance * 1.6]'))
   pass('Rock scatter records near/mid/far representation targets and distances for future LOD switching.');
 else fail('Rock near/mid/far LOD representation metadata is missing.');
+
+if (brMapSource.includes("canopyNearMidFar = { near: 'irregular-crown-cluster', mid: 'reduced-instance-density', far: 'horizon-tree-silhouette' }")
+  && brMapSource.includes('mesh.userData.lodRepresentations = canopyNearMidFar'))
+  pass('Tree canopy batches record near/mid/far representation targets for future LOD transitions.');
+else fail('Canopy near/mid/far LOD representation metadata is missing.');
