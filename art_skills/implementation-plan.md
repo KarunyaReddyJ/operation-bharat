@@ -146,3 +146,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Irregular procedural boulders now have a low-strength generated normal stripe detail in addition to displaced geometry and vertex-color variation. This adds a restrained micro-surface cue but is not real fractured-rock PBR/strata texturing or close-range geology art.
 
 - Shoreline pebble geometry now has per-vertex tonal breakup based on face orientation and stable vertex variation, helping gravel read less like one uniform color. Pebbles remain generated low-poly instances rather than authored shoreline geology.
+
+- Shrub material now uses a low-strength generated normal pattern in addition to per-vertex tonal breakup. This is a small stylized surface-response cue, not a real branch/leaf PBR atlas or authored shrub model.
