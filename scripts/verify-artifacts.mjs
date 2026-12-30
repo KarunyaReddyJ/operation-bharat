@@ -436,3 +436,7 @@ else fail('Lake water specular/environment calibration is missing.');
 if (buildingDetailSource.includes('interiorGrout') && buildingDetailSource.includes('Fine floor joint strips')
   && buildingDetailSource.includes('mat.wallPatch')) pass('Interior floors have flush tile joint scale and walls have restrained plaster repair/material breakup.');
 else fail('Interior floor joint or wall material breakup is missing.');
+
+if (buildingDetailSource.includes('Drain outlet elbow') && buildingDetailSource.includes('splash pad')
+  && buildingDetailSource.includes('new THREE.TorusGeometry(0.12, 0.045, 6, 10')) pass('Building exterior downspouts include drain elbows and splash pads at grade.');
+else fail('Downspout drain outlet and splash pad details are missing.');
