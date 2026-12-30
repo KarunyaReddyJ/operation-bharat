@@ -143,3 +143,5 @@ Shoreline gravel instance budget scales by quality preset (1600/1000/600) and ca
 Crossed grass blade instance capacity is sized from the quality preset's ground-cover count to avoid a fixed oversized buffer on mobile.
 
 Shrub instance capacity is explicitly 28% of the quality-dependent ground-cover sample budget, rather than a separate fixed maximum.
+
+Procedural tree branches use vertex-color tonal variation; no authored branch/root mesh family or species-specific model pack.
