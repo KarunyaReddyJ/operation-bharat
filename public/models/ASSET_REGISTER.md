@@ -115,3 +115,5 @@ Lake water uses generated spatial roughness variation with city color, shallow/d
 Subdivided radial lake surface includes UV coordinates for generated water roughness/normal maps; dynamic waves, refraction, and depth-aware shoreline blend remain absent.
 
 Wet/damp/dry lake bank bands use a generated low-strength normal detail map. It remains static procedural material, not authored wet-silt or sediment PBR; shoreline shape and visual seams unverified.
+
+Lake water specular/environment response is configured with reduced environment intensity and muted specular tint; actual render appearance across backends/lighting remains unverified.
