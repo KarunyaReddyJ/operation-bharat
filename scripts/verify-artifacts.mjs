@@ -473,3 +473,8 @@ else fail('Ground-cover scatter attempt budget is missing.');
 if (brMapSource.includes('rockAttemptBudget = rockClumpBudget * 8') && brMapSource.includes('rockAttempts++ < rockAttemptBudget'))
   pass('Rock scatter attempt cap is explicit and quality-scaled.');
 else fail('Explicit quality-scaled rock attempt cap is missing.');
+
+if (brMapSource.includes('shorePebbleBudget = quality === \'ultra\' ? 1600 : quality === \'high\' ? 1000 : 600')
+  && brMapSource.includes('shorePebbleBudget / LAKES.length'))
+  pass('Shoreline gravel instance and per-lake scatter budgets scale with graphics quality.');
+else fail('Quality-scaled shoreline gravel budget is missing.');
