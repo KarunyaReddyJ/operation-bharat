@@ -99,3 +99,5 @@ Road surfaces have generated asphalt grain roughness/low-strength normal detail 
 Interior shells have tiled floor bands and entry/wall-edge contrast details alongside ceiling, fixture, trim, and service dressing. Still procedural shell art, not authored photoreal interiors; runtime visual/collision review needed.
 
 Interior service conduit runs include spaced clamp-ring detail. Procedural embellishment only; runtime close-range overlap and lighting remain unverified.
+
+Foliage instances expose intended LOD distances by quality preset (240/360/480 m), but no actual mesh LOD swap or transition is wired yet.
