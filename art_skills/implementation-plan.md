@@ -212,3 +212,5 @@ Use [`reference-gap-review.md`](reference-gap-review.md) as the explicit visual 
 - Thin crown and grass planes now use double-sided materials to avoid disappearing when their low-poly silhouettes rotate away from the camera. This is a rendering robustness fix, not a replacement for volumetric/authored leaf geometry; overdraw and shadow behavior need profiling.
 
 - Grass instances now carry a shared wind-parameter vector for later shader integration. The current geometry is still static; adding a uniform and metadata alone does not animate foliage or establish wind compliance.
+
+- Ground-cover instance geometries now carry explicit local bounds and enable frustum culling, avoiding a potential always-rendered large grass batch. This is a culling/performance change; it needs browser capture and edge-of-camera regression to ensure bounds do not pop foliage.
