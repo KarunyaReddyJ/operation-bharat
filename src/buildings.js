@@ -51,6 +51,16 @@ function getMaterials(assets) {
     wood: new THREE.MeshStandardMaterial({ color: 0x63432e, roughness: 0.88 }),
     woodLight: new THREE.MeshStandardMaterial({ color: 0x896545, roughness: 0.85 }),
     floor: pbr('stone', '#9b8c73', [3, 3], 0.94),
+    interiorWall: pbr('facade', '#b5a58a', [2, 2], 0.91),
+    interiorTile: pbr('stone', '#a89b83', [4, 4], 0.94),
+    darkTile: pbr('stone', '#726c5f', [3, 3], 0.96),
+    interiorGrout: new THREE.MeshStandardMaterial({ color: 0x5d5a50, roughness: 0.96 }),
+    wallPatch: new THREE.MeshStandardMaterial({ color: 0x93836d, roughness: 0.97 }),
+    plasterWear: new THREE.MeshStandardMaterial({ color: 0x93836d, roughness: 0.96 }),
+    ceiling: new THREE.MeshStandardMaterial({ color: 0xb9ad98, roughness: 0.94 }),
+    metalHardware: new THREE.MeshStandardMaterial({ color: 0x343a3a, roughness: 0.45, metalness: 0.62 }),
+    ceramic: new THREE.MeshStandardMaterial({ color: 0x9b6548, roughness: 0.78 }),
+    linen: new THREE.MeshStandardMaterial({ color: 0xb5a17f, roughness: 0.96 }),
     roofTile: pbr('roof', '#78443a', [2, 2], 0.9),
     roofDark: new THREE.MeshStandardMaterial({ color: 0x454744, roughness: 0.9 }),
     glass: new THREE.MeshPhysicalMaterial({ color: 0x6e9ba1, roughness: 0.16, metalness: 0.15, transparent: true, opacity: 0.64, clearcoat: 0.8 }),
@@ -318,6 +328,25 @@ export function createBuildingPrefab(type, { assets, models, position = { x: 0, 
     // Deep plinth, drain course, service conduits, roof parapet and water tank.
     solidBox(0, 0, 0, W + 0.4, 0.24, D + 0.4, mat.darkTrim, false, group, true);
     solidBox(0, 0.24, D / 2 + 0.08, W + 0.42, 0.18, 0.28, mat.trim, false, group, true);
+    // Exterior drainage and weathering details: downspout elbows, wall
+    // expansion seams, and a shallow sill/drip edge are shared architectural
+    // elements, with their placement driven by the building's measured shell.
+    for (const side of [-1, 1]) {
+      const downX = side * (W / 2 - 0.16), downZ = D / 2 - 0.18;
+      mesh(new THREE.CylinderGeometry(0.045, 0.055, totalH - 0.42, 8), mat.metalHardware, downX, totalH / 2, downZ, group, { shell: true });
+      mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.34, 8), mat.metalHardware, downX, 0.36, D / 2 + 0.02, group, { rotation: [Math.PI / 2, 0, 0], shell: true });
+      // Drain outlet elbow and a small splash pad finish the base of the run.
+      mesh(new THREE.TorusGeometry(0.12, 0.045, 6, 10, Math.PI / 2), mat.metalHardware, downX, 0.28, D / 2 + 0.12, group, { rotation: [0, Math.PI / 2, 0], shell: true });
+      solidBox(downX, 0.03, D / 2 + 0.32, 0.72, 0.06, 0.38, mat.darkTile, false, group, true);
+      for (let level = 1; level < floors; level++) {
+        solidBox(0, level * H + 0.03, D / 2 + 0.16, W + 0.24, 0.055, 0.035, mat.plasterWear, false, group, true);
+      }
+    }
+    // Window sill drip caps and layered facade trim cast small shadows at
+    // grazing angles; they are separate geometry, not a flat texture decal.
+    for (const along of [-W * 0.3, 0, W * 0.3]) {
+      solidBox(along, 1.0, D / 2 + 0.18, 1.55, 0.07, 0.26, mat.trim, false, group, true);
+    }
     for (const sx of [-1, 1]) {
       for (let i = 0; i < 5; i++) {
         const x = sx * (W / 2 + 0.03);
@@ -428,6 +457,71 @@ export function createBuildingPrefab(type, { assets, models, position = { x: 0, 
   addFloorsAndOuterWalls();
   addStair();
   addBaseDetails();
+  // Interior finish layer: a continuous ceiling soffit with recessed service
+  // strips, wall baseboards, believable door hardware and room-specific
+  // material accents. It is generated as an interior presentation layer and
+  // does not change the exterior asset or gameplay collider contracts.
+  for (let level = 0; level < floors; level++) {
+    const floorY = level * H;
+    solidBox(0, floorY + H - 0.16, 0, W - 0.12, 0.12, D - 0.12, mat.ceiling, false);
+    // Fine floor joint strips sit flush in the interior floor, not above the
+    // actor's foot path. They give large floor slabs a readable tile scale.
+    for (let tileZ = -D / 2 + 0.65; tileZ < D / 2 - 0.5; tileZ += 1.4) {
+      solidBox(0, floorY + 0.006, tileZ, W - 0.5, 0.012, 0.018, mat.interiorGrout, false);
+    }
+    for (let tileX = -W / 2 + 0.65; tileX < W / 2 - 0.5; tileX += 1.4) {
+      solidBox(tileX, floorY + 0.006, 0, 0.018, 0.012, D - 0.5, mat.interiorGrout, false);
+    }
+    // Room-specific floor finish: narrow tiled bands at entries and along
+    // the wall edges break up the large plain floor slab.
+    for (const side of [-1, 1]) {
+      solidBox(side * (W / 2 - 0.42), floorY + 0.015, 0, 0.52, 0.03, D - 0.52, mat.darkTile, false);
+      solidBox(0, floorY + 0.015, side * (D / 2 - 0.42), W - 0.52, 0.03, 0.52, mat.interiorTile, false);
+    }
+    for (let tileX = -W / 2 + 0.8; tileX < W / 2 - 0.5; tileX += 1.6) {
+      solidBox(tileX, floorY + 0.012, -D / 2 + 0.36, 0.035, 0.018, 0.045, mat.darkTile, false);
+    }
+    // Baseboard strips follow the interior perimeter but break around the
+    // entrance, so they read as architectural trim rather than a box outline.
+    for (const side of [-1, 1]) {
+      solidBox(side * (W / 2 - 0.22), floorY + 0.28, 0, 0.08, 0.18, D - 0.48, mat.trim, false);
+      solidBox(0, floorY + 0.28, side * (D / 2 - 0.22), W - 0.48, 0.18, 0.08, mat.trim, false);
+    }
+    // Ceiling-mounted light fixtures use a metal housing and a restrained
+    // emissive diffuser. Emission is kept low to avoid flattening the PBR room.
+    const fixtureMat = new THREE.MeshStandardMaterial({ color: 0xd7cfb6, roughness: 0.45, emissive: 0xc2a46c, emissiveIntensity: 0.18 });
+    for (const fixtureX of [-W * 0.28, W * 0.28]) {
+      solidBox(fixtureX, floorY + H - 0.12, 0, 0.42, 0.035, 0.18, mat.metalHardware, false);
+      solidBox(fixtureX, floorY + H - 0.09, 0, 0.32, 0.025, 0.12, fixtureMat, false);
+    }
+    // Restrained plaster repair patches and wall wear strips add material
+    // breakup in interior rooms without changing navigation or collision.
+    for (const patchSide of [-1, 1]) {
+      solidBox(patchSide * (W / 2 - 0.31), floorY + 1.2, -D / 2 + 1.05, 0.025, 0.55, 0.72, mat.wallPatch, false);
+      solidBox(0.42 * patchSide, floorY + 2.1, D / 2 - 0.34, 0.42, 0.28, 0.025, mat.plasterWear, false);
+    }
+    // Exposed cable conduit and a small distribution box add a functional
+    // service detail without becoming player-blocking props.
+    for (const side of [-1, 1]) {
+      const conduitX = side * (W / 2 - 0.34);
+      mesh(new THREE.CylinderGeometry(0.035, 0.035, H - 0.55, 8), mat.metalHardware, conduitX, floorY + H / 2, -D / 2 + 0.5);
+      solidBox(conduitX - side * 0.12, floorY + H - 0.7, -D / 2 + 0.62, 0.22, 0.32, 0.12, mat.darkTrim, false);
+      // Wall-mounted conduit clamps and cable clips are spaced on the run.
+      for (let clampY = floorY + 0.65; clampY < floorY + H - 0.45; clampY += 0.82) {
+        mesh(new THREE.TorusGeometry(0.052, 0.012, 5, 8), mat.metalHardware, conduitX, clampY, -D / 2 + 0.5, group, { rotation: [Math.PI / 2, 0, 0] });
+      }
+    }
+    // Interior doorway jambs and hinges are visually separate from the door
+    // leaf and remain outside the capsule's swept clear opening.
+    for (const hingeY of [0.52, 1.62]) {
+      mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.12, 8), mat.metalHardware, -0.72, floorY + hingeY, D / 2 + 0.08);
+    }
+    if (type === 'bazaar_shop' || type === 'market_warehouse') {
+      for (let x = -W / 2 + 0.55; x < W / 2 - 0.5; x += 1.15) {
+        solidBox(x, floorY + 2.65, -D / 2 + 0.36, 0.16, 0.08, 0.18, mat.metalHardware, false);
+      }
+    }
+  }
   // Furnishing is type-specific and placed inside the legal footprint.
   if (type === 'oldcity_haveli') {
     for (const z of [-D * 0.34, D * 0.34]) {
@@ -470,6 +564,12 @@ export function createBuildingPrefab(type, { assets, models, position = { x: 0, 
 
   group.userData.buildingType = type;
   group.userData.districtTags = spec.districts;
+  group.userData.visualQuality = sourceModel ? 'AUTHORED_BASE_WITH_PROCEDURAL_DETAIL' : 'UNVERIFIED_PROCEDURAL_BUILDING_BLOCKOUT';
+  group.userData.exteriorQuality = sourceModel ? 'UNVERIFIED_AUTHORED_EXTERIOR' : 'UNVERIFIED_PROCEDURAL_EXTERIOR';
+  group.userData.interiorQuality = sourceModel ? 'UNVERIFIED_PROCEDURAL_INTERIOR_SHELL' : 'UNVERIFIED_PROCEDURAL_BUILDING_BLOCKOUT_INTERIOR';
+  group.userData.visualStatus = sourceModel ? 'UNVERIFIED_AUTHORED_MODEL_VISUAL_REVIEW' : 'UNVERIFIED_PROCEDURAL_ARCHITECTURE';
+  group.userData.nearHeroAsset = false;
+  group.userData.interiorQuality = 'UNVERIFIED_PROCEDURAL_INTERIOR_SHELL';
   group.userData.asset = sourceModel ? `${MODEL_ROOT}/${spec.asset}.glb` : null;
   group.userData.footprint = { width: W, depth: D, height: importedHeight || totalH };
   group.userData.setInteriorMode = setInteriorMode;
