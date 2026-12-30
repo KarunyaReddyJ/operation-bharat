@@ -461,3 +461,7 @@ if (brMapSource.includes('rockClumpBudget = quality === \'ultra\' ? 520 : qualit
   && brMapSource.includes('rockPlaced < rockClumpBudget') && brMapSource.includes('rockAttempts++ < rockClumpBudget * 8'))
   pass('Rock scatter attempt and placement budgets scale with graphics quality to avoid fixed ultra-level work on mobile.');
 else fail('Rock scatter quality budget scaling is missing.');
+
+if (brMapSource.includes('treeScatterAttempts = treeCount * 4') && brMapSource.includes('i < treeScatterAttempts && treeIndex < treeCount'))
+  pass('Forest scatter loop has a bounded attempt budget and stops at accepted tree capacity.');
+else fail('Forest scatter attempt budget is missing.');
