@@ -625,3 +625,8 @@ if (brMapSource.includes("rockWind = { phase: rockWindPhase, amplitude: 0.018, i
   && brMapSource.includes('mesh.userData.wind = { ...rockWind }'))
   pass('Rock biome wind metadata is consolidated and explicitly scoped to attached vegetation, not rock motion.');
 else fail('Consolidated rock biome wind metadata/scope is missing.');
+
+if (brMapSource.includes("geometryQuality = 'procedural-mid-distance-fractured-form'")
+  && brMapSource.includes("visualStatus = 'UNVERIFIED_PROCEDURAL_ROCK'"))
+  pass('Procedural boulder batches expose an explicit non-hero, unverified art quality status.');
+else fail('Procedural rock art quality diagnostics are missing.');
