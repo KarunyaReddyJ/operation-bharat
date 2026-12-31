@@ -1,5 +1,34 @@
-[stdout cut: the last 4000 of 5463 bytes]
-ccept a fallback as a load pass.
+import { test, expect } from '@playwright/test';
+
+test('authored character, animation bank, and every catalog weapon load in runtime without silent fallbacks', async ({ page }) => {
+  test.setTimeout(180_000);
+  const pageErrors = [];
+  const failedAssetResponses = [];
+  const failedRequests = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  page.on('response', (response) => {
+    if (/\/(models|hdri)\//i.test(response.url()) && response.status() >= 400) {
+      failedAssetResponses.push({ url: response.url(), status: response.status() });
+    }
+  });
+  page.on('requestfailed', (request) => {
+    if (/\/(models|hdri)\//i.test(request.url())) {
+      failedRequests.push({ url: request.url(), error: request.failure()?.errorText || 'request failed' });
+    }
+  });
+
+  await page.goto('/?e2e=1');
+  await expect(page.locator('#menu')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => !!window.__GAME_TEST__)).toBe(true);
+  await page.locator('[data-mode="arena"]').click();
+  await page.locator('#sel-map').selectOption('hyderabad');
+  await page.locator('#btn-deploy').click();
+  await expect(page.locator('#menu')).toBeHidden({ timeout: 90_000 });
+  await expect(page.locator('#hud')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.__GAME_TEST__.isRunning())).toBe(true);
+
+  // Asset requests and GLTF parsing are asynchronous. Wait for every catalog
+  // weapon to leave its loading state; don't accept a fallback as a load pass.
   await expect.poll(async () => page.evaluate(() => {
     const diagnostics = window.__GAME_TEST__.snapshot().player?.weaponAssetDiagnostics || [];
     return diagnostics.length === 6 && diagnostics.every((asset) => asset.status !== 'loading-authored');
