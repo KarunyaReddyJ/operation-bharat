@@ -1,34 +1,5 @@
-import { test, expect } from '@playwright/test';
-
-test('authored character, animation bank, and every catalog weapon load in runtime without silent fallbacks', async ({ page }) => {
-  test.setTimeout(180_000);
-  const pageErrors = [];
-  const failedAssetResponses = [];
-  const failedRequests = [];
-  page.on('pageerror', (error) => pageErrors.push(error.message));
-  page.on('response', (response) => {
-    if (/\/(models|hdri)\//i.test(response.url()) && response.status() >= 400) {
-      failedAssetResponses.push({ url: response.url(), status: response.status() });
-    }
-  });
-  page.on('requestfailed', (request) => {
-    if (/\/(models|hdri)\//i.test(request.url())) {
-      failedRequests.push({ url: request.url(), error: request.failure()?.errorText || 'request failed' });
-    }
-  });
-
-  await page.goto('/?e2e=1');
-  await expect(page.locator('#menu')).toBeVisible();
-  await expect.poll(() => page.evaluate(() => !!window.__GAME_TEST__)).toBe(true);
-  await page.locator('[data-mode="arena"]').click();
-  await page.locator('#sel-map').selectOption('hyderabad');
-  await page.locator('#btn-deploy').click();
-  await expect(page.locator('#menu')).toBeHidden({ timeout: 90_000 });
-  await expect(page.locator('#hud')).toBeVisible();
-  await expect.poll(() => page.evaluate(() => window.__GAME_TEST__.isRunning())).toBe(true);
-
-  // Asset requests and GLTF parsing are asynchronous. Wait for every catalog
-  // weapon to leave its loading state; don't accept a fallback as a load pass.
+[stdout cut: the last 4000 of 5463 bytes]
+ccept a fallback as a load pass.
   await expect.poll(async () => page.evaluate(() => {
     const diagnostics = window.__GAME_TEST__.snapshot().player?.weaponAssetDiagnostics || [];
     return diagnostics.length === 6 && diagnostics.every((asset) => asset.status !== 'loading-authored');
@@ -49,4 +20,36 @@ test('authored character, animation bank, and every catalog weapon load in runti
   expect(failedAssetResponses, 'no local model/HDR request may return HTTP error').toEqual([]);
   expect(failedRequests, 'no local model/HDR request may fail').toEqual([]);
   expect(pageErrors, 'no uncaught browser runtime errors during asset load').toEqual([]);
+});
+
+
+test('rendered graphics smoke: real renderer submits world geometry and captures gameplay views', async ({ page }) => {
+  test.setTimeout(240_000);
+  const pageErrors = [], failedRequests = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('requestfailed', request => failedRequests.push({ url: request.url(), failure: request.failure()?.errorText }));
+  await page.goto('/?e2e=1');
+  await expect(page.locator('#menu')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => Boolean(window.__GAME_TEST__))).toBe(true);
+  await page.locator('[data-mode="battle-royale"]').click();
+  await page.locator('#sel-map').selectOption('hyderabad');
+  await page.locator('#sel-quality').selectOption('high');
+  await page.locator('#btn-deploy').click();
+  await expect(page.locator('#menu')).toBeHidden({ timeout: 150_000 });
+  await expect(page.locator('#hud')).toBeVisible();
+  await page.waitForTimeout(3500);
+  const first = await page.evaluate(() => window.__GAME_TEST__.snapshot());
+  expect(first.renderer.backend).toMatch(/WEBGPU|WEBGL2/);
+  expect(first.renderer.canvasWidth).toBeGreaterThan(640); expect(first.renderer.canvasHeight).toBeGreaterThan(360);
+  expect(first.renderer.triangles,'rendered world must submit nontrivial triangle geometry').toBeGreaterThan(25_000);
+  expect(first.renderer.drawCalls,'renderer must submit scene draw calls').toBeGreaterThan(10);
+  expect(first.renderer.textures,'authored environment/character textures should be resident').toBeGreaterThan(0);
+  await page.screenshot({ path: 'test-results/graphics-high-gameplay-start.png', fullPage: false });
+  await page.mouse.move(620,390); await page.mouse.down(); await page.mouse.move(840,430,{steps:12}); await page.mouse.up(); await page.waitForTimeout(1200);
+  const second = await page.evaluate(() => window.__GAME_TEST__.snapshot());
+  await page.screenshot({ path: 'test-results/graphics-high-gameplay-angle.png', fullPage: false });
+  expect(second.renderer.triangles).toBeGreaterThan(25_000);
+  expect(pageErrors,'no uncaught errors during rendered high quality gameplay').toEqual([]);
+  expect(failedRequests,'no failed runtime asset requests').toEqual([]);
+  await test.info().attach('graphics-render-snapshot.json',{body:Buffer.from(JSON.stringify({first,second},null,2)),contentType:'application/json'});
 });
