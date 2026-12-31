@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { CITY_PLANS, WORLD_BOUNDS } from '../src/worldPlan.js';
 import { BUILDING_CATALOG, createBuildingPrefab } from '../src/buildings.js';
 import { VEHICLE_CATALOG } from '../src/vehicles.js';
-import { loadTerrainElevation, terrainHeight, terrainSurfaceHeight, waterActorVisualSink, waterAt } from '../src/terrain.js';
+import { loadTerrainElevation, terrainHeight, terrainSurfaceHeight, waterActorSurfaceLift, waterAt } from '../src/terrain.js';
 import { WEAPONS } from '../src/weapons.js';
 import { PhysicsQueries } from '../src/physics.js';
 import { actorIntersectsSolid } from '../src/collision.js';
@@ -27,7 +27,7 @@ else pass(`Hyderabad ridge relief is pronounced (${Math.round(ridgeHeight - lowl
 const sampleLake = waterAt(-650, 1050, 'hyderabad');
 if (!sampleLake || Math.abs(terrainSurfaceHeight(-650, 1050, true, 'hyderabad') - sampleLake.level) > 0.01) fail('Actors would sink below the Hussain Sagar water surface.');
 else pass('Water collision surface matches the Hussain Sagar lake level.');
-if (waterActorVisualSink(4) >= -0.8 || waterActorVisualSink(0.2) !== 0) fail('Deep-water actor rendering does not intersect the surface while keeping shallow land actors grounded.');
+if (waterActorSurfaceLift(4) >= -0.8 || waterActorSurfaceLift(0.2) !== 0) fail('Deep-water actor rendering does not intersect the surface while keeping shallow land actors grounded.');
 else pass('Deep-water actors render partially below the surface; shallow land actors keep their ground height.');
 const closeVehicles = CITY_PLANS.hyderabad.vehicles.filter((vehicle) => Math.hypot(vehicle.x + 600, vehicle.z) < 1500);
 if (closeVehicles.length < 2) fail('Hyderabad has no nearby vehicle hub within the initial Battle Royale arrival corridor.');
