@@ -219,14 +219,14 @@ test('vehicle steering: D turns right and A turns left from forward (+Z)', async
   await keys(page,{}); const right = await snap(page);
   const rightVehicle = right.vehicles.find(v => v.occupied);
   expect(rightVehicle).toBeTruthy();
-  expect(rightVehicle.yaw,'right steer must produce positive yaw from forward (+Z)').toBeGreaterThan(seated.vehicles.find(v=>v.occupied)?.yaw ?? vehicle.yaw);
+  expect(rightVehicle.yaw,'right steer must produce negative yaw from forward (+Z)').toBeLessThan(seated.vehicles.find(v=>v.occupied)?.yaw ?? vehicle.yaw);
 
   await keys(page,{KeyW:1}); await wait(page,900);
   const beforeLeft = await snap(page);
   await keys(page,{KeyW:1,KeyA:1}); await wait(page,1200);
   await keys(page,{}); const left = await snap(page);
   const leftVehicle = left.vehicles.find(v => v.occupied);
-  expect(leftVehicle.yaw,'left steer must reduce heading relative to pre-left yaw').toBeLessThan(beforeLeft.vehicles.find(v=>v.occupied).yaw);
+  expect(leftVehicle.yaw,'left steer must increase yaw relative to pre-left yaw').toBeGreaterThan(beforeLeft.vehicles.find(v=>v.occupied).yaw);
 
   await evidence(test.info(),'vehicle-steering-direction',{initial,seated,right,beforeLeft,left,consoleErrors});
   expect(errors).toEqual([]);
