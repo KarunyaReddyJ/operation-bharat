@@ -1627,6 +1627,18 @@ if (isE2ETest) {
       const aircraftBox = world.aircraft ? new THREE.Box3().setFromObject(world.aircraft) : null;
       const terrainMesh = scene.getObjectByName(`${currentMapKey}:8km-terrain`);
       const terrainMaterial = Array.isArray(terrainMesh?.material) ? terrainMesh.material[0] : terrainMesh?.material;
+      const rigBoneWorld = (name) => { const bone = me.rig?.bones?.[name]?.bone; return bone ? bone.getWorldPosition(new THREE.Vector3()).toArray() : null; };
+      const rigDiagnostics = me.rig ? {
+        animationMode: me.animationMode,
+        leftUpperLegQuaternion: me.rig.bones['UpperLeg.L']?.bone.quaternion.toArray() || null,
+        rightUpperLegQuaternion: me.rig.bones['UpperLeg.R']?.bone.quaternion.toArray() || null,
+        leftFootWorld: rigBoneWorld('Bip01_L_Foot'), rightFootWorld: rigBoneWorld('Bip01_R_Foot'),
+        rightHandWorld: rigBoneWorld('Bip01_R_Hand'),
+        weaponMountWorld: me.weaponMount?.getWorldPosition(new THREE.Vector3()).toArray() || null,
+        weaponSocketParent: me.weaponMount?.parent?.name || null,
+        weaponSocketQuality: me.weaponMount?.userData?.socketQuality || 'UNVERIFIED',
+        offhandGripVerified: Boolean(me.weaponMount?.userData?.offhandGripVerified)
+      } : null;
       const terrainDiagnostics = terrainMesh ? {
         vertexCount: terrainMesh.geometry?.attributes?.position?.count || 0,
         diffuseMap: terrainMaterial?.map?.image ? { width: terrainMaterial.map.image.width, height: terrainMaterial.map.image.height, repeat: terrainMaterial.map.repeat.toArray() } : null,
@@ -1657,7 +1669,7 @@ if (isE2ETest) {
         firstPerson,
         player: me ? {
           position: me.p.toArray(), rootPosition: me.root.position.toArray(), velocity: me.v.toArray(), visible: me.root.visible, yaw: me.yaw,
-          grounded: Boolean(me.grounded), waterDepth: me.waterDepth || 0, hp: me.hp, fuel: me.fuel, ammo: [...me.ammo], weaponIndex: me.w, reloadTimer: me.rel, pose: me.pose, vehicle: me.vehicle ? { type: me.vehicle.type || me.vehicle.name || 'occupied', position: me.vehicle.position?.toArray?.() || null } : null,
+          grounded: Boolean(me.grounded), waterDepth: me.waterDepth || 0, hp: me.hp, fuel: me.fuel, ammo: [...me.ammo], weaponIndex: me.w, reloadTimer: me.rel, pose: me.pose, rig: rigDiagnostics, vehicle: me.vehicle ? { type: me.vehicle.type || me.vehicle.name || 'occupied', position: me.vehicle.position?.toArray?.() || null } : null,
           animationMode: me.animationMode,
           actorQuality: me.modelDiagnostics?.qualityStatus || 'UNVERIFIED',
           weaponSocketQuality: me.weaponMount?.userData?.socketQuality || 'UNVERIFIED',
