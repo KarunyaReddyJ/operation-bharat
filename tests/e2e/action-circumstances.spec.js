@@ -160,9 +160,9 @@ test.describe('mobile touch control regression', () => {
     await expect(page.locator('#touch-controls')).toBeVisible(); await landAt(page,-3000,3000);
     const startState = await snap(page);
     const canvas = page.locator('#game-canvas'); const box = await canvas.boundingBox(); expect(box).toBeTruthy();
-    const sx = box.x + box.width * 0.22, sy = box.y + box.height * 0.65; const cdp = await page.context().newCDPSession(page);
+    const sx = box.x + box.width * 0.22, sy = box.y + box.height * 0.20; const cdp = await page.context().newCDPSession(page);
     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:sx,y:sy,id:31}]});
-    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:sx,y:sy-55,id:31}]}); await wait(page,700);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:sx+55,y:sy,id:31}]}); await wait(page,700);
     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     const sprintBox = await page.locator('#btn-sprint').boundingBox(); expect(sprintBox).toBeTruthy(); await page.mouse.move(sprintBox.x+sprintBox.width/2,sprintBox.y+sprintBox.height/2); await page.mouse.down(); await wait(page,400); await page.mouse.up();
     await page.locator('#btn-jump').tap(); await wait(page,900);
