@@ -1509,7 +1509,7 @@ renderer.setAnimationLoop(() => {
     me.root.visible = !showScope && !boardingCamera && !firstPerson;
 
     const d = dirOf(me.yaw, me.pitch);
-    const head = me.p.clone().add(new THREE.Vector3(0, me.vehicle ? 1.05 : 1.78, 0));
+    const head = me.root.position.clone().add(new THREE.Vector3(0, me.vehicle ? 1.05 : 1.78, 0));
     if (boardingCamera && world.aircraft) {
       // Board at a stable low fuselage anchor. The aircraft bounds include its
       // wide wings, so their center sits on top of the wing instead of inside
