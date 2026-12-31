@@ -535,8 +535,9 @@ function shoot(a, dir) {
 
 function moveActor(a, dt, mx, mz, jet) {
   const poseSpeed = a.pose === 'prone' ? 0.34 : a.pose === 'crouch' ? 0.62 : a.pose === 'sit' ? 0 : 1;
-  mx *= poseSpeed;
-  mz *= poseSpeed;
+  const waterSpeed = a.waterDepth > 0.55 && gameMode === 'battle-royale' ? 0.68 : 1;
+  mx *= poseSpeed * waterSpeed;
+  mz *= poseSpeed * waterSpeed;
   const floorY = terrainSurfaceHeight(a.p.x, a.p.z, gameMode === 'battle-royale', currentMapKey);
   const grounded = a.p.y <= floorY + 0.12 || !!hitSolid(a.p.x, a.p.y - 0.08, a.p.z);
   if (grounded && a.p.y < floorY) a.p.y = floorY;
@@ -589,6 +590,8 @@ function moveActor(a, dt, mx, mz, jet) {
   }
 
   a.firePose = Math.max(0, (a.firePose || 0) - dt);
+  const swimming = gameMode === 'battle-royale' && a.waterDepth > 0.55 && !a.vehicle && a.hp > 0;
+  a.setAnimationState(swimming && !a.firePose && !(a === me && firing) && !flying ? 'swim' : null);
   a.animateAction(dt, Math.hypot(a.v.x, a.v.z), grounded, flying && !grounded, (a === me && firing) || a.firePose > 0, a === me && adsActive);
 }
 
