@@ -201,3 +201,33 @@ test('loot interaction: nearby weapon pickup unlocks its slot and supplies ammun
   expect(after.player.weaponIndex,'looted weapon should become selected').toBe(pickup.weapon);
   await evidence(test.info(),'action-loot-pickup',{before,pickup,after,errors,consoleErrors}); expect(errors).toEqual([]);
 });
+
+
+test('vehicle steering: D turns right and A turns left from forward (+Z)', async ({ page }) => {
+  test.setTimeout(180000);
+  const { errors, consoleErrors } = await start(page,'hyderabad','battle-royale');
+  const initial = await snap(page);
+  const vehicle = initial.vehicles.find(v => !v.occupied);
+  expect(vehicle,'map must contain an unoccupied vehicle').toBeTruthy();
+  await landAt(page,vehicle.x+2.8,vehicle.z);
+  await page.keyboard.press('E'); await wait(page,500);
+  const seated = await snap(page);
+  expect(seated.player.vehicle).not.toBeNull();
+
+  await keys(page,{KeyW:1}); await wait(page,1500);
+  await keys(page,{KeyW:1,KeyD:1}); await wait(page,1200);
+  await keys(page,{}); const right = await snap(page);
+  const rightVehicle = right.vehicles.find(v => v.occupied);
+  expect(rightVehicle).toBeTruthy();
+  expect(rightVehicle.yaw,'right steer must produce negative yaw from forward (+Z)').toBeLessThan(seated.vehicles.find(v=>v.occupied)?.yaw ?? vehicle.yaw);
+
+  await keys(page,{KeyW:1}); await wait(page,900);
+  const beforeLeft = await snap(page);
+  await keys(page,{KeyW:1,KeyA:1}); await wait(page,1200);
+  await keys(page,{}); const left = await snap(page);
+  const leftVehicle = left.vehicles.find(v => v.occupied);
+  expect(leftVehicle.yaw,'left steer must increase yaw relative to pre-left yaw').toBeGreaterThan(beforeLeft.vehicles.find(v=>v.occupied).yaw);
+
+  await evidence(test.info(),'vehicle-steering-direction',{initial,seated,right,beforeLeft,left,consoleErrors});
+  expect(errors).toEqual([]);
+});
