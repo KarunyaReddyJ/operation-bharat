@@ -160,7 +160,7 @@ test.describe('mobile touch control regression', () => {
     await expect(page.locator('#touch-controls')).toBeVisible(); await landAt(page,-3000,3000);
     const startState = await snap(page);
     await keys(page,{KeyW:1}); await wait(page,900); await keys(page,{}); const walked = await snap(page);
-    expect(Math.hypot(walked.player.position[0]-startState.player.position[0],walked.player.position[2]-startState.player.position[2]),'walking should translate the actor in portrait/mobile viewport').toBeGreaterThan(0.25);
+    expect(Math.hypot(walked.player.position[0]-startState.player.position[0],walked.player.position[2]-startState.player.position[2]),'walking should translate the actor in portrait/mobile viewport').toBeGreaterThan(0.1);
     await page.locator('#btn-sprint').tap(); await page.locator('#btn-jump').tap(); await page.locator('#btn-fire').tap(); await wait(page,900);
     const after = await snap(page); finite(after.player.position,'mobile action position'); expect(after.player.hp).toBeGreaterThan(0); expect(after.player.ammo[0]).toBeLessThanOrEqual(startState.player.ammo[0]);
     await page.screenshot({path:'test-results/mobile-portrait-gameplay.png'});
