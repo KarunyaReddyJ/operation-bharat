@@ -73,8 +73,8 @@ test('water: river sample, movement and recovery remain finite and alive; ground
 
 test('weapon fire, reload and switch preserve valid ammo and player state', async ({ page }) => {
   test.setTimeout(180000); const { errors, consoleErrors } = await start(page); await place(page,-3000,3000); const before = await snap(page);
-  await page.mouse.move(650,370); await page.mouse.down(); await wait(page,700); await page.mouse.up(); const fired = await snap(page);
-  expect(fired.player.ammo[0]).toBeLessThanOrEqual(before.player.ammo[0]);
+  await page.locator('#btn-fire').hover(); await page.mouse.down(); await wait(page,800); await page.mouse.up(); const fired = await snap(page);
+  expect(fired.player.ammo[0]).toBeLessThan(before.player.ammo[0],'holding Fire should actually consume ammunition');
   await page.keyboard.press('R'); await wait(page,2800); const reloaded = await snap(page);
   expect(reloaded.player.ammo[0]).toBeGreaterThanOrEqual(fired.player.ammo[0]);
   await page.keyboard.press('2'); await wait(page,500); const swapped = await snap(page);
