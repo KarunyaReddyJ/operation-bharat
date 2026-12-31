@@ -61,7 +61,11 @@ test('water: river sample, movement and recovery remain finite and alive; ground
   expect(Number.isFinite(river.water.level)).toBe(true); expect(Number.isFinite(river.water.depth)).toBe(true);
   expect(terrain?.diffuseMap,'ground PBR diffuse image attached').not.toBeNull(); expect(terrain.normalMap,'ground normal map active').toBe(true);
   expect(terrain.roughnessMap,'ground roughness map active').toBe(true); expect(terrain.vertexColors,'regional biome tint remains').toBe(true);
-  await landAt(page,-2800,-340); await keys(page,{KeyW:1}); await wait(page,1600); const wet = await snap(page);
+  await landAt(page,-3000,3000); const dryStart = await snap(page); await keys(page,{KeyW:1}); await wait(page,1600); const dryWalk = await snap(page); await keys(page,{});
+  const dryDistance = Math.hypot(dryWalk.player.position[0]-dryStart.player.position[0],dryWalk.player.position[2]-dryStart.player.position[2]);
+  await landAt(page,-2800,-340); const waterStart = await snap(page); await keys(page,{KeyW:1}); await wait(page,1600); const wet = await snap(page);
+  const waterDistance = Math.hypot(wet.player.position[0]-waterStart.player.position[0],wet.player.position[2]-waterStart.player.position[2]);
+  expect(waterDistance,'swimming should still move the actor').toBeGreaterThan(0.4); expect(waterDistance,'water locomotion should be slower than land walking').toBeLessThan(dryDistance*0.9);
   finite(wet.player.position,'water position'); finite(wet.player.velocity,'water velocity'); expect(wet.player.hp).toBeGreaterThan(0);
   expect(wet.player.waterDepth,'actor should report water depth after entering river').toBeGreaterThan(0.55);
   expect(wet.player.animationState,'water locomotion should switch to swim action').toBe('swim');
@@ -69,7 +73,7 @@ test('water: river sample, movement and recovery remain finite and alive; ground
   expect(wet.camera[1],'camera should track lifted swimmer head above the body').toBeGreaterThan(wet.player.rootPosition[1]+1.5);
   await keys(page,{}); await landAt(page,-3000,3000); await wait(page,1200); const recovered = await snap(page);
   finite(recovered.player.position,'recovery position'); expect(recovered.player.hp).toBeGreaterThan(0);
-  await evidence(test.info(),'action-water-transition',{land,river,terrain,wet,recovered,consoleErrors}); expect(errors).toEqual([]);
+  await evidence(test.info(),'action-water-transition',{land,river,terrain,dryStart,dryWalk,waterStart,wet,recovered,consoleErrors}); expect(errors).toEqual([]);
 });
 
 test('weapon fire, reload and switch preserve valid ammo and player state', async ({ page }) => {
