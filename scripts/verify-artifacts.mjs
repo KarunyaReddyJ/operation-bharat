@@ -288,7 +288,7 @@ if (buildingDetailSource.includes('downspout') && buildingDetailSource.includes(
 else fail('Building exterior architectural detail layer is incomplete.');
 
 if (brMapSource.includes('const grassBlade = new THREE.BufferGeometry()') && brMapSource.includes('grassBlade.computeVertexNormals()')
-  && brMapSource.includes('const grassBladeBudget = detailCount * 3') && brMapSource.includes('new THREE.InstancedMesh(geometry, mat, grassBladeBudget))') pass('Ground cover uses crossed tapered blade geometry rather than cone-only grass.');
+  && brMapSource.includes('const grassBladeBudget = detailCount * 3') && brMapSource.includes('new THREE.InstancedMesh(geometry, mat, grassBladeBudget)') pass('Ground cover uses crossed tapered blade geometry rather than cone-only grass.');
 else fail('Crossed blade grass geometry is missing.');
 
 if (brMapSource.includes('const grassCounts = [0, 0, 0]') && brMapSource.includes('grassBlade')
