@@ -336,7 +336,7 @@ export function createActor(name, accentHex, isBot, scene, assets) {
     : '/models/characters/military-rigged-candidates/military-male-03.glb';
   const animationPath = femaleRig
     ? '/models/characters/rocketbox/ual/Animation Library[Standard]/Godot/AnimationLibrary_Godot_Standard.glb'
-    : '/models/characters/rocketbox/ual/Animation%20Library%5BStandard%5D/Godot/AnimationLibrary_Godot_Standard.glb';
+    : '/models/characters/rocketbox/ual/Animation Library[Standard]/Godot/AnimationLibrary_Godot_Standard.glb';
   Promise.all([
     assets.tryLoadGLB(modelPath, { scale: 1 }),
     assets.tryLoadGLB(animationPath, { scale: 1, castShadow: false, receiveShadow: false })
