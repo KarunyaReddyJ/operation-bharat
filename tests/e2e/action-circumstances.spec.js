@@ -203,7 +203,7 @@ test('loot interaction: nearby weapon pickup unlocks its slot and supplies ammun
 });
 
 
-test('vehicle steering: right and left inputs change heading in the correct direction', async ({ page }) => {
+test('vehicle steering: D turns right and A turns left from forward (+Z)', async ({ page }) => {
   test.setTimeout(180000);
   const { errors, consoleErrors } = await start(page,'hyderabad','battle-royale');
   const initial = await snap(page);
