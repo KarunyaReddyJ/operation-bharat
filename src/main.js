@@ -337,7 +337,7 @@ function driveVehicle(actor, dt) {
   const vehicle = actor.vehicle;
   if (!vehicle) return;
   const throttle = (keys.KeyW | 0) - (keys.KeyS | 0) + stick[1];
-  const steer = (keys.KeyD | 0) - (keys.KeyA | 0) + stick[0];
+  const steer = (keys.KeyA | 0) - (keys.KeyD | 0) - stick[0];
   if (Math.abs(throttle) > 0.05) vehicle.speed += Math.sign(throttle) * 15 * Math.abs(throttle) * dt;
   else vehicle.speed *= Math.max(0, 1 - dt * 1.65);
   vehicle.speed = THREE.MathUtils.clamp(vehicle.speed, -8, vehicle.maxSpeed || 30);
@@ -355,7 +355,7 @@ function driveVehicle(actor, dt) {
   vehicle.mesh.rotation.set(0, vehicle.yaw, 0);
   if (vehicle.beacon) vehicle.beacon.position.set(vehicle.x, y + 72, vehicle.z);
   if (vehicle.markerRing) vehicle.markerRing.position.set(vehicle.x, y + 0.18, vehicle.z);
-  vehicle.update?.(dt, vehicle.speed, steer);
+  vehicle.update?.(dt, vehicle.speed, -steer);
   const halfWidth = vehicle.footprint.width / 2, halfLength = vehicle.footprint.length / 2;
   vehicle.solid[0] = vehicle.x - halfWidth; vehicle.solid[1] = y; vehicle.solid[2] = vehicle.z - halfLength;
   vehicle.solid[3] = vehicle.x + halfWidth; vehicle.solid[4] = y + vehicle.footprint.height; vehicle.solid[5] = vehicle.z + halfLength;
