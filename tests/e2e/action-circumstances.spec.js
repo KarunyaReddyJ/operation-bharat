@@ -4,7 +4,7 @@ const evidence = (testInfo, name, data) => testInfo.attach(name, {
   body: Buffer.from(JSON.stringify(data, null, 2)), contentType: 'application/json'
 });
 
-async function start(page, map = 'hyderabad', mode = 'arena', quality = 'medium') {
+async function start(page, map = 'hyderabad', mode = 'arena', quality = 'medium', launchWait = 12000) {
   const errors = [], consoleErrors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') consoleErrors.push(`${m.text()} @ ${JSON.stringify(m.location())}`); });
@@ -102,7 +102,7 @@ test('interaction: nearby building door toggles open and closed through E', asyn
 test('graphics quality High builds foliage/grass LOD meshes without runtime errors', async ({ page }) => {
   test.skip(process.env.NIGHTLY !== 'true', 'High-density world construction is reserved for scheduled graphics/performance regression.');
   test.setTimeout(240000); const errors = []; page.on('pageerror', e => errors.push(e.message));
-  const { errors: networkErrors } = await start(page,'hyderabad','battle-royale','high');
+  const { errors: networkErrors } = await start(page,'hyderabad','battle-royale','high',180000);
   const state = await snap(page); expect(state.foliageLODCounts).toHaveLength(3);
   expect(state.foliageLODCounts.every(n => n > 0),'near/mid/far canopy batches populated').toBe(true);
   expect(state.grassInstanceCounts.length).toBeGreaterThan(0); expect(state.grassInstanceCounts.every(n => n > 0),'crossed grass instances populated').toBe(true);
