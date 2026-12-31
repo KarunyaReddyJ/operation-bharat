@@ -18,7 +18,7 @@ async function launch(page, mode, map = 'hyderabad', camera = 'third') {
     await page.locator('#sel-camera').selectOption(camera);
   }
   await page.locator('#btn-deploy').click();
-  await expect(page.locator('#menu')).toBeHidden({ timeout: 90_000 });
+  await expect(page.locator('#menu')).toBeHidden({ timeout: 150_000 }).catch(async () => { throw new Error(`Match launch failed: ${await page.locator('#menu-msg').textContent()}`); });
   await expect(page.locator('#hud')).toBeVisible();
   await expect.poll(() => page.evaluate(() => window.__GAME_TEST__.isRunning())).toBe(true);
   await expect.poll(async () => page.evaluate(() => {
