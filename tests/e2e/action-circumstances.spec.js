@@ -66,6 +66,7 @@ test('water: river sample, movement and recovery remain finite and alive; ground
   expect(wet.player.waterDepth,'actor should report water depth after entering river').toBeGreaterThan(0.55);
   expect(wet.player.animationState,'water locomotion should switch to swim action').toBe('swim');
   expect(wet.player.rootPosition[1],'swimmer should lift toward water surface rather than sink below terrain').toBeGreaterThan(wet.player.position[1]);
+  expect(wet.camera[1],'camera should track lifted swimmer head above the body').toBeGreaterThan(wet.player.rootPosition[1]+1.5);
   await keys(page,{}); await landAt(page,-3000,3000); await wait(page,1200); const recovered = await snap(page);
   finite(recovered.player.position,'recovery position'); expect(recovered.player.hp).toBeGreaterThan(0);
   await evidence(test.info(),'action-water-transition',{land,river,terrain,wet,recovered,consoleErrors}); expect(errors).toEqual([]);
