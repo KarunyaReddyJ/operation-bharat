@@ -10,7 +10,8 @@
     "validate:models": "node scripts/validate-art-assets.mjs",
     "test:e2e": "playwright test",
     "verify": "npm run build && npm run verify:artifacts && npm run validate:models && npm run test:e2e",
-    "preview": "vite preview --host"
+    "preview": "vite preview --host",
+    "test:unit": "node --test tests/unit/*.test.js"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",
