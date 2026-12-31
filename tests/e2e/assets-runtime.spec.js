@@ -62,7 +62,7 @@ test('rendered graphics smoke: real renderer submits world geometry and captures
   await expect.poll(() => page.evaluate(() => Boolean(window.__GAME_TEST__))).toBe(true);
   await page.locator('[data-mode="battle-royale"]').click();
   await page.locator('#sel-map').selectOption('hyderabad');
-  await page.locator('#sel-quality').selectOption('high');
+  await page.locator('#sel-quality').selectOption('high',{force:true});
   await page.locator('#btn-deploy').click();
   await expect(page.locator('#menu')).toBeHidden({ timeout: 150_000 });
   await expect(page.locator('#hud')).toBeVisible();
