@@ -5,7 +5,7 @@ import { buildCityMap } from './maps.js';
 import { WEAPONS } from './weapons.js';
 import { createActor } from './actors.js';
 import { SoundEngine } from './audio.js';
-import { loadTerrainElevation, terrainHeight, terrainSurfaceHeight, waterAt, waterActorVisualSink } from './terrain.js';
+import { loadTerrainElevation, terrainHeight, terrainSurfaceHeight, waterAt, waterActorSurfaceLift } from './terrain.js';
 import { getWaterFeatures } from './terrain.js';
 import { PhysicsQueries } from './physics.js';
 import { actorIntersectsSolid, raySolidDistance } from './collision.js';
@@ -15,16 +15,19 @@ const canvas = $('game-canvas');
 const radarCanvas = $('radar');
 const radarCtx = radarCanvas.getContext('2d');
 const isTouch = matchMedia('(pointer: coarse)').matches;
-const isE2ETest = import.meta.env.DEV && new URLSearchParams(window.location.search).has('e2e');
+const testParams = new URLSearchParams(window.location.search);
+const isE2ETest = import.meta.env.DEV && testParams.has('e2e');
+const isE2ENoRender = isE2ETest && testParams.has('noRender');
 const sound = new SoundEngine();
 
-// WebGPURenderer with automatic WebGL2 fallback (Three.js r188). E2E uses
-// WebGL2 explicitly because software WebGPU is prohibitively slow in CI.
+// WebGPURenderer with WebGPU first and automatic WebGL2 fallback (Three.js r188).
+// Browser QA uses the game's backend selection; forced WebGL2 can fail in headless
+// or virtualized Chromium when its context provider is unavailable.
 const renderer = new THREE.WebGPURenderer({
   canvas,
   antialias: true,
   powerPreference: 'high-performance',
-  forceWebGL: isE2ETest
+  forceWebGL: false
 });
 renderer.setPixelRatio(isE2ETest ? 0.6 : Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -532,8 +535,9 @@ function shoot(a, dir) {
 
 function moveActor(a, dt, mx, mz, jet) {
   const poseSpeed = a.pose === 'prone' ? 0.34 : a.pose === 'crouch' ? 0.62 : a.pose === 'sit' ? 0 : 1;
-  mx *= poseSpeed;
-  mz *= poseSpeed;
+  const waterSpeed = a.waterDepth > 0.55 && gameMode === 'battle-royale' ? 0.68 : 1;
+  mx *= poseSpeed * waterSpeed;
+  mz *= poseSpeed * waterSpeed;
   const floorY = terrainSurfaceHeight(a.p.x, a.p.z, gameMode === 'battle-royale', currentMapKey);
   const grounded = a.p.y <= floorY + 0.12 || !!hitSolid(a.p.x, a.p.y - 0.08, a.p.z);
   if (grounded && a.p.y < floorY) a.p.y = floorY;
@@ -586,6 +590,8 @@ function moveActor(a, dt, mx, mz, jet) {
   }
 
   a.firePose = Math.max(0, (a.firePose || 0) - dt);
+  const swimming = gameMode === 'battle-royale' && a.waterDepth > 0.55 && !a.vehicle && a.hp > 0;
+  a.setAnimationState(swimming && !a.firePose && !(a === me && firing) && !flying ? 'swim' : null);
   a.animateAction(dt, Math.hypot(a.v.x, a.v.z), grounded, flying && !grounded, (a === me && firing) || a.firePose > 0, a === me && adsActive);
 }
 
@@ -995,8 +1001,6 @@ async function startMatch() {
       await document.documentElement.requestFullscreen?.();
       await screen.orientation?.lock?.('landscape');
     } catch (_) {}
-  } else {
-    canvas.requestPointerLock?.();
   }
 }
 
@@ -1466,7 +1470,7 @@ renderer.setAnimationLoop(() => {
         a.waterProbePosition = a.p.clone();
         a.waterProbeClock = 0.4;
       }
-      a.root.position.set(a.p.x, a.p.y + (a.bob || 0) + waterActorVisualSink(a.waterDepth || 0), a.p.z);
+      a.root.position.set(a.p.x, a.p.y + (a.bob || 0) + waterActorSurfaceLift(a.waterDepth || 0), a.p.z);
       a.root.rotation.y = a.yaw;
     }
     const buildingCullSq = gameMode === 'battle-royale' ? 3500 * 3500 : 1200 * 1200;
@@ -1505,7 +1509,7 @@ renderer.setAnimationLoop(() => {
     me.root.visible = !showScope && !boardingCamera && !firstPerson;
 
     const d = dirOf(me.yaw, me.pitch);
-    const head = me.p.clone().add(new THREE.Vector3(0, me.vehicle ? 1.05 : 1.78, 0));
+    const head = me.root.position.clone().add(new THREE.Vector3(0, me.vehicle ? 1.05 : 1.78, 0));
     if (boardingCamera && world.aircraft) {
       // Board at a stable low fuselage anchor. The aircraft bounds include its
       // wide wings, so their center sits on top of the wing instead of inside
@@ -1607,7 +1611,7 @@ renderer.setAnimationLoop(() => {
   // the active group each frame using the gameplay camera; metadata alone is
   // not treated as an LOD implementation.
   world?.mapGroup?.userData?.updateFoliageLOD?.(camera);
-  renderer.render(scene, camera);
+  if (!isE2ENoRender) renderer.render(scene, camera);
 });
 
 // Narrow, read-only test surface. Only exists on the Vite development server
@@ -1616,9 +1620,36 @@ if (isE2ETest) {
   window.__GAME_TEST__ = {
     isRunning() { return running; },
     setAnimationState(state) { me?.setAnimationState(state); },
+    setKeys(next) { for (const code of Object.keys(keys)) delete keys[code]; Object.assign(keys, next || {}); },
+    setFiring(value) { firing = Boolean(value); },
+    setPlayerPosition(x, z) { if (!me) return false; me.p.set(x, terrainSurfaceHeight(x, z, true, currentMapKey), z); me.v.set(0, 0, 0); me.waterProbeClock = 0; me.waterProbePosition = null; me.root.position.copy(me.p); me.root.updateMatrixWorld(true); return true; },
+    landPlayerAt(x, z) { if (!me) return false; dropActive = false; meDropped = true; me.root.visible = true; me.p.set(x, terrainSurfaceHeight(x, z, true, currentMapKey), z); me.v.set(0, 0, 0); me.waterProbeClock = 0; me.waterProbePosition = null; me.root.position.copy(me.p); me.root.updateMatrixWorld(true); return true; },
+    environmentAt(x, z) { const water = waterAt(x, z, currentMapKey); return { terrainY: terrainSurfaceHeight(x, z, true, currentMapKey), terrainHeight: terrainHeight(x, z, true, currentMapKey), water: water ? { level: water.level, depth: Math.max(0, water.level - terrainHeight(x, z, true, currentMapKey)) } : null }; },
     snapshot() {
       if (!world) return { running, mode: gameMode, worldReady: false };
       const aircraftBox = world.aircraft ? new THREE.Box3().setFromObject(world.aircraft) : null;
+      const terrainMesh = scene.getObjectByName(`${currentMapKey}:8km-terrain`);
+      const terrainMaterial = Array.isArray(terrainMesh?.material) ? terrainMesh.material[0] : terrainMesh?.material;
+      const rigBoneWorld = (name) => { const bone = me.rig?.bones?.[name]?.bone; return bone ? bone.getWorldPosition(new THREE.Vector3()).toArray() : null; };
+      const rigDiagnostics = me.rig ? {
+        animationMode: me.animationMode,
+        leftUpperLegQuaternion: me.rig.bones['UpperLeg.L']?.bone.quaternion.toArray() || null,
+        rightUpperLegQuaternion: me.rig.bones['UpperLeg.R']?.bone.quaternion.toArray() || null,
+        leftFootWorld: rigBoneWorld('Bip01_L_Foot'), rightFootWorld: rigBoneWorld('Bip01_R_Foot'),
+        rightHandWorld: rigBoneWorld('Bip01_R_Hand'),
+        weaponMountWorld: me.weaponMount?.getWorldPosition(new THREE.Vector3()).toArray() || null,
+        weaponSocketParent: me.weaponMount?.parent?.name || null,
+        weaponSocketQuality: me.weaponMount?.userData?.socketQuality || 'UNVERIFIED',
+        offhandGripVerified: Boolean(me.weaponMount?.userData?.offhandGripVerified)
+      } : null;
+      const terrainDiagnostics = terrainMesh ? {
+        vertexCount: terrainMesh.geometry?.attributes?.position?.count || 0,
+        diffuseMap: terrainMaterial?.map?.image ? { width: terrainMaterial.map.image.width, height: terrainMaterial.map.image.height, repeat: terrainMaterial.map.repeat.toArray() } : null,
+        normalMap: Boolean(terrainMaterial?.normalMap?.image),
+        roughnessMap: Boolean(terrainMaterial?.roughnessMap?.image),
+        vertexColors: Boolean(terrainMaterial?.vertexColors),
+        materialType: terrainMaterial?.type || null
+      } : null;
       let handMountDistance = null;
       if (me?.rig && me.weaponMount) {
         const hand = me.rig.bones['Hand.R']?.bone;
@@ -1633,11 +1664,15 @@ if (isE2ETest) {
         running,
         mode: gameMode,
         worldReady: true,
+        terrain: terrainDiagnostics,
+        foliageLODCounts: world.mapGroup?.userData?.foliageLodGroups?.map((set) => set.reduce((sum, mesh) => sum + mesh.count, 0)) || [],
+        grassInstanceCounts: world.mapGroup?.children?.filter((object) => object.userData?.geometryQuality === 'procedural-crossed-blade-grass').map((mesh) => mesh.count) || [],
         dropActive,
         meDropped,
         firstPerson,
         player: me ? {
-          position: me.p.toArray(), visible: me.root.visible, yaw: me.yaw,
+          position: me.p.toArray(), rootPosition: me.root.position.toArray(), velocity: me.v.toArray(), visible: me.root.visible, yaw: me.yaw,
+          grounded: Boolean(me.grounded), waterDepth: me.waterDepth || 0, hp: me.hp, fuel: me.fuel, ammo: [...me.ammo], weaponIndex: me.w, reloadTimer: me.rel, pose: me.pose, rig: rigDiagnostics, vehicle: me.vehicle ? { type: me.vehicle.type || me.vehicle.name || 'occupied', position: me.vehicle.position?.toArray?.() || null } : null,
           animationMode: me.animationMode,
           actorQuality: me.modelDiagnostics?.qualityStatus || 'UNVERIFIED',
           weaponSocketQuality: me.weaponMount?.userData?.socketQuality || 'UNVERIFIED',
@@ -1663,6 +1698,8 @@ if (isE2ETest) {
         aircraftForward: world.aircraft ? world.aircraft.getWorldDirection(new THREE.Vector3()).toArray() : null,
         aircraftFlightHeading: world.aircraft?.userData?.flightHeading ?? null,
         worldSolids: world.solids.map((solid) => ({ aabb: [...solid], center: solid.center || null, half: solid.half || null, yaw: solid.yaw ?? null })),
+        vehicles: (world.vehicles || []).map((vehicle) => ({ x: vehicle.x, z: vehicle.z, yaw: vehicle.yaw, speed: vehicle.speed, occupied: vehicle.occupied, type: vehicle.type || vehicle.name || 'vehicle' })),
+        pickups: (world.pickups || []).map((pickup) => ({ x: pickup.m?.position.x ?? pickup.x, y: pickup.m?.position.y ?? pickup.y, z: pickup.m?.position.z ?? pickup.z, t: pickup.t, kind: pickup.kind || (pickup.loot ? 'weapon' : 'medkit'), weapon: pickup.weapon ?? null })),
         buildings: (world.buildings || []).map((building) => ({
           type: building.type,
           position: building.group.position.toArray(),

@@ -54,7 +54,7 @@ function getBattleRoyaleGroundMaterial(assets) {
   if (!battleRoyaleGroundMaterialPromise) {
     battleRoyaleGroundMaterialPromise = (async () => {
       const loader = new THREE.TextureLoader();
-      const base = '/textures/polyhaven-aerial-grass-rock/aerial_grass_rock_';
+      const base = 'https://res.cloudinary.com/dn9zudir8/image/upload/v1798689478/operation-bharat/textures/terrain/dry-ground-01/dry_ground_01_';
       const [map, normalMap, roughnessMap] = await Promise.all([
         loader.loadAsync(`${base}diff_2k.jpg`),
         loader.loadAsync(`${base}nor_gl_2k.jpg`),
@@ -63,13 +63,13 @@ function getBattleRoyaleGroundMaterial(assets) {
       map.colorSpace = THREE.SRGBColorSpace;
       [map, normalMap, roughnessMap].forEach((texture) => {
         texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-        // Poly Haven's aerial set is authored at approximately 30 m per tile.
-        // Keep the surface detail near that physical scale instead of stretching
-        // one rocky slab over hundreds of metres.
-        texture.repeat.set(220, 220);
+        // Poly Haven Dry Ground 01 is a compact 4 m photogrammetric tile.
+        // Repeat at ~19 m per tile across the 8 km terrain to avoid the
+        // stretched, soft close-range dirt seen in mobile gameplay captures.
+        texture.repeat.set(420, 420);
         texture.anisotropy = assets.maxAniso;
       });
-      return new THREE.MeshStandardMaterial({ map, normalMap, roughnessMap, vertexColors: true, normalScale: new THREE.Vector2(0.48, 0.48), roughness: 0.94 });
+      return new THREE.MeshStandardMaterial({ map, normalMap, roughnessMap, vertexColors: true, normalScale: new THREE.Vector2(0.72, 0.72), roughness: 0.92 });
     })().catch(() => assets.createPBRMaterial('ground', '#77694f', { repeat: [42, 42], roughness: 0.94 }));
   }
   return battleRoyaleGroundMaterialPromise;
@@ -522,6 +522,9 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     ];
     const treeShadowBudget = quality === 'ultra' ? 1 : quality === 'high' ? 0.65 : 0.35;
     const treeScatterAttempts = treeCount * 4;
+    const treeClumpCellSize = 64;
+    const treeClumpCells = new Set();
+    const treeClumpKey = (x, z) => `${Math.floor(x / treeClumpCellSize)}:${Math.floor(z / treeClumpCellSize)}`;
     const forestCellSize = 180;
     const forestCells = new Map();
     const forestCellKey = (x, z) => `${Math.floor(x / forestCellSize)}:${Math.floor(z / forestCellSize)}`;
@@ -675,6 +678,18 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
     const grassMats = [0x71864b, 0x879052, 0x5f7944].map((color) =>
       new THREE.MeshStandardMaterial({ color, roughness: 1, vertexColors: true, side: THREE.DoubleSide })
     );
+    const grassBladeColors = grassMats.map((mat, variant) => {
+      const base = new THREE.Color(mat.color), colors = new Float32Array(bladePositions.length);
+      for (let vertex = 0; vertex < bladePositions.length / 3; vertex++) {
+        const height = bladePositions[vertex * 3 + 1];
+        const face = (vertex * 7 + variant * 3) % 5;
+        const shade = 0.72 + height * 0.34 + face * 0.025;
+        colors[vertex * 3] = THREE.MathUtils.clamp(base.r * shade, 0, 1);
+        colors[vertex * 3 + 1] = THREE.MathUtils.clamp(base.g * shade, 0, 1);
+        colors[vertex * 3 + 2] = THREE.MathUtils.clamp(base.b * shade, 0, 1);
+      }
+      return colors;
+    });
     const groundCoverNormalCanvas = document.createElement('canvas');
     groundCoverNormalCanvas.width = 64; groundCoverNormalCanvas.height = 64;
     const groundCoverNormalCtx = groundCoverNormalCanvas.getContext('2d');
