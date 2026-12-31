@@ -5,7 +5,7 @@ import { buildCityMap } from './maps.js';
 import { WEAPONS } from './weapons.js';
 import { createActor } from './actors.js';
 import { SoundEngine } from './audio.js';
-import { loadTerrainElevation, terrainHeight, terrainSurfaceHeight, waterAt, waterActorVisualSink } from './terrain.js';
+import { loadTerrainElevation, terrainHeight, terrainSurfaceHeight, waterAt, waterActorSurfaceLift } from './terrain.js';
 import { getWaterFeatures } from './terrain.js';
 import { PhysicsQueries } from './physics.js';
 import { actorIntersectsSolid, raySolidDistance } from './collision.js';
@@ -1470,7 +1470,7 @@ renderer.setAnimationLoop(() => {
         a.waterProbePosition = a.p.clone();
         a.waterProbeClock = 0.4;
       }
-      a.root.position.set(a.p.x, a.p.y + (a.bob || 0) + waterActorVisualSink(a.waterDepth || 0), a.p.z);
+      a.root.position.set(a.p.x, a.p.y + (a.bob || 0) + waterActorSurfaceLift(a.waterDepth || 0), a.p.z);
       a.root.rotation.y = a.yaw;
     }
     const buildingCullSq = gameMode === 'battle-royale' ? 3500 * 3500 : 1200 * 1200;
