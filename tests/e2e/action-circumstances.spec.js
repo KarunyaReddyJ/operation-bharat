@@ -37,6 +37,12 @@ test('human locomotion: idle, walk, sprint, jump and land on dry terrain', async
   await keys(page,{KeyW:1}); await wait(page,2200); const walk = await snap(page);
   const walkDist = Math.hypot(walk.player.position[0]-idle.player.position[0],walk.player.position[2]-idle.player.position[2]);
   expect(walkDist,'W should translate actor, not only animate legs').toBeGreaterThan(1.2); finite(walk.player.position,'walk');
+  expect(walk.player.rig?.animationMode,'player should use a driven rig, not bind pose').not.toBe('bind-pose');
+  const idleLeg = idle.player.rig?.leftUpperLegQuaternion, walkLeg = walk.player.rig?.leftUpperLegQuaternion;
+  expect(idleLeg && walkLeg,'rig should expose left leg pose for QA').toBeTruthy();
+  expect(Math.max(...idleLeg.map((v,i)=>Math.abs(v-walkLeg[i]))),'walking should alter leg joint pose').toBeGreaterThan(0.02);
+  expect(walk.player.rig?.weaponSocketParent,'rifle should be parented to hand socket').toMatch(/Hand/i);
+  expect(walk.player.rig?.weaponMountWorld,'weapon mount world transform').toHaveLength(3);
   await keys(page,{KeyW:1,ShiftLeft:1}); await wait(page,2200); const sprint = await snap(page);
   const sprintDist = Math.hypot(sprint.player.position[0]-walk.player.position[0],sprint.player.position[2]-walk.player.position[2]);
   expect(sprintDist,'sprint should be faster than walk').toBeGreaterThan(walkDist*1.15); finite(sprint.player.position,'sprint');
