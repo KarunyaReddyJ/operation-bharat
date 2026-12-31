@@ -63,7 +63,7 @@ test('water: river sample, movement and recovery remain finite and alive; ground
   expect(terrain.roughnessMap,'ground roughness map active').toBe(true); expect(terrain.vertexColors,'regional biome tint remains').toBe(true);
   await landAt(page,-3000,3000); const dryStart = await snap(page); await keys(page,{KeyW:1}); await wait(page,1600); const dryWalk = await snap(page); await keys(page,{});
   const dryDistance = Math.hypot(dryWalk.player.position[0]-dryStart.player.position[0],dryWalk.player.position[2]-dryStart.player.position[2]);
-  await landAt(page,-2800,-340); const waterStart = await snap(page); await keys(page,{KeyW:1}); await wait(page,1600); const wet = await snap(page);
+  await landAt(page,-2800,-340); await wait(page,500); const waterStart = await snap(page); expect(waterStart.player.waterDepth,'water probe must classify river before speed sample').toBeGreaterThan(0.55); await keys(page,{KeyW:1}); await wait(page,1600); const wet = await snap(page);
   const waterDistance = Math.hypot(wet.player.position[0]-waterStart.player.position[0],wet.player.position[2]-waterStart.player.position[2]);
   expect(waterDistance,'swimming should still move the actor').toBeGreaterThan(0.4); expect(waterDistance,'water locomotion should be slower than land walking').toBeLessThan(dryDistance*0.9);
   finite(wet.player.position,'water position'); finite(wet.player.velocity,'water velocity'); expect(wet.player.hp).toBeGreaterThan(0);
@@ -90,7 +90,10 @@ test('weapon fire, reload and switch preserve valid ammo and player state', asyn
 test('vehicle enter, accelerate, move and exit restore player control', async ({ page }) => {
   test.setTimeout(180000); const { errors, consoleErrors } = await start(page,'hyderabad','battle-royale');
   const initial = await snap(page); expect(initial.vehicles.length,'map spawns drivable vehicles').toBeGreaterThan(0);
-  const vehicle = initial.vehicles.find(v => !v.occupied); expect(vehicle).toBeTruthy();
+  const vehicle = initial.vehicles.filter(v => !v.occupied).sort((a,b) => {
+    const clearance = v => Math.min(...initial.buildings.map(building => Math.hypot(v.x-building.position[0],v.z-building.position[2])), ...initial.vehicles.filter(other => other !== v).map(other => Math.hypot(v.x-other.x,v.z-other.z)));
+    return clearance(b)-clearance(a);
+  })[0]; expect(vehicle).toBeTruthy();
   await landAt(page,vehicle.x+2.8,vehicle.z); await page.keyboard.press('E'); await wait(page,500); const seated = await snap(page);
   expect(seated.player.vehicle,'E should enter nearby vehicle').not.toBeNull();
   expect(seated.vehicles.find(v => Math.abs(v.x-vehicle.x)<0.1 && Math.abs(v.z-vehicle.z)<0.1)?.occupied).toBe(true);
