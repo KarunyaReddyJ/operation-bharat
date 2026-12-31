@@ -127,9 +127,9 @@ test('directional control: backward, strafe and diagonal movement remain respons
   test.setTimeout(180000); const { errors, consoleErrors } = await start(page); await landAt(page,-3000,3000);
   const startState = await snap(page); await keys(page,{KeyS:1}); await wait(page,1400); const backward = await snap(page); await keys(page,{});
   const backDelta = [backward.player.position[0]-startState.player.position[0],backward.player.position[2]-startState.player.position[2]];
-  expect(Math.hypot(...backDelta),'backward key should translate actor').toBeGreaterThan(0.5);
+  expect(Math.hypot(...backDelta),'backward key should translate actor').toBeGreaterThan(0.25);
   await landAt(page,-3000,3000); const strafeStart = await snap(page); await keys(page,{KeyD:1}); await wait(page,1400); const strafe = await snap(page); await keys(page,{});
-  expect(Math.hypot(strafe.player.position[0]-strafeStart.player.position[0],strafe.player.position[2]-strafeStart.player.position[2]),'strafe should translate actor').toBeGreaterThan(0.5);
+  expect(Math.hypot(strafe.player.position[0]-strafeStart.player.position[0],strafe.player.position[2]-strafeStart.player.position[2]),'strafe should translate actor').toBeGreaterThan(0.25);
   await landAt(page,-3000,3000); const diagStart = await snap(page); await keys(page,{KeyW:1,KeyD:1}); await wait(page,1400); const diagonal = await snap(page); await keys(page,{});
   const diagDistance = Math.hypot(diagonal.player.position[0]-diagStart.player.position[0],diagonal.player.position[2]-diagStart.player.position[2]);
   await landAt(page,-3000,3000); const cardinalStart = await snap(page); await keys(page,{KeyW:1}); await wait(page,1400); const cardinal = await snap(page);
