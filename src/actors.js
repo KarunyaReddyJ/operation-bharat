@@ -30,6 +30,7 @@ const ANIMATION_STATE_CLIPS = {
   death: ['Death01', 'Crouch_Idle_Loop', 'Idle_Loop'],
   vehicle: ['Driving_Loop', 'Idle_Loop', 'Walk_Loop'],
   jet: ['Jump_Loop', 'Jump_Start', 'Jog_Fwd_Loop', 'Walk_Loop'],
+  swim: ['Jog_Fwd_Loop', 'Walk_Loop', 'Idle_Loop'],
   prone: ['Crouch_Idle_Loop', 'Idle_Loop', 'Pistol_Idle_Loop'],
   crawl: ['Crouch_Fwd_Loop', 'Walk_Loop', 'Jog_Fwd_Loop', 'Idle_Loop'],
   swap: ['Pistol_Idle_Loop', 'Pistol_Aim_Neutral', 'Idle_Loop']
@@ -553,7 +554,8 @@ export function createActor(name, accentHex, isBot, scene, assets) {
       this.requestedAnimationState = state || null;
     },
     animateAction(dt, speed, grounded, jetting, firing, aiming = false) {
-      const activePose = this.requestedAnimationState === 'vehicle' ? 'sit' : this.pose;
+      const activePose = this.requestedAnimationState === 'vehicle' ? 'sit' : this.requestedAnimationState === 'swim' ? 'swim' : this.pose;
+      const swimming = activePose === 'swim';
       if (mixer) {
         const justLanded = grounded && this.previousGrounded === false;
         const justJumped = !grounded && this.previousGrounded !== false;
@@ -603,11 +605,14 @@ export function createActor(name, accentHex, isBot, scene, assets) {
       const crouched = activePose === 'crouch';
       const seated = activePose === 'sit';
       const prone = activePose === 'prone';
-      this.bob = grounded && !prone && !seated ? Math.abs(Math.sin(this.walk * 2)) * (speed > 6.8 ? 0.09 : 0.05) * strideAmount : 0;
+      this.bob = swimming ? Math.sin(this.walk * 1.6) * 0.065 : grounded && !prone && !seated ? Math.abs(Math.sin(this.walk * 2)) * (speed > 6.8 ? 0.09 : 0.05) * strideAmount : 0;
       this.legs.forEach((leg, i) => {
         const phase = this.walk + i * Math.PI;
         let hipX, kneeX;
-        if (seated) {
+        if (swimming) {
+          hipX = -0.24 + Math.sin(phase * 1.35) * 0.38;
+          kneeX = 0.52 + Math.max(0, -Math.cos(phase * 1.35)) * 0.30;
+        } else if (seated) {
           hipX = -1.05;
           kneeX = 1.65;
         } else if (prone) {
@@ -625,9 +630,9 @@ export function createActor(name, accentHex, isBot, scene, assets) {
       });
       this.arms.forEach(({ shoulder, elbow, side }, i) => {
         const phase = this.walk + (i ? Math.PI : 0);
-        const shoulderX = jetting && !grounded ? -0.48 : !grounded ? -0.14 : (firing || aiming) ? 0.98 : (prone ? 0.38 : 0.86) + Math.sin(phase + Math.PI) * 0.20 * strideAmount;
+        const shoulderX = swimming ? 0.22 + Math.sin(phase * 1.2) * 0.52 : jetting && !grounded ? -0.48 : !grounded ? -0.14 : (firing || aiming) ? 0.98 : (prone ? 0.38 : 0.86) + Math.sin(phase + Math.PI) * 0.20 * strideAmount;
         const shoulderZ = side * (firing ? 0.10 : aiming ? 0.07 : 0.04);
-        const elbowX = jetting && !grounded ? -0.55 : firing ? -0.78 : aiming ? -0.62 : -0.28;
+        const elbowX = swimming ? -0.42 - Math.max(0, Math.cos(phase * 1.2)) * 0.28 : jetting && !grounded ? -0.55 : firing ? -0.78 : aiming ? -0.62 : -0.28;
         shoulder.rotation.x += (shoulderX - shoulder.rotation.x) * poseEase;
         shoulder.rotation.z += (shoulderZ - shoulder.rotation.z) * poseEase;
         elbow.rotation.x += (elbowX - elbow.rotation.x) * poseEase;
@@ -639,19 +644,20 @@ export function createActor(name, accentHex, isBot, scene, assets) {
           const target = entry.rest.clone().multiply(new THREE.Quaternion().setFromAxisAngle(axis, angle));
           entry.bone.quaternion.slerp(target, poseEase);
         };
-        const stride = grounded && !prone && !seated ? Math.sin(this.walk) * 0.62 * strideAmount : 0;
-        const leftLeg = prone ? -0.8 : seated ? -0.9 : crouched ? -0.45 : stride;
-        const rightLeg = prone ? -0.8 : seated ? -0.9 : crouched ? -0.45 : -stride;
+        const stride = grounded && !prone && !seated && !swimming ? Math.sin(this.walk) * 0.62 * strideAmount : 0;
+        const swimKick = swimming ? Math.sin(this.walk * 1.35) * 0.34 : 0;
+        const leftLeg = swimming ? -0.22 + swimKick : prone ? -0.8 : seated ? -0.9 : crouched ? -0.45 : stride;
+        const rightLeg = swimming ? -0.22 - swimKick : prone ? -0.8 : seated ? -0.9 : crouched ? -0.45 : -stride;
         driveBone('UpperLeg.L', new THREE.Vector3(1, 0, 0), leftLeg);
         driveBone('UpperLeg.R', new THREE.Vector3(1, 0, 0), rightLeg);
         driveBone('LowerLeg.L', new THREE.Vector3(1, 0, 0), prone ? 0.3 : Math.max(0, -stride) * 0.8 + (crouched ? 0.65 : 0));
         driveBone('LowerLeg.R', new THREE.Vector3(1, 0, 0), prone ? 0.3 : Math.max(0, stride) * 0.8 + (crouched ? 0.65 : 0));
-        const armRaise = jetting && !grounded ? -0.55 : firing || aiming ? -0.82 : -0.34;
+        const armRaise = swimming ? 0.18 + Math.sin(this.walk * 1.2) * 0.34 : jetting && !grounded ? -0.55 : firing || aiming ? -0.82 : -0.34;
         driveBone('UpperArm.L', new THREE.Vector3(1, 0, 0), armRaise - stride * 0.2);
         driveBone('UpperArm.R', new THREE.Vector3(1, 0, 0), armRaise + stride * 0.2);
-        driveBone('LowerArm.L', new THREE.Vector3(1, 0, 0), firing || aiming ? -0.7 : -0.2);
-        driveBone('LowerArm.R', new THREE.Vector3(1, 0, 0), firing || aiming ? -0.7 : -0.2);
-        driveBone('Hips', new THREE.Vector3(1, 0, 0), prone ? -1.15 : 0);
+        driveBone('LowerArm.L', new THREE.Vector3(1, 0, 0), swimming ? -0.42 : firing || aiming ? -0.7 : -0.2);
+        driveBone('LowerArm.R', new THREE.Vector3(1, 0, 0), swimming ? -0.42 : firing || aiming ? -0.7 : -0.2);
+        driveBone('Hips', new THREE.Vector3(1, 0, 0), swimming ? -0.24 : prone ? -1.15 : 0);
       }
       this.recoil = Math.max(0, (this.recoil || 0) - dt * 7);
       weaponMount.position.z = weaponMountBasePosition.z - this.recoil * 0.10;
