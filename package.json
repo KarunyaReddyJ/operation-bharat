@@ -8,8 +8,9 @@
     "build": "vite build",
     "verify:artifacts": "node scripts/verify-artifacts.mjs",
     "validate:models": "node scripts/validate-art-assets.mjs",
+    "test:unit": "node --test tests/unit/*.test.js",
     "test:e2e": "playwright test",
-    "verify": "npm run build && npm run verify:artifacts && npm run validate:models && npm run test:e2e",
+    "verify": "npm run test:unit && npm run build && npm run verify:artifacts && npm run validate:models && npm run test:e2e",
     "preview": "vite preview --host"
   },
   "dependencies": {
