@@ -9,6 +9,7 @@ import { loadTerrainElevation, terrainHeight, terrainSurfaceHeight, waterAt, wat
 import { getWaterFeatures } from './terrain.js';
 import { PhysicsQueries } from './physics.js';
 import { actorIntersectsSolid, raySolidDistance } from './collision.js';
+import { getVehicleSteerInput, getVehicleYawDelta } from './vehicleControls.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game-canvas');
@@ -337,11 +338,11 @@ function driveVehicle(actor, dt) {
   const vehicle = actor.vehicle;
   if (!vehicle) return;
   const throttle = (keys.KeyW | 0) - (keys.KeyS | 0) + stick[1];
-  const steer = (keys.KeyD | 0) - (keys.KeyA | 0) + stick[0];
+  const steer = getVehicleSteerInput(keys, stick);
   if (Math.abs(throttle) > 0.05) vehicle.speed += Math.sign(throttle) * 15 * Math.abs(throttle) * dt;
   else vehicle.speed *= Math.max(0, 1 - dt * 1.65);
   vehicle.speed = THREE.MathUtils.clamp(vehicle.speed, -8, vehicle.maxSpeed || 30);
-  if (Math.abs(vehicle.speed) > 0.2) vehicle.yaw += steer * Math.sign(vehicle.speed) * (0.35 + Math.abs(vehicle.speed) * 0.045) * dt;
+  vehicle.yaw += getVehicleYawDelta(steer, vehicle.speed, dt);
   const nextX = vehicle.x + Math.sin(vehicle.yaw) * vehicle.speed * dt;
   const nextZ = vehicle.z + Math.cos(vehicle.yaw) * vehicle.speed * dt;
   if (Math.abs(nextX) < 3980 && Math.abs(nextZ) < 3980 && !vehicleBlocked(vehicle, nextX, nextZ)) {
