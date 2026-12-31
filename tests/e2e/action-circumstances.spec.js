@@ -15,7 +15,7 @@ async function start(page, map = 'hyderabad', mode = 'arena', quality = 'medium'
   await expect.poll(() => page.evaluate(() => Boolean(window.__GAME_TEST__))).toBe(true);
   await page.locator(`[data-mode="${mode}"]`).click();
   await page.locator('#sel-map').selectOption(map);
-  await page.locator('#sel-quality').selectOption(quality);
+  await page.locator('#sel-quality').selectOption(quality,{force:true});
   await page.locator('#btn-deploy').click();
   await page.waitForTimeout(12000);
   if (await page.locator('#menu').isVisible()) throw new Error(`Match launch failed. menu=${await page.locator('#menu-msg').textContent()} errors=${errors.join('\n')}`);
