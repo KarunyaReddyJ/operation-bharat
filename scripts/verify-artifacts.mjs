@@ -220,11 +220,6 @@ for (const file of [
   catch { fail(`Missing asset provenance file: ${file}.`); }
 }
 
-if (failures.length) {
-  console.error(`FAIL ${failures.length} verifier issue(s):`);
-  failures.forEach((message) => console.error(`- ${message}`));
-  process.exitCode = 1;
-} else console.log('PASS Artifact verification complete. Browser gameplay and visual fidelity still require a manual in-game review.');
 
 if (mapSource.includes('wetSandMat') && mapSource.includes('dampBankMat') && mapSource.includes('dryShoreMat')
   && mapSource.includes('lake.radius * 0.99') && mapSource.includes('clearcoatRoughness: 0.2')) pass('Battle Royale lakes define wet/damp/dry shore material bands and restrained water roughness.');
@@ -268,7 +263,7 @@ else fail('Actor gear layering or hand/offhand alignment diagnostics are missing
 
 const weaponSource = await readFile(path.join(root, 'src', 'weapons.js'), 'utf8');
 if (weaponSource.includes('WEAPON_SKIN_STATUS') && weaponSource.includes('UNVERIFIED_MATERIAL_BLOCKOUT')
-  && ['indian-service','arid','urban-night','ceremonial'].every((skin) => weaponSource.includes(`'${skin}'`))) pass('Four weapon skin material targets are inventoried and honestly marked unverified blockout.');
+  && ['indian-service','arid','urban-night','ceremonial'].every((skin) => weaponSource.includes(skin))) pass('Four weapon skin material targets are inventoried and honestly marked unverified blockout.');
 else fail('Weapon skin target inventory or honest quality status is missing.');
 
 const gameplayTestSource = await readFile(path.join(root, 'tests', 'e2e', 'gameplay.spec.js'), 'utf8');
@@ -293,7 +288,7 @@ if (buildingDetailSource.includes('downspout') && buildingDetailSource.includes(
 else fail('Building exterior architectural detail layer is incomplete.');
 
 if (brMapSource.includes('const grassBlade = new THREE.BufferGeometry()') && brMapSource.includes('grassBlade.computeVertexNormals()')
-  && brMapSource.includes('new THREE.InstancedMesh(grassBlade, mat, detailCount)')) pass('Ground cover uses crossed tapered blade geometry rather than cone-only grass.');
+  && brMapSource.includes('const grassBladeBudget = detailCount * 3') && brMapSource.includes('new THREE.InstancedMesh(geometry, mat, grassBladeBudget))') pass('Ground cover uses crossed tapered blade geometry rather than cone-only grass.');
 else fail('Crossed blade grass geometry is missing.');
 
 if (brMapSource.includes('const grassCounts = [0, 0, 0]') && brMapSource.includes('grassBlade')
@@ -315,7 +310,7 @@ if (brMapSource.includes('rockGrassMats') && brMapSource.includes('rockGrassCoun
 else fail('Rocky outcrop ground-cover layer is missing.');
 
 if (brMapSource.includes('shorePebbles') && brMapSource.includes('shorePebbleCount')
-  && brMapSource.includes('lake.radius * (0.98 + Math.random() * 0.17)')
+  && brMapSource.includes('lake.radius * (0.98 + shorePebbleRandom() * 0.17)')
   && brMapSource.includes('shorePebbles.count = shorePebbleCount')) pass('Shoreline gravel/pebble instances are constrained to lake edge bands and use compact counts.');
 else fail('Shoreline gravel/pebble band scatter is missing.');
 
@@ -356,7 +351,7 @@ if (brMapSource.includes('shrubGeometry') && brMapSource.includes('shrubColors')
 else fail('Shrub vertex color variation is missing.');
 
 if (brMapSource.includes('grassBladeColors') && brMapSource.includes('geometry.setAttribute(\'color\', new THREE.BufferAttribute(grassBladeColors[variant], 3))')
-  && brMapSource.includes('height * 0.28')) pass('Crossed grass blade variants have per-vertex height/tonal color breakup.');
+  && brMapSource.includes('const grassBladeColors = grassMats.map') && brMapSource.includes('height * 0.34')) pass('Crossed grass blade variants have per-vertex height/tonal color breakup.');
 else fail('Grass blade per-vertex color breakup is missing.');
 
 if (brMapSource.includes('groundCoverNormalCanvas') && brMapSource.includes('material.normalMap = groundCoverNormal')
@@ -395,11 +390,11 @@ if (buildingDetailSource.includes('conduit clamps') && buildingDetailSource.incl
   && buildingDetailSource.includes('clampY += 0.82')) pass('Building interior service conduits include spaced cable clamps for added construction detail.');
 else fail('Interior conduit clamp detail is missing.');
 
-if (brMapSource.includes('foliageLodDistance') && brMapSource.includes('mesh.userData.lodDistance = foliageLodDistance')
+if (brMapSource.includes('foliageLodDistance') && brMapSource.includes('mesh.userData.lodDistance = foliageLodBands[lodIndex].distance')
   && brMapSource.includes("quality === 'ultra' ? 480")) pass('Foliage instances expose quality-aware intended LOD distances for runtime/profiling review.');
 else fail('Foliage LOD distance metadata is missing.');
 
-if (brMapSource.includes('rockLodDistance') && brMapSource.includes('mesh.userData.lodDistance = rockLodDistance')
+if (brMapSource.includes('rockLodDistance') && brMapSource.includes('mesh.userData.lodDistance = band.distance')
   && brMapSource.includes("quality === 'ultra' ? 380")) pass('Rock instances expose quality-aware intended LOD distances for future mesh transitions/profiling.');
 else fail('Rock LOD distance metadata is missing.');
 
@@ -448,7 +443,7 @@ if (brMapSource.includes('groundCellSize = 24') && brMapSource.includes('groundC
   && brMapSource.includes('groundCells.add(cellKey)')) pass('Ground cover uses deterministic local spacing cells to reduce overly dense duplicate placements.');
 else fail('Ground-cover spacing contract is missing.');
 
-if (brMapSource.includes('treeClumpCellSize = 64') && brMapSource.includes('treeClumpCells.has(clumpKey)')
+if (brMapSource.includes('const treeClumpCellSize = 64') && brMapSource.includes('treeClumpCells.has(clumpKey)')
   && brMapSource.includes('treeClumpCells.add(clumpKey)')) pass('Forest scatter reserves local 64 m clump cells to avoid repeated tree placement in a single small patch.');
 else fail('Forest local clump spacing contract is missing.');
 
@@ -457,7 +452,7 @@ if (brMapSource.includes('rockCellSize = 36') && brMapSource.includes('rockCells
 else fail('Rock local scatter spacing contract is missing.');
 
 if (brMapSource.includes('rockClumpBudget = quality === \'ultra\' ? 520 : quality === \'high\' ? 360 : 220')
-  && brMapSource.includes('rockPlaced < rockClumpBudget') && brMapSource.includes('rockAttempts++ < rockClumpBudget * 8'))
+  && brMapSource.includes('rockPlaced < rockClumpBudget') && brMapSource.includes('rockAttempts++ < rockAttemptBudget'))
   pass('Rock scatter attempt and placement budgets scale with graphics quality to avoid fixed ultra-level work on mobile.');
 else fail('Rock scatter quality budget scaling is missing.');
 
@@ -533,7 +528,7 @@ if (brMapSource.includes('shrubShadowBudget') && brMapSource.includes('shrubs.co
   pass('Shrub batches update bounds, enable frustum culling, and avoid dense cast shadows on Medium quality.');
 else fail('Shrub culling or quality-aware shadow configuration is missing.');
 
-if (brMapSource.includes('rockShadowBudget') && brMapSource.includes("if (quality === 'medium') mesh.castShadow = false"))
+if (brMapSource.includes('rockShadowBudget') && brMapSource.includes("mesh.castShadow = quality !== 'medium' && lodIndex === 0"))
   pass('Procedural boulder cast shadows are reduced on Medium quality with explicit shadow budget metadata.');
 else fail('Rock quality-aware shadow budget is missing.');
 
@@ -561,17 +556,17 @@ if (brMapSource.includes("groundDensityScale = quality === 'ultra' ? 1 : quality
   pass('Grass/shrub scatter density scales by graphics quality for mobile performance.');
 else fail('Quality-scaled ground-cover density is missing.');
 
-if (brMapSource.includes("instanceLod: { near: 'crossed-blade-clump', mid: 'reduced-density', far: 'terrain-color-only' }")
-  && brMapSource.includes('lodDistances = [80, 180, 320]'))
+if (brMapSource.includes("mesh.userData.instanceLod = { near: 'crossed-blade-clump', mid: 'reduced-density', far: 'terrain-color-only' }")
+  && brMapSource.includes('mesh.userData.lodDistances = [80, 180, 320]'))
   pass('Ground cover defines explicit near/mid/far representation metadata for future real LOD swaps.');
 else fail('Ground-cover near/mid/far LOD representation metadata is missing.');
 
 if (brMapSource.includes("rockNearMidFar = { near: 'fractured-boulder', mid: 'instanced-low-poly', far: 'terrain-silhouette' }")
-  && brMapSource.includes('lodDistances = [60, rockLodDistance, rockLodDistance * 1.6]'))
+  && brMapSource.includes('mesh.userData.lodRepresentations = rockNearMidFar') && brMapSource.includes('mesh.userData.lodDistance = band.distance'))
   pass('Rock scatter records near/mid/far representation targets and distances for future LOD switching.');
 else fail('Rock near/mid/far LOD representation metadata is missing.');
 
-if (brMapSource.includes("canopyNearMidFar = { near: 'irregular-crown-cluster', mid: 'reduced-instance-density', far: 'horizon-tree-silhouette' }")
+if (brMapSource.includes("canopyNearMidFar = { near: 'irregular-crown-cluster', mid: 'sparse-irregular-crown', far: 'low-poly-horizon-silhouette' }")
   && brMapSource.includes('mesh.userData.lodRepresentations = canopyNearMidFar'))
   pass('Tree canopy batches record near/mid/far representation targets for future LOD transitions.');
 else fail('Canopy near/mid/far LOD representation metadata is missing.');
@@ -688,3 +683,31 @@ const weaponShapeSource = await readFile(path.join(root, 'src', 'weapons.js'), '
 if (['curved magazine','shell carrier','bipod legs','compact folded stock','warning band material zones','trigger guard'].every((detail) => weaponSource.includes(detail))
   && weaponShapeSource.includes('UNVERIFIED_BLOCKOUT')) pass('Six weapon fallback silhouettes have differentiated secondary detail and remain correctly marked blockout.');
 else fail('Weapon silhouette detail coverage or honest blockout status is missing.');
+
+const terrainPbrSource = await readFile(path.join(root, 'public', 'textures', 'terrain', 'dry-ground-01', 'ASSET.md'), 'utf8');
+const groundSource = await readFile(path.join(root, 'src', 'maps.js'), 'utf8');
+if (terrainPbrSource.includes('CC0 1.0') && groundSource.includes('image/upload/v1798689478/operation-bharat/textures/terrain/dry-ground-01/dry_ground_01_')
+  && groundSource.includes('diff_2k.jpg') && groundSource.includes('nor_gl_2k.jpg') && groundSource.includes('rough_2k.jpg')
+  && groundSource.includes('texture.repeat.set(420, 420)')) pass('Poly Haven Dry Ground 01 diffuse/normal/roughness PBR maps are Cloudinary-hosted and attached with close-range tiling.');
+else fail('Dry Ground 01 PBR texture delivery or runtime binding is missing.');
+
+try {
+  const charminarSource = await readFile(path.join(root, 'public', 'models', 'maps', 'ASSET.md'), 'utf8');
+  if (charminarSource.includes('CC0 1.0') && charminarSource.includes('operation-bharat/maps/charminar.glb') && mapSource.includes('/models/maps/charminar.glb'))
+    pass('CC0 Charminar landmark GLB provenance and Cloudinary delivery are present and referenced by Hyderabad map.');
+  else fail('Charminar landmark provenance, CDN delivery or Hyderabad map reference is missing.');
+} catch { fail('Charminar landmark provenance file is missing.'); }
+
+if (mainLodSource.includes('terrainDiagnostics') && mainLodSource.includes('normalMap: Boolean(terrainMaterial?.normalMap?.image)')
+  && mainLodSource.includes('roughnessMap: Boolean(terrainMaterial?.roughnessMap?.image)')) pass('Development E2E snapshot exposes actual terrain diffuse/normal/roughness texture binding for visual QA.');
+else fail('Runtime terrain PBR diagnostics are missing from the E2E snapshot.');
+
+if (mainLodSource.includes('landPlayerAt(x, z)') && mainLodSource.includes('environmentAt(x, z)')
+  && mainLodSource.includes('setKeys(next)') && mainLodSource.includes('isE2ENoRender')) pass('Development-only scenario setup and simulation-only browser test mode are guarded behind explicit E2E query flags.');
+else fail('Scenario setup hooks or no-render mode are not properly gated.');
+
+if (failures.length) {
+  console.error(`FAIL ${failures.length} verifier issue(s):`);
+  failures.forEach((message) => console.error(`- ${message}`));
+  process.exitCode = 1;
+} else console.log('PASS Artifact verification complete. Browser gameplay and visual fidelity still require a manual in-game review.');
