@@ -2,9 +2,16 @@ import * as THREE from 'three/webgpu';
 
 export const VEHICLE_CATALOG = Object.freeze({
   utility: {
-    id: 'utility', name: 'Military Utility 4×4', visual: '/models/vehicles/military-utility-4x4.glb',
+    id: 'utility', name: 'Military Utility 4×4',
+    visual: 'https://res.cloudinary.com/dn9zudir8/raw/upload/v1798879135/operation-bharat/vehicles/military-utility-vehicle-lod0.glb',
+    lods: [
+      'https://res.cloudinary.com/dn9zudir8/raw/upload/v1798879135/operation-bharat/vehicles/military-utility-vehicle-lod0.glb',
+      'https://res.cloudinary.com/dn9zudir8/raw/upload/v1798879139/operation-bharat/vehicles/military-utility-vehicle-lod1.glb',
+      'https://res.cloudinary.com/dn9zudir8/raw/upload/v1798879144/operation-bharat/vehicles/military-utility-vehicle-lod2.glb'
+    ],
+    fallbackVisual: '/models/vehicles/military-utility-4x4.glb',
     footprint: { length: 4.8, width: 2.2, height: 2.3 }, maxSpeed: 26, driveType: '4x4',
-    source: 'Mint Military Utility 4x4, CC0 1.0.'
+    source: 'Tevy Military Utility Vehicle v1, CC0 1.0; Cloudinary-hosted LOD0/1/2.'
   },
   rover: {
     id: 'rover', name: 'Vajra Six-Wheel Rover', visual: '/models/vehicles/planetary-rover-lod0.glb',
@@ -135,35 +142,93 @@ function makeRatha() {
 }
 
 async function makeUtility(assets) {
-  const loaded = await assets.tryLoadGLB('/models/vehicles/military-utility-4x4.glb');
-  if (!loaded) return null;
-  const root = new THREE.Group();
+  const spec = VEHICLE_CATALOG.utility;
+  const loadedLods = await Promise.all(spec.lods.map((path) => assets.tryLoadGLB(path)));
+  const lod0 = loadedLods[0];
+
+  if (!lod0) {
+    console.warn('[Operation Bharat] Cloudinary military utility LOD0 unavailable; trying the legacy local 4×4 fallback.');
+    const fallback = await assets.tryLoadGLB(spec.fallbackVisual);
+    if (!fallback) return null;
+    const root = new THREE.Group();
+    root.name = 'MilitaryUtility4x4Fallback';
+    const model = fallback.model;
+    model.updateMatrixWorld(true);
+    const bounds = new THREE.Box3().setFromObject(model);
+    const size = bounds.getSize(new THREE.Vector3());
+    const scale = size.length() > 0 ? spec.footprint.length / Math.max(size.x, size.z) : 1;
+    model.scale.setScalar(scale);
+    model.position.set(
+      -(bounds.min.x + bounds.max.x) * 0.5 * scale,
+      -bounds.min.y * scale,
+      -(bounds.min.z + bounds.max.z) * 0.5 * scale
+    );
+    root.add(model);
+    const seat = new THREE.Group();
+    seat.name = 'driver_seat_socket';
+    seat.position.set(0.05, 1.03, 1.18);
+    root.add(seat);
+    const weaponHolster = new THREE.Group();
+    weaponHolster.name = 'weapon_stow_socket';
+    weaponHolster.position.set(0.62, 0.88, 0.05);
+    root.add(weaponHolster);
+    return { mesh: root, seat, weaponHolster, wheels: [], steering: [], doors: [], scale, lodCount: 1, assetSource: 'legacy-local-fallback' };
+  }
+
+  const root = new THREE.LOD();
   root.name = 'MilitaryUtility4x4';
-  const model = loaded.model;
-  model.updateMatrixWorld(true);
-  const bounds = new THREE.Box3().setFromObject(model);
+  const source = loadedLods.map((item, index) => ({ item, index })).filter(({ item }) => Boolean(item));
+  lod0.model.updateMatrixWorld(true);
+  const bounds = new THREE.Box3().setFromObject(lod0.model);
   const size = bounds.getSize(new THREE.Vector3());
   const length = Math.max(size.x, size.z);
-  const scale = length > 0 ? 4.8 / length : 1;
-  model.scale.setScalar(scale);
-  model.position.set(
-    -(bounds.min.x + bounds.max.x) * 0.5 * scale,
-    -bounds.min.y * scale,
-    -(bounds.min.z + bounds.max.z) * 0.5 * scale
-  );
-  model.traverse((object) => {
-    if (object.isMesh) { object.castShadow = true; object.receiveShadow = true; }
+  const scale = length > 0 ? spec.footprint.length / length : 1;
+  const center = bounds.getCenter(new THREE.Vector3());
+  const distances = [0, 115, 270];
+
+  source.forEach(({ item, index }) => {
+    const model = item.model;
+    model.scale.setScalar(scale);
+    model.position.set(-center.x * scale, -bounds.min.y * scale, -center.z * scale);
+    model.traverse((object) => {
+      if (object.isMesh) {
+        object.castShadow = true;
+        object.receiveShadow = true;
+        object.frustumCulled = true;
+      }
+    });
+    root.addLevel(model, distances[index] ?? index * 150);
   });
-  root.add(model);
+
+  root.updateMatrixWorld(true);
+  const modelForNodes = lod0.model;
+  const wheels = ['wheel_FL', 'wheel_FR', 'wheel_RL', 'wheel_RR']
+    .map((name) => modelForNodes.getObjectByName(name)).filter(Boolean);
+  const steering = ['steer_FL', 'steer_FR']
+    .map((name) => modelForNodes.getObjectByName(name)).filter(Boolean);
+  const doors = ['door_FL', 'door_FR', 'door_RL', 'door_RR']
+    .map((name) => modelForNodes.getObjectByName(name)).filter(Boolean);
+
   const seat = new THREE.Group();
   seat.name = 'driver_seat_socket';
-  seat.position.set(0.05, 1.03, 1.18);
+  seat.position.set(0.05, Math.min(1.25, size.y * scale * 0.42), size.z * scale * 0.16);
   root.add(seat);
   const weaponHolster = new THREE.Group();
   weaponHolster.name = 'weapon_stow_socket';
-  weaponHolster.position.set(0.62, 0.88, 0.05);
+  weaponHolster.position.set(0.62, Math.min(1.05, size.y * scale * 0.32), 0.05);
   root.add(weaponHolster);
-  return { mesh: root, seat, weaponHolster, wheels: [], steering: [], scale };
+
+  if (wheels.length !== 4) {
+    console.warn('[Operation Bharat] Utility vehicle loaded with ' + wheels.length + '/4 wheel pivots.');
+  }
+  if (steering.length !== 2) {
+    console.warn('[Operation Bharat] Utility vehicle loaded with ' + steering.length + '/2 front steering pivots.');
+  }
+
+  return {
+    mesh: root, seat, weaponHolster, wheels, steering, doors, scale,
+    lodCount: source.length, assetSource: 'cloudinary-tevy-cc0', assetLodDistances: source.map(({ index }) => distances[index])
+  };
 }
 
 async function makeRover(assets) {

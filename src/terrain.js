@@ -210,6 +210,21 @@ export function terrainHeight(x, z, battleRoyale = true, cityKey = 'hyderabad') 
     h += fbm(x / 1120 + 53, z / 930 - 31) * 18;
   }
 
+  // Slightly soften city blocks without flattening the surrounding basin.
+  h -= urbanWeight * Math.max(0, h - 18) * 0.42;
+
+  // The game frame remains local and fictional, while its broad elevation
+  // relief comes from a compact SRTM crop centered on the selected Indian city.
+  // Hand-authored ridges and drainage provide a controlled gameplay blend.
+  const dem = sampleDem(x, z, cityKey);
+  if (dem !== null) {
+    const base = cityElevation + (dem - DEM_MEAN[cityKey]) * 0.78;
+    h = mix(h, base, 0.72);
+  }
+
+  // Apply authored hydrology after the DEM blend. Carving before this point
+  // lets the DEM refill river beds and lake basins, leaving water surfaces
+  // below the ground collision mesh. The channel and basin must win that blend.
   const hydrology = CITY_HYDROLOGY[cityKey] || CITY_HYDROLOGY.hyderabad;
   const river = riverSample(x, z, hydrology.river);
   const riverD = river.distance;
@@ -225,18 +240,6 @@ export function terrainHeight(x, z, battleRoyale = true, cityKey = 'hyderabad') 
     h = mix(bankHeight, h, smooth((riverD - riverHalf) / (floodplain - riverHalf)));
   }
   for (const lake of hydrology.lakes) h += lakeDepression(x, z, lake, h);
-
-  // Slightly soften city blocks without flattening the surrounding basin.
-  h -= urbanWeight * Math.max(0, h - 18) * 0.42;
-
-  // The game frame remains local and fictional, while its broad elevation
-  // relief comes from a compact SRTM crop centered on the selected Indian city.
-  // Hand-authored ridges and drainage provide a controlled gameplay blend.
-  const dem = sampleDem(x, z, cityKey);
-  if (dem !== null) {
-    const base = cityElevation + (dem - DEM_MEAN[cityKey]) * 0.78;
-    h = mix(h, base, 0.72);
-  }
 
   // The square gameplay area is an island/region surrounded by water, not the
   // exposed edge of a finite plane. Fade its outer 700 m into a submerged

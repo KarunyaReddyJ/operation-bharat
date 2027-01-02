@@ -533,9 +533,25 @@ function shoot(a, dir) {
   }
 }
 
+function refreshActorWaterDepth(a, dt) {
+  if (gameMode !== 'battle-royale') {
+    a.waterDepth = 0;
+    return;
+  }
+  a.waterProbeClock = (a.waterProbeClock || 0) - dt;
+  const movedSinceWaterProbe = !a.waterProbePosition || a.waterProbePosition.distanceToSquared(a.p) > 1;
+  if (a.waterProbeClock <= 0 || movedSinceWaterProbe) {
+    const water = waterAt(a.p.x, a.p.z, currentMapKey);
+    a.waterDepth = water ? Math.max(0, water.level - terrainHeight(a.p.x, a.p.z, true, currentMapKey)) : 0;
+    a.waterProbePosition = a.p.clone();
+    a.waterProbeClock = 0.4;
+  }
+}
+
 function moveActor(a, dt, mx, mz, jet) {
   const poseSpeed = a.pose === 'prone' ? 0.34 : a.pose === 'crouch' ? 0.62 : a.pose === 'sit' ? 0 : 1;
   const waterSpeed = a.waterDepth > 0.55 && gameMode === 'battle-royale' ? 0.68 : 1;
+  a.lastMoveWaterSpeed = waterSpeed;
   mx *= poseSpeed * waterSpeed;
   mz *= poseSpeed * waterSpeed;
   const floorY = terrainSurfaceHeight(a.p.x, a.p.z, gameMode === 'battle-royale', currentMapKey);
@@ -1351,6 +1367,7 @@ function stepSim(dt) {
       continue;
     }
     a.cool = Math.max(0, a.cool - dt);
+    refreshActorWaterDepth(a, dt);
     if (a.rel > 0) {
       a.rel -= dt;
       if (a.rel <= 0) {
@@ -1462,14 +1479,6 @@ renderer.setAnimationLoop(() => {
     me.yaw += yawDelta * aimEase;
     me.pitch += (aimPitch - me.pitch) * aimEase;
     for (const a of actors) {
-      a.waterProbeClock = (a.waterProbeClock || 0) - dt;
-      const movedSinceWaterProbe = !a.waterProbePosition || a.waterProbePosition.distanceToSquared(a.p) > 1;
-      if (a.waterProbeClock <= 0 || movedSinceWaterProbe) {
-        const water = gameMode === 'battle-royale' ? waterAt(a.p.x, a.p.z, currentMapKey) : null;
-        a.waterDepth = water ? Math.max(0, water.level - terrainHeight(a.p.x, a.p.z, true, currentMapKey)) : 0;
-        a.waterProbePosition = a.p.clone();
-        a.waterProbeClock = 0.4;
-      }
       a.root.position.set(a.p.x, a.p.y + (a.bob || 0) + waterActorSurfaceLift(a.waterDepth || 0), a.p.z);
       a.root.rotation.y = a.yaw;
     }
@@ -1663,6 +1672,7 @@ if (isE2ETest) {
       return {
         running,
         mode: gameMode,
+        mapKey: currentMapKey,
         worldReady: true,
         terrain: terrainDiagnostics,
         foliageLODCounts: world.mapGroup?.userData?.foliageLodGroups?.map((set) => set.reduce((sum, mesh) => sum + mesh.count, 0)) || [],
@@ -1672,7 +1682,7 @@ if (isE2ETest) {
         firstPerson,
         player: me ? {
           position: me.p.toArray(), rootPosition: me.root.position.toArray(), velocity: me.v.toArray(), visible: me.root.visible, yaw: me.yaw,
-          grounded: Boolean(me.grounded), waterDepth: me.waterDepth || 0, hp: me.hp, fuel: me.fuel, ammo: [...me.ammo], weaponIndex: me.w, reloadTimer: me.rel, pose: me.pose, rig: rigDiagnostics, vehicle: me.vehicle ? { type: me.vehicle.type || me.vehicle.name || 'occupied', position: me.vehicle.position?.toArray?.() || null } : null,
+          grounded: Boolean(me.grounded), waterDepth: me.waterDepth || 0, waterSpeedFactor: me.lastMoveWaterSpeed ?? 1, hp: me.hp, fuel: me.fuel, ammo: [...me.ammo], weaponIndex: me.w, reloadTimer: me.rel, pose: me.pose, rig: rigDiagnostics, vehicle: me.vehicle ? { type: me.vehicle.type || me.vehicle.name || 'occupied', position: me.vehicle.position?.toArray?.() || null } : null,
           animationMode: me.animationMode,
           actorQuality: me.modelDiagnostics?.qualityStatus || 'UNVERIFIED',
           weaponSocketQuality: me.weaponMount?.userData?.socketQuality || 'UNVERIFIED',
@@ -1698,7 +1708,13 @@ if (isE2ETest) {
         aircraftForward: world.aircraft ? world.aircraft.getWorldDirection(new THREE.Vector3()).toArray() : null,
         aircraftFlightHeading: world.aircraft?.userData?.flightHeading ?? null,
         worldSolids: world.solids.map((solid) => ({ aabb: [...solid], center: solid.center || null, half: solid.half || null, yaw: solid.yaw ?? null })),
-        vehicles: (world.vehicles || []).map((vehicle) => ({ x: vehicle.x, z: vehicle.z, yaw: vehicle.yaw, speed: vehicle.speed, occupied: vehicle.occupied, type: vehicle.type || vehicle.name || 'vehicle' })),
+        vehicles: (world.vehicles || []).map((vehicle) => ({
+          x: vehicle.x, z: vehicle.z, yaw: vehicle.yaw, speed: vehicle.speed,
+          occupied: vehicle.occupied, id: vehicle.id || null, type: vehicle.type || vehicle.name || 'vehicle',
+          assetSource: vehicle.assetSource || null, lodCount: vehicle.lodCount || 0,
+          wheelPivotCount: vehicle.wheels?.length || 0, steeringPivotCount: vehicle.steering?.length || 0,
+          doorPivotCount: vehicle.doors?.length || 0, assetLodDistances: vehicle.assetLodDistances || []
+        })),
         pickups: (world.pickups || []).map((pickup) => ({ x: pickup.m?.position.x ?? pickup.x, y: pickup.m?.position.y ?? pickup.y, z: pickup.m?.position.z ?? pickup.z, t: pickup.t, kind: pickup.kind || (pickup.loot ? 'weapon' : 'medkit'), weapon: pickup.weapon ?? null })),
         buildings: (world.buildings || []).map((building) => ({
           type: building.type,
