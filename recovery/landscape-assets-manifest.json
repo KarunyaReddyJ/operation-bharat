@@ -1,0 +1,42 @@
+{
+  "recovery": {
+    "source_branch": "qa/gameplay-qa-graphics",
+    "source_local_commit": "b72930e",
+    "source_local_commit_full": "b72930e (local sandbox commit; original full object retained in Vercel snapshot)",
+    "parent_remote_commit": "6a42713",
+    "recovered_on": "2027-01-02",
+    "note": "The local commit added these five GLB candidate files and a composition preview. The preview-assets.html path already exists on the remote QA branch with the Cloudinary-hosted version (commit 2bb67c9); this recovery manifest preserves the local asset inventory without replacing that newer remote preview. Binary GLBs remain available in the persistent Vercel recovery sandbox and in Cloudinary at the URLs below."
+  },
+  "assets": [
+    {
+      "file": "public/assets/banyan.glb",
+      "bytes": 3984196,
+      "sha256": "24fe97143525fa8127333ffe4483ee389023c366beb81b7f05c4b195b366b091",
+      "cloudinary_url": "https://res.cloudinary.com/dn9zudir8/raw/upload/v1798708563/operation-bharat/issue-10-candidates/mint-cc0/banyan-tree.glb"
+    },
+    {
+      "file": "public/assets/grass.glb",
+      "bytes": 2498992,
+      "sha256": "ee34ff16e69a773fe11273412035c5ed42265152ad9ad9cc52e4a897d213e857",
+      "cloudinary_url": "https://res.cloudinary.com/dn9zudir8/raw/upload/v1798708559/operation-bharat/issue-10-candidates/mint-cc0/tall-wild-grass-clump.glb"
+    },
+    {
+      "file": "public/assets/river.glb",
+      "bytes": 2485412,
+      "sha256": "2849da62ea6a79f9b12cc6bd47f5b713f601b3826d0577e06cc603fa2ef311a6",
+      "cloudinary_url": "https://res.cloudinary.com/dn9zudir8/raw/upload/v1798708547/operation-bharat/issue-10-candidates/mint-cc0/river-valley-landscape.glb"
+    },
+    {
+      "file": "public/assets/rock.glb",
+      "bytes": 3566648,
+      "sha256": "701c1af08eed839111a836dd701e680db312b30256319eebdcfa4c447ba0a0a4",
+      "cloudinary_url": "https://res.cloudinary.com/dn9zudir8/raw/upload/v1798708551/operation-bharat/issue-10-candidates/mint-cc0/granite-cliff-rock.glb"
+    },
+    {
+      "file": "public/assets/tree.glb",
+      "bytes": 3302388,
+      "sha256": "04a9a8fb23e31ce1bb86799bbb6c7d4e7b355b75c48cee88aa050cbdf49f7573",
+      "cloudinary_url": "https://res.cloudinary.com/dn9zudir8/raw/upload/v1798708555/operation-bharat/issue-10-candidates/mint-cc0/realistic-green-tree.glb"
+    }
+  ]
+}
