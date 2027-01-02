@@ -37,7 +37,16 @@ if (!mapSource.includes('side: THREE.DoubleSide') || !mapSource.includes('new TH
 else pass('Lake water surfaces use a two-sided polygon mesh visible from above.');
 if (!mapSource.includes('TERRAIN_REGION_PALETTES') || !mapSource.includes('addTerrainRegionColors(land.geometry, mapKey)')) fail('Battle Royale ground is missing city/terrain-region color masks.');
 else if (!['hyderabad', 'mumbai', 'bengaluru', 'delhi'].every((city) => mapSource.includes(`  ${city}: { 'granite-ridge'`))) fail('One or more city-specific terrain palettes are missing.');
-else pass('Battle Royale ground applies four city palettes and terrain-region vertex color masks over shared PBR micro-detail.');
+else if (!mapSource.includes('const TERRAIN_PBR_SETS') || !mapSource.includes('assignTerrainMaterialGroups') || !mapSource.includes('geometry.addGroup') || !mapSource.includes('authoredBiomeTextureBlend: true')) fail('Battle Royale ground is missing region-assigned PBR material groups.');
+else pass('Battle Royale ground applies four city palettes and five region-assigned CC0 PBR material groups.');
+const terrainLicensePath = path.join(root, 'public', 'textures', 'terrain', 'README.md');
+try {
+  const terrainLicense = await readFile(terrainLicensePath, 'utf8');
+  if (!['dry_ground_01', 'rock_ground_02', 'dirt_aerial_02', 'coast_sand_01', 'asphalt_02'].every((asset) => terrainLicense.includes(asset))) fail('Terrain PBR source/license register is incomplete.');
+  else pass('Five terrain PBR source pages and CC0 license records are present.');
+} catch {
+  fail('Terrain PBR source/license register is missing.');
+}
 if (!mapSource.includes('const density = ({') || !mapSource.includes('const detailDensity = ({') || !mapSource.includes('waterAt(x, z, mapKey)')) fail('Vegetation scatter is not gated by biome density and water exclusion.');
 else pass('Tree and ground-cover scatter are region-density gated and reject water surfaces.');
 if (!mapSource.includes('new THREE.InstancedMesh(geometry, rockMaterials[type], Math.ceil(520 * band.densityScale))') || !mapSource.includes("region === 'granite-ridge' ? 0.82 : region === 'rocky-plateau' ? 0.2 : 0") || !mapSource.includes("!['granite-ridge', 'rocky-plateau', 'scrub-thicket'].includes(region)")) fail('Rock scatter is not instanced and restricted to rocky biomes.');
@@ -110,6 +119,17 @@ if (doorwayChecks === Object.keys(BUILDING_CATALOG).length * 16) pass(`${doorway
 if (placementChecks) pass(`${placementChecks} rotated building loot anchors clear wall and furniture colliders.`);
 if (!VEHICLE_CATALOG.utility || !VEHICLE_CATALOG.rover) fail('Utility and rover vehicle types are required.');
 else pass('Authored utility and rover vehicle types are registered.');
+const utilityLods = VEHICLE_CATALOG.utility?.lods || [];
+if (utilityLods.length !== 3 || utilityLods.some((url) => !url.startsWith('https://res.cloudinary.com/dn9zudir8/raw/upload/v'))) {
+  fail('Military utility vehicle must use three version-pinned Cloudinary GLB LODs.');
+} else {
+  pass('Military utility vehicle catalog references three version-pinned Cloudinary LODs.');
+}
+if (!VEHICLE_CATALOG.utility?.fallbackVisual || !VEHICLE_CATALOG.utility?.source?.includes('CC0 1.0')) {
+  fail('Military utility vehicle fallback and CC0 provenance must be explicit.');
+} else {
+  pass('Military utility vehicle fallback and CC0 provenance are explicit.');
+}
 
 for (const city of ['hyderabad', 'mumbai', 'bengaluru', 'delhi']) {
   const file = path.join(root, 'public', 'terrain-dem', `${city}.f32`);

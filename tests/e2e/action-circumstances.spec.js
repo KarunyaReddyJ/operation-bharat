@@ -65,6 +65,7 @@ test('water: river sample, movement and recovery remain finite and alive; ground
   const dryDistance = Math.hypot(dryWalk.player.position[0]-dryStart.player.position[0],dryWalk.player.position[2]-dryStart.player.position[2]);
   await landAt(page,-2800,-340); const waterStart = await snap(page); await keys(page,{KeyW:1}); await wait(page,1600); const wet = await snap(page);
   const waterDistance = Math.hypot(wet.player.position[0]-waterStart.player.position[0],wet.player.position[2]-waterStart.player.position[2]);
+  expect(wet.player.waterSpeedFactor, 'water movement must use the swim speed modifier').toBeLessThan(1);
   expect(waterDistance,'swimming should still move the actor').toBeGreaterThan(0.4); expect(waterDistance,'water locomotion should be slower than land walking').toBeLessThan(dryDistance*0.9);
   finite(wet.player.position,'water position'); finite(wet.player.velocity,'water velocity'); expect(wet.player.hp).toBeGreaterThan(0);
   expect(wet.player.waterDepth,'actor should report water depth after entering river').toBeGreaterThan(0.55);
@@ -90,6 +91,14 @@ test('weapon fire, reload and switch preserve valid ammo and player state', asyn
 test('vehicle enter, accelerate, move and exit restore player control', async ({ page }) => {
   test.setTimeout(180000); const { errors, consoleErrors } = await start(page,'hyderabad','battle-royale');
   const initial = await snap(page); expect(initial.vehicles.length,'map spawns drivable vehicles').toBeGreaterThan(0);
+  const utility = initial.vehicles.find(v => v.id === 'utility');
+  expect(utility, 'Hyderabad should spawn the authored military utility vehicle').toBeTruthy();
+  expect(utility.assetSource, 'vehicle must load from the Cloudinary CC0 source').toBe('cloudinary-tevy-cc0');
+  expect(utility.lodCount, 'all three authored utility LODs must load').toBe(3);
+  expect(utility.wheelPivotCount, 'all four wheel pivots must be available').toBe(4);
+  expect(utility.steeringPivotCount, 'both front steering pivots must be available').toBe(2);
+  expect(utility.doorPivotCount, 'all four door pivots must be available').toBe(4);
+  expect(utility.assetLodDistances).toEqual([0,115,270]);
   const vehicle = initial.vehicles.find(v => !v.occupied); expect(vehicle).toBeTruthy();
   await landAt(page,vehicle.x+2.8,vehicle.z); await page.keyboard.press('E'); await wait(page,500); const seated = await snap(page);
   expect(seated.player.vehicle,'E should enter nearby vehicle').not.toBeNull();

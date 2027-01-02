@@ -50,27 +50,92 @@ function addTerrainRegionColors(geometry, cityKey) {
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 }
 
+const TERRAIN_PBR_SETS = [
+  { id: 'dry-ground-01', color: '#77694f', roughness: 0.92, normalStrength: 0.72,
+    diffuse: 'https://res.cloudinary.com/dn9zudir8/image/upload/v1798689478/operation-bharat/textures/terrain/dry-ground-01/dry_ground_01_diff_2k.jpg',
+    normal: 'https://res.cloudinary.com/dn9zudir8/image/upload/v1798689478/operation-bharat/textures/terrain/dry-ground-01/dry_ground_01_nor_gl_2k.jpg',
+    rough: 'https://res.cloudinary.com/dn9zudir8/image/upload/v1798689478/operation-bharat/textures/terrain/dry-ground-01/dry_ground_01_rough_2k.jpg' },
+  { id: 'rock-ground-02', color: '#777267', roughness: 0.94, normalStrength: 0.88,
+    diffuse: 'https://res.cloudinary.com/dn9zudir8/image/upload/v1798868692/operation-bharat/textures/terrain/rock-ground-02-diff.jpg',
+    normal: 'https://res.cloudinary.com/dn9zudir8/image/upload/v1798868696/operation-bharat/textures/terrain/rock-ground-02-normal-gl.jpg',
+    rough: 'https://res.cloudinary.com/dn9zudir8/image/upload/v1798868700/operation-bharat/textures/terrain/rock-ground-02-rough.jpg' },
+  { id: 'dirt-aerial-02', color: '#77694f', roughness: 0.96, normalStrength: 0.78,
+    diffuse: 'https://res.cloudinary.com/dn9zudir8/image/upload/v1798868706/operation-bharat/textures/terrain/dirt-aerial-02-diff.jpg',
+    normal: 'https://res.cloudinary.com/dn9zudir8/image/upload/v1798868711/operation-bharat/textures/terrain/dirt-aerial-02-normal-gl.jpg',
+    rough: 'https://res.cloudinary.com/dn9zudir8/image/upload/v1798868716/operation-bharat/textures/terrain/dirt-aerial-02-rough.jpg' },
+  { id: 'coast-sand-01', color: '#9a8968', roughness: 0.91, normalStrength: 0.62,
+    diffuse: 'https://res.cloudinary.com/dn9zudir8/image/upload/v1798872215/operation-bharat/textures/terrain/coast-sand-01-diff.jpg',
+    normal: 'https://res.cloudinary.com/dn9zudir8/image/upload/v1798872218/operation-bharat/textures/terrain/coast-sand-01-normal-gl.jpg',
+    rough: 'https://res.cloudinary.com/dn9zudir8/image/upload/v1798872222/operation-bharat/textures/terrain/coast-sand-01-rough.jpg' },
+  { id: 'asphalt-02', color: '#5b5b58', roughness: 0.86, normalStrength: 0.5,
+    diffuse: 'https://res.cloudinary.com/dn9zudir8/image/upload/v1798872202/operation-bharat/textures/terrain/asphalt-02-diff.jpg',
+    normal: 'https://res.cloudinary.com/dn9zudir8/image/upload/v1798872206/operation-bharat/textures/terrain/asphalt-02-normal-gl.jpg',
+    rough: 'https://res.cloudinary.com/dn9zudir8/image/upload/v1798872210/operation-bharat/textures/terrain/asphalt-02-rough.jpg' }
+];
+
+function terrainMaterialIndex(region) {
+  if (region === 'granite-ridge' || region === 'rocky-plateau') return 1;
+  if (region === 'scrub-thicket' || region === 'cultivated-plain' || region === 'river-basin') return 2;
+  if (region === 'lake-margin') return 3;
+  if (region === 'urban' || region === 'old-city' || region === 'industrial') return 4;
+  return 0;
+}
+
+function assignTerrainMaterialGroups(geometry, mapKey) {
+  const index = geometry.getIndex();
+  const position = geometry.getAttribute('position');
+  const buckets = TERRAIN_PBR_SETS.map(() => []);
+  for (let offset = 0; offset + 5 < index.count; offset += 6) {
+    let x = 0, z = 0;
+    for (let j = 0; j < 6; j++) {
+      const vertex = index.getX(offset + j);
+      x += position.getX(vertex) / 6;
+      z -= position.getY(vertex) / 6;
+    }
+    const materialIndex = terrainMaterialIndex(terrainRegionAt(x, z, mapKey));
+    for (let j = 0; j < 6; j++) buckets[materialIndex].push(index.getX(offset + j));
+  }
+  const orderedIndices = [];
+  const groups = [];
+  geometry.clearGroups();
+  for (let materialIndex = 0; materialIndex < buckets.length; materialIndex++) {
+    const bucket = buckets[materialIndex];
+    if (!bucket.length) continue;
+    const start = orderedIndices.length;
+    for (let i = 0; i < bucket.length; i++) orderedIndices.push(bucket[i]);
+    geometry.addGroup(start, bucket.length, materialIndex);
+    groups.push({ material: TERRAIN_PBR_SETS[materialIndex].id, triangles: bucket.length / 3 });
+  }
+  geometry.setIndex(orderedIndices);
+  return groups;
+}
+
 function getBattleRoyaleGroundMaterial(assets) {
   if (!battleRoyaleGroundMaterialPromise) {
-    battleRoyaleGroundMaterialPromise = (async () => {
-      const loader = new THREE.TextureLoader();
-      const base = 'https://res.cloudinary.com/dn9zudir8/image/upload/v1798689478/operation-bharat/textures/terrain/dry-ground-01/dry_ground_01_';
-      const [map, normalMap, roughnessMap] = await Promise.all([
-        loader.loadAsync(`${base}diff_2k.jpg`),
-        loader.loadAsync(`${base}nor_gl_2k.jpg`),
-        loader.loadAsync(`${base}rough_2k.jpg`)
-      ]);
-      map.colorSpace = THREE.SRGBColorSpace;
-      [map, normalMap, roughnessMap].forEach((texture) => {
-        texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-        // Poly Haven Dry Ground 01 is a compact 4 m photogrammetric tile.
-        // Repeat at ~19 m per tile across the 8 km terrain to avoid the
-        // stretched, soft close-range dirt seen in mobile gameplay captures.
-        texture.repeat.set(420, 420);
-        texture.anisotropy = assets.maxAniso;
-      });
-      return new THREE.MeshStandardMaterial({ map, normalMap, roughnessMap, vertexColors: true, normalScale: new THREE.Vector2(0.72, 0.72), roughness: 0.92 });
-    })().catch(() => assets.createPBRMaterial('ground', '#77694f', { repeat: [42, 42], roughness: 0.94 }));
+    battleRoyaleGroundMaterialPromise = Promise.all(TERRAIN_PBR_SETS.map(async (spec) => {
+      try {
+        const loader = new THREE.TextureLoader();
+        const [map, normalMap, roughnessMap] = await Promise.all([
+          loader.loadAsync(spec.diffuse), loader.loadAsync(spec.normal), loader.loadAsync(spec.rough)
+        ]);
+        map.colorSpace = THREE.SRGBColorSpace;
+        [map, normalMap, roughnessMap].forEach((texture) => {
+          texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+          texture.repeat.set(420, 420);
+          texture.anisotropy = assets.maxAniso;
+        });
+        const material = new THREE.MeshStandardMaterial({
+          map, normalMap, roughnessMap, vertexColors: true,
+          normalScale: new THREE.Vector2(spec.normalStrength, spec.normalStrength),
+          roughness: spec.roughness
+        });
+        material.name = spec.id;
+        return material;
+      } catch (error) {
+        console.warn('[Operation Bharat] Terrain PBR set unavailable; using procedural material for ' + spec.id, error);
+        return assets.createPBRMaterial('ground', spec.color, { repeat: [420, 420], roughness: spec.roughness });
+      }
+    }));
   }
   return battleRoyaleGroundMaterialPromise;
 }
@@ -242,8 +307,8 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
   const solids = [];
   if (mode === 'battle-royale') {
     const size = 8000;
-    const groundMat = await getBattleRoyaleGroundMaterial(assets);
-    const land = new THREE.Mesh(new THREE.PlaneGeometry(size, size, 320, 320), groundMat);
+    const groundMaterials = await getBattleRoyaleGroundMaterial(assets);
+    const land = new THREE.Mesh(new THREE.PlaneGeometry(size, size, 320, 320), groundMaterials);
     land.rotation.x = -Math.PI / 2;
     land.receiveShadow = true;
     const pos = land.geometry.attributes.position;
@@ -252,13 +317,15 @@ export async function buildCityMap(mapKey, scene, assets, quality = 'ultra', mod
       pos.setZ(i, terrainHeight(x, z, true, mapKey));
     }
     land.geometry.computeVertexNormals();
+    const terrainMaterialGroups = assignTerrainMaterialGroups(land.geometry, mapKey);
     addTerrainRegionColors(land.geometry, mapKey);
     land.userData.terrainVisualLayers = {
       macro: 'city terrain height field + authored ridge/hydrology shaping',
       meso: 'city-specific terrainRegionAt color mask with deterministic low-frequency breakup',
-      micro: 'shared Poly Haven aerial grass-rock PBR texture set',
-      authoredBiomeTextureBlend: false,
-      visualQuality: 'procedural region tint pass; requires in-engine review; not final photoreal terrain'
+      micro: 'five region-assigned CC0 PBR texture sets',
+      authoredBiomeTextureBlend: true,
+      materialGroups: terrainMaterialGroups,
+      visualQuality: 'region-assigned photogrammetric PBR ground materials; in-engine review still required'
     };
     mapGroup.add(land);
     // Physically restrained water with a three-band shore transition. The shore is
@@ -1596,8 +1663,8 @@ async function buildPlannedBattleRoyale(mapKey, scene, assets, quality, cfg) {
   ocean.receiveShadow = true;
   ocean.name = `${mapKey}:surrounding-ocean`;
   mapGroup.add(ocean);
-  const groundMat = await getBattleRoyaleGroundMaterial(assets);
-  const land = new THREE.Mesh(new THREE.PlaneGeometry(WORLD_BOUNDS.width, WORLD_BOUNDS.depth, 320, 320), groundMat);
+  const groundMaterials = await getBattleRoyaleGroundMaterial(assets);
+  const land = new THREE.Mesh(new THREE.PlaneGeometry(WORLD_BOUNDS.width, WORLD_BOUNDS.depth, 320, 320), groundMaterials);
   land.rotation.x = -Math.PI / 2; land.receiveShadow = true; land.name = `${mapKey}:8km-terrain`;
   const pos = land.geometry.attributes.position;
   const colorByRegion = {
@@ -1628,8 +1695,18 @@ async function buildPlannedBattleRoyale(mapKey, scene, assets, quality, cfg) {
     terrainColors[i * 3 + 2] = vertexColor.b * patina;
     if (i > 0 && i % 16384 === 0) await yieldMapFrame();
   }
+  const terrainMaterialGroups = assignTerrainMaterialGroups(land.geometry, mapKey);
   land.geometry.setAttribute('color', new THREE.BufferAttribute(terrainColors, 3));
-  land.geometry.computeVertexNormals(); mapGroup.add(land);
+  land.geometry.computeVertexNormals();
+  land.userData.terrainVisualLayers = {
+    macro: 'city terrain height field + authored ridge/hydrology shaping',
+    meso: 'city-specific terrainRegionAt vertex palette and deterministic low-frequency breakup',
+    micro: 'five region-assigned CC0 PBR texture sets: dry ground, rock, aerial dirt, shoreline sand, asphalt',
+    authoredBiomeTextureBlend: true,
+    materialGroups: terrainMaterialGroups,
+    visualQuality: 'region-assigned photogrammetric PBR ground materials; in-engine review still required'
+  };
+  mapGroup.add(land);
 
   const waterMat = new THREE.MeshPhysicalMaterial({ color: 0x367d91, roughness: 0.2, metalness: 0.08, clearcoat: 0.9, clearcoatRoughness: 0.12, side: THREE.DoubleSide });
   const shoreMat = new THREE.MeshStandardMaterial({ color: 0x988a68, roughness: 0.97 });
